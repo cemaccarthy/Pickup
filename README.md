@@ -1,4 +1,4 @@
-# Pickup · v2.4
+# Pickup · v2.5
 
 Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 36 themes (Neuro-Chroma Light and Dark among them), 24 typefaces (monospaced, sans serif, rounded and serif, Comfortaa among them), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
@@ -72,6 +72,10 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
   - **The cursor can sit inside a tuplet.** Tap one of its notes, or move into it with ← →. The next note you play replaces the note after the cursor and gets the tuplet's own note value. The note and rest length buttons turn blue and show that value while you're there, and the status bar says which note of the tuplet you're on.
 
 ## Keyboard or fretboard
+- **Keyboard range**: while notating with the keyboard, a pair of short lines beside the cursor marks the lowest and highest notes the keyboard can write in its current octave, joined by a light bar in the theme's colour. They move when the octave changes.
+- **Fretboard fingerings**: a note played on the fretboard keeps the string you played it on, and the tab shows that exact fret instead of the usual fingering. This works for chords too. Change the tuning and the tab falls back to the usual fingering; change back and your fingering returns.
+- **Note names**: every fret on the fretboard shows its note.
+
 **The octave dial**, in the middle of the notation bar, shows which of the keyboard's five octaves you're writing in. Octave 1 is at the left and 5 at the right, with the range (for example C4–C5) underneath. Tap its left half to go down an octave, its right half to go up. Every octave change on the keyboard sounds a big, quick tick, like a very large clock. The dial and the tick are for the keyboard only; the fretboard moves along the neck as before.
 
 While notating, **Keyboard** and **Fretboard** sit at the right of the buttons above the keys. The one you choose stays pressed in, and Pickup remembers it the next time you notate.
@@ -222,6 +226,9 @@ Pickup puts four measures on a line. When the number of measures doesn't divide 
 Pickup lays out the bars itself. A note that crosses a bar line is split and tied.
 
 ## Tuning
+- **Choosing a tuning** plays its six open strings, lowest first, a quarter of a second apart, on the instrument you've picked.
+- **Under the title**, the score shows the tuning (for example "Tuning: Drop D (D A D G B E)") whenever it isn't standard, plus the capo if there is one. Settings → Score → **Show the sound on the score** adds the instrument there too. Both appear in PDFs.
+
 The tablature uses full string spacing, and its fret numbers are as tall as the space between strings. The numbers are larger and easy to read, and the stacked numbers of a chord never touch.
 
 Tap **Tuning** in the top bar (or press **⌘⇧T**). The ⓘ button lists the keyboard shortcuts.

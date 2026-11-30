@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v2.4
+  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v2.5
   ─────────────────────────────────────────────────────────────
   Built on the codeABC skeleton: the same themes, typefaces, settings, PDF export and GitHub sync
   (up to three repositories). One view only: the score, with tablature in the tuning you choose.
@@ -1026,6 +1026,12 @@ html.paper #score .tab-knock{fill:var(--paper,#fff);}
 .len-pic svg{height:34px;width:auto;max-width:34px;}
 .len-row.here .len-pic,.len-row.here .mlab{color:var(--accent);font-weight:700;}
 .pk-caret{fill:var(--accent);animation:pkBlink 1.05s steps(1) infinite;}
+.pk-range{pointer-events:none;}
+.fb-nm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;font-size:10px;font-weight:700;line-height:1;padding:2px 4px;border-radius:7px;background:var(--panel);color:var(--muted);pointer-events:none;letter-spacing:-.2px;}
+.fb-cell:hover .fb-nm,.fb-cell.hit .fb-nm{color:var(--accent);}
+.pk-range-line{fill:var(--accent);}
+.pk-range-bar{fill:var(--accent);opacity:.2;}
+#app.frets .pk-range{display:none;}
 @keyframes pkBlink{50%{opacity:.15;}}
 #score .pk-sel{fill:var(--accent) !important;stroke:var(--accent);color:var(--accent);}
 /* Neuro-Chroma: each notehead in its pitch colour */
@@ -1511,7 +1517,7 @@ input.so-num:focus{border-color:var(--accent);}
 <div id="app" data-mode="score" class="sb-closed">
   <aside id="sidebar" aria-label="Tunes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v2.4">v2.4</span></div>
+      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v2.5">v2.5</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1793,6 +1799,7 @@ input.so-num:focus{border-color:var(--accent);}
     <div class="set-row"><span class="slab">Page margins</span><input type="range" id="setMargin" min="0" max="25" step="1" value="6"><span class="sval" id="setMarginVal">6%</span></div>
     <div class="set-row"><span class="slab">Colours</span><span class="selwrap"><select id="setColors" class="libsel"><option value="theme">Match theme</option><option value="paper">Paper sheet</option></select></span></div>
     <div class="set-row"><span class="slab">Follow playback</span><label class="switch"><input type="checkbox" id="setAutoScroll" checked><i></i></label></div>
+    <div class="set-row"><span class="slab">Show the sound on the score<small>under the title, beside the tuning</small></span><label class="switch"><input type="checkbox" id="setShowSound"><i></i></label></div>
     <div class="pop-title">SOUND</div>
     <div class="set-row"><span class="slab">Instrument</span><span class="selwrap"><select id="setInst" class="libsel"></select></span></div>
     <div class="set-row"><span class="slab">Volume</span><input type="range" id="setVol" min="0" max="100" step="1" value="80"><span class="sval" id="setVolVal">80%</span></div>
@@ -1861,7 +1868,7 @@ input.so-num:focus{border-color:var(--accent);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all tunes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">Pickup v2.4 · tunes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">Pickup v2.5 · tunes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -2069,7 +2076,7 @@ function ensureWebFonts(){
 /* ============================== STATE ============================== */
 const KEY="pickup.v1";
 const DEF_PREFS={theme:"midnight",mode:"write",fontSize:15,lineNumbers:true,autoPair:true,followLine:true,crt:true,sound:true,type:false,sort:"edited",filter:"folder",font:"sf",lastFolder:null,
-  scoreScale:100,readMargin:6,scoreColors:"theme",autoScroll:true,sysGap:100,tabGap:100,
+  scoreScale:100,readMargin:6,scoreColors:"theme",autoScroll:true,showSound:false,sysGap:100,tabGap:100,
   instrument:"guitar",tab:true,tuning:[40,45,50,55,59,64],tuningFavs:[{name:"Standard",midi:[40,45,50,55,59,64]}],inputMode:"keys",noteLen:32,noteDot:false,restLen:32,restDot:false,pianoOct:4,volume:80,reverb:28,chords:true,countIn:false,tempo:100,loop:false,
   pdfSize:"letter",pdfMargin:"normal",pdfPaper:"white",pdfScale:100,pdfGap:8,pdfNewPage:false,pdfFooter:true,pdfNums:true};
 let notes=[],folders=[],activeId=null,prefs={...DEF_PREFS},storageOK=true;
@@ -2225,7 +2232,7 @@ function scopeNotes(){
    copy in IndexedDB so it opens instantly and works offline; changes are committed back in
    batches (one commit per pause), and edits made elsewhere are merged in on every sync. */
 const GH_KEY="pickup.github",GH_SESSION="pickup.session",LEGACY_KEY="pickup.legacy";
-const APP_VERSION="v2.4";
+const APP_VERSION="v2.5";
 let ghCfg=(()=>{try{return{auto:true,delay:4,...JSON.parse(localStorage.getItem(GH_KEY)||"{}")};}catch(e){return{auto:true,delay:4};}})();
 const GH={db:null,linked:false,base:{},dirs:[],files:{},head:null,tree:null,pendingAssets:[],assets:new Map(),
   syncing:false,again:false,timer:null,online:true,error:"",lastSync:0,saveT:null};
@@ -3279,6 +3286,7 @@ function renderScore(force){
       const it=curInst();
       scoreVis=[...scoreEl.children].map((div,i)=>ABCJS.renderAbc(div,text,scoreOptions(w,{startingTune:i,tablature:tabParams(gs,i,it),
         responsive:undefined,oneSvgPerLine:true,clickListener:(el,_t,cls,an,dr,ev)=>onScoreClick(el,i,cls,an,dr,ev)}))[0]).filter(Boolean);
+      pinTabFrets(scoreVis,prep,src,gs);
       fixTabs(scoreEl,null);
     }else scoreVis=ABCJS.renderAbc([...scoreEl.children],text,scoreOptions(w,{responsive:undefined,oneSvgPerLine:true}));
     /* every system is its own SVG, tidied and then cropped to what it holds, so a lifted slur or
@@ -3976,16 +3984,27 @@ function syncInstUI(){
    annotations under the staff; a position map turns every character position abcjs reports
    back into a position in your own text. */
 const SWING_MARK="%\u200b";   /* marks a %%swing line once abcjs no longer sees it */
-const PED_RX=/!pv[123]!|!pt!|!(?:beam|split)-[lr]!|!caesura!|\+caesura\+|!-!|!ped(-up)?!|\+ped(-up)?\+|!pizz!|\+pizz\+|!arco!|\+arco\+|^%%instrument\b[^\n]*/gim;
+const PED_RX=/!pv[123]!|!pt!|!tab:[^!\n]*!|!(?:beam|split)-[lr]!|!caesura!|\+caesura\+|!-!|!ped(-up)?!|\+ped(-up)?\+|!pizz!|\+pizz\+|!arco!|\+arco\+|^%%instrument\b[^\n]*/gim;
 let prepCache={src:null,res:null};
+/* the line shown under the title: "Tuning: Drop D (D A D G B E)" for any tuning but standard (and the
+   capo), and "Sound: …" when Settings → Score asks for it */
+function scoreSubtitle(src,ti){
+  const parts=[];
+  try{const t=guitarSetup(src,curInst()).tunes[ti]||{};
+    if(t.midi&&t.midi.length===6&&!sameTuning(t.midi,STD_TUNING)){const nm=tuningName(t.midi);parts.push(`Tuning: ${nm==="Custom"?"":nm+" "}(${tuningLetters(t.midi)})`.replace(": (",": "));}
+    if(t.capo)parts.push(`Capo ${t.capo}`);}catch(e){}
+  if(prefs.showSound)parts.push(`Sound: ${curInst().name}`);
+  return parts.join(" · ");
+}
 function prepAbc(src){
-  if(prepCache.src===src)return prepCache.res;
+  const subKey=prefs.showSound+"|"+curInst().id+"|"+JSON.stringify(prefs.tuningFavs||[]).length;
+  if(prepCache.src===src&&prepCache.key===subKey)return prepCache.res;
   const marks=[],errs=[];let out="",last=0,m;
   PED_RX.lastIndex=0;
   while(m=PED_RX.exec(src)){
     out+=src.slice(last,m.index);
     let rep,kind,up=false;const t=m[0].toLowerCase();
-    if(/^!(pv[123]|pt|(beam|split)-[lr])!$/.test(t)){rep="";kind="mark";}
+    if(/^!(pv[123]|pt|tab:.*|(beam|split)-[lr])!$/.test(t)){rep="";kind="mark";}
     else if(t==="!-!"){rep="!tenuto!";kind="ten";}
     else if(/caesura/.test(t)){rep='"^//"';kind="caes";}   /* abcjs has no caesura: engraved as // above the staff */
     else if(t.startsWith("%%")){
@@ -4015,8 +4034,18 @@ function prepAbc(src){
     for(const k of marks){if(i<k.p)break;if(i<k.p+k.lp)return k.o;d+=k.lo-k.lp;}
     return i+d;
   };
+  /* each tune's subtitle goes in as a second T: line under its title (a mark keeps every position true) */
+  {const heads=[];const rx=/^X:/gm;let mm;while(mm=rx.exec(out))heads.push(mm.index);if(!heads.length)heads.push(0);
+    const ins=[];heads.forEach((h,ti)=>{const end=ti+1<heads.length?heads[ti+1]:out.length,seg=out.slice(h,end);
+      const tm=seg.match(/^T:.*$/m),km=seg.search(/^K:/m);if(!tm||(km>=0&&tm.index>km))return;
+      const sub=scoreSubtitle(src,ti);if(!sub)return;
+      ins.push({q:h+tm.index+tm[0].length+1,text:"T:"+sub.replace(/\n/g," ")+"\n"});});
+    for(let j=ins.length-1;j>=0;j--){const {q,text}=ins[j];if(q>out.length)continue;
+      const o=toOrig(q);out=out.slice(0,q)+text+out.slice(q);
+      marks.forEach(k=>{if(k.p>=q)k.p+=text.length;});
+      marks.push({p:q,o,lp:text.length,lo:0,kind:"sub"});marks.sort((a,b)=>a.p-b.p);}}
   const res={text:out,marks,toOrig,errs};
-  prepCache={src,res};
+  prepCache={src,res,key:subKey};
   return res;
 }
 /* ============================== TWO VOICES ON ONE STAFF ==============================
@@ -4935,6 +4964,7 @@ function enterLetter(L,mod){
   enterSpelled(P,{letter:L,oct,alt},midi);
 }
 function enterSpelled(P,{letter,oct,alt},midi){
+  const pk=takeTabPick(midi);
   /* back on an earlier note: the new note joins it as a chord, in that note's length */
   const cur=clamp(NT.cur,0,P.ev.length),prev=P.ev[cur-1];
   if(NT.chord&&!GR.on&&!TUP.on&&prev&&(prev.k==="n"||prev.k==="c")){
@@ -4942,13 +4972,13 @@ function enterSpelled(P,{letter,oct,alt},midi){
     if(!notes.some(q=>pitchMidi(q)===pitchMidi({letter,oct,alt})))notes.push({letter,oct,alt});
     notes.sort((a,b)=>pitchMidi(a)-pitchMidi(b));
     auditionNotes(notes.map(q=>({pitch:pitchMidi(q)})));
-    const ev=P.ev.slice();ev[cur-1]={k:"c",notes,t:prev.t,pre:prev.pre,tie:false,r:[]};if(prev.sl)ev[cur-1].sl=prev.sl;
+    const ev=P.ev.slice();ev[cur-1]={k:"c",notes,t:prev.t,pre:addTabPick(prev.pre,pk),tie:false,r:[]};if(prev.sl)ev[cur-1].sl=prev.sl;
     commitMusic(P,ev,cur);return;
   }
   auditionNotes([{pitch:midi}]);
   if(GR.on){graceInsert(P,{letter,oct,alt});return;}
-  if(TUP.on&&tupletFill(P,{k:"n",letter,oct,alt,pre:downPre(false),tie:false,r:[]}))return;
-  insertEvent({k:"n",letter,oct,alt,t:lenTicks(prefs.noteLen,prefs.noteDot),pre:downPre(false),tie:false,r:[]});
+  if(TUP.on&&tupletFill(P,{k:"n",letter,oct,alt,pre:addTabPick(downPre(false),pk),tie:false,r:[]}))return;
+  insertEvent({k:"n",letter,oct,alt,t:lenTicks(prefs.noteLen,prefs.noteDot),pre:addTabPick(downPre(false),pk),tie:false,r:[]});
 }
 function insertRest(){
   if(TUP.on){const P=notatePiece();if(P&&tupletFill(P,{k:"r",pre:downPre(true),r:[]})){sfx("tap");return;}}
@@ -5120,7 +5150,7 @@ function fixBarStyles(root,src,visList){
       });
     })));});
 }
-function clearCaret(){scoreEl.querySelectorAll(".pk-caret").forEach(x=>x.remove());scoreEl.querySelectorAll(".pk-sel").forEach(x=>x.classList.remove("pk-sel"));}
+function clearCaret(){scoreEl.querySelectorAll(".pk-caret,.pk-range").forEach(x=>x.remove());scoreEl.querySelectorAll(".pk-sel").forEach(x=>x.classList.remove("pk-sel"));}
 function staffSpan(svg){
   let y1=Infinity,y2=-Infinity;
   svg.querySelectorAll("path").forEach(p=>{const b=boxIn(svg,[p]);if(b&&b.x2-b.x1>60&&b.y2-b.y1<2.5){y1=Math.min(y1,b.y1);y2=Math.max(y2,b.y2);}});
@@ -5158,6 +5188,23 @@ function drawCaret(P){
   const r=document.createElementNS("http://www.w3.org/2000/svg","rect");
   r.setAttribute("class","pk-caret");r.setAttribute("x",x-1);r.setAttribute("y",y1-6);r.setAttribute("width",2.2);r.setAttribute("height",y2-y1+12);r.setAttribute("rx",1);
   svg.appendChild(r);
+  /* the keyboard's reach: a line at its lowest note (C of the octave) and its highest (the next C), joined by a light bar */
+  if(prefs.inputMode!=="frets"){
+    let ys=null;svg.querySelectorAll("g.abcjs-staff").forEach(gr=>{if(ys)return;const L=[];
+      gr.querySelectorAll(":scope > path").forEach(pa=>{const n=(pa.getAttribute("d")||"").match(/-?[\d.]+/g);if(!n||n.length<4)return;
+        if(Math.abs(+n[1]-+n[3])<.6&&Math.abs(+n[2]-+n[0])>40)L.push(+n[1]);});
+      const u=[...new Set(L.map(y=>Math.round(y*10)/10))].sort((a,b)=>a-b);if(u.length===5)ys=u;});
+    if(ys){
+      const gap=(ys[4]-ys[0])/4,dE4=4*7+2,yOf=(st)=>ys[4]-(st-dE4)*gap/2;
+      const lo=yOf(prefs.pianoOct*7),hi=yOf((prefs.pianoOct+1)*7),x0=x+3.5,wd=9;
+      const NS="http://www.w3.org/2000/svg",g=document.createElementNS(NS,"g");g.setAttribute("class","pk-range");
+      const rc=(cls,X,Y,W,H)=>{const e=document.createElementNS(NS,"rect");e.setAttribute("class",cls);e.setAttribute("x",X.toFixed(2));e.setAttribute("y",Y.toFixed(2));e.setAttribute("width",W.toFixed(2));e.setAttribute("height",H.toFixed(2));e.setAttribute("rx",.8);g.appendChild(e);};
+      rc("pk-range-bar",x0,hi,wd,lo-hi);
+      rc("pk-range-line",x0-1,hi-.9,wd+2,1.8);rc("pk-range-line",x0-1,lo-.9,wd+2,1.8);
+      const tt=document.createElementNS(NS,"title");tt.textContent=`The keyboard reaches C${prefs.pianoOct} to C${prefs.pianoOct+1}`;g.appendChild(tt);
+      svg.appendChild(g);
+    }
+  }
   if(oneLine()){const sc=svg.closest(".tune");if(sc){const rr=r.getBoundingClientRect(),sr=sc.getBoundingClientRect();
     if(rr.left<sr.left+30||rr.right>sr.right-30)sc.scrollTo({left:sc.scrollLeft+(rr.left-sr.left)-sc.clientWidth*.45,behavior:"smooth"});}}
   syncLenButtons();
@@ -5260,6 +5307,7 @@ function syncOctDial(pulse){
 function pianoOctave(d){
   const o=clamp(prefs.pianoOct+d,2,6);if(o===prefs.pianoOct){sfx("error");return;}
   prefs.pianoOct=o;buildPiano();markDirty();sfx("clock");syncOctDial(true);
+  if(NT.on){const n=activeNote(),P=n&&parsePiece(n.content);if(P&&!P.err)drawCaret(P);}
   const lab=$("nbOctLab");lab.classList.remove("flash");void lab.offsetWidth;lab.classList.add("flash");
 }
 function syncLenButtons(){
@@ -5828,7 +5876,7 @@ function selFeedback(P,i){
    Fretboard swaps the piano for a guitar neck in the current tuning: high e at the top, as in tab.
    The column before the nut plays the open strings and stays in view. The neck scrolls smoothly,
    by swiping, by the side buttons or by the arrow keys, and stops wherever it is left. */
-const FB={frets:24,widths:[],built:""};
+const FB={frets:24,widths:[],built:"",pick:null};
 const FB_DOTS={3:1,5:1,7:1,9:1,12:2,15:1,17:1,19:1,21:1,24:2};
 function fretWidths(){
   const base=window.innerWidth<640?62:82;
@@ -5846,7 +5894,7 @@ function buildFretboard(){
     const f=fi+1,dots=FB_DOTS[f]||0;
     h+=`<div class="fb-fret" style="width:${w}px" data-fret="${f}">`+
       (dots===1?`<i class="fb-dot"></i>`:dots===2?`<i class="fb-dot d1"></i><i class="fb-dot d2"></i>`:"")+
-      strings.map((st,ri)=>`<button type="button" class="fb-cell" data-s="${st.i}" data-f="${f}" aria-label="String ${6-st.i}, fret ${f}"><span class="fb-str" style="height:${(0.9+st.i*0.0+ (5-st.i)*0.35).toFixed(2)}px"></span></button>`).join("")+
+      strings.map((st,ri)=>`<button type="button" class="fb-cell" data-s="${st.i}" data-f="${f}" aria-label="String ${6-st.i}, fret ${f}, ${NOTE_SHARP[pcOf(st.m+f)]}${octOf(st.m+f)}"><span class="fb-str" style="height:${(0.9+st.i*0.0+ (5-st.i)*0.35).toFixed(2)}px"></span><span class="fb-nm">${NOTE_SHARP[pcOf(st.m+f)]}</span></button>`).join("")+
       `<span class="fb-num">${f}</span></div>`;
   });
   h+=`</div>`;
@@ -5871,7 +5919,48 @@ function fretTap(btn){
   const s=+btn.dataset.s,f=+btn.dataset.f,tun=currentTuning();
   const midi=tun[s]+f+12;   /* written an octave above the sound */
   btn.classList.remove("hit");void btn.offsetWidth;btn.classList.add("hit");
-  enterMidi(midi);
+  /* the string chosen goes into the tablature (string 1 is the high e) */
+  FB.pick={s:6-s,key:tun.join(".")};
+  try{enterMidi(midi);}finally{FB.pick=null;}
+}
+/* the string a fretboard tap chose, for the note being written */
+function takeTabPick(midi){const k=FB.pick;FB.pick=null;return k&&prefs.inputMode==="frets"?{m:midi,s:k.s,key:k.key}:null;}
+const TAB_RX=/!tab:([^@!]*)@([\d.]+)!/;
+function addTabPick(pre,pk){
+  pre=String(pre||"");if(!pk)return pre;
+  const m=pre.match(TAB_RX);let pairs=[];
+  if(m&&m[2]===pk.key)pairs=m[1].split(",").filter(Boolean).map(x=>x.split("=").map(Number)).filter(a=>a.length===2&&a[0]!==pk.m);
+  pairs.push([pk.m,pk.s]);
+  return (m?pre.replace(m[0],""):pre)+`!tab:${pairs.map(a=>a.join("=")).join(",")}@${pk.key}!`;
+}
+/* after engraving: a note played on the fretboard shows the string it was played on, while the piece is
+   still in the tuning it was played in (in another tuning the usual fingering is shown, and comes back
+   when the tuning does) */
+function pinTabFrets(visList,prep,src,gs){
+  const setsOf=new Map();
+  const tabSets=svg=>{if(setsOf.has(svg))return setsOf.get(svg);const sets=[];
+    svg.querySelectorAll("g.abcjs-staff").forEach(gr=>{const ys=[];let x0=Infinity,x1=-Infinity;
+      gr.querySelectorAll(":scope > path").forEach(pa=>{const n=(pa.getAttribute("d")||"").match(/-?[\d.]+/g);if(!n||n.length<4)return;
+        const a=+n[0],b=+n[1],c=+n[2],d=+n[3];if(Math.abs(b-d)<.6&&Math.abs(c-a)>40){ys.push(b);x0=Math.min(x0,a,c);x1=Math.max(x1,a,c);}});
+      const u=[...new Set(ys.map(y=>Math.round(y*10)/10))].sort((p,q)=>p-q);if(u.length===6)sets.push({ys:u,x0,x1});});
+    setsOf.set(svg,sets);return sets;};
+  (visList||[]).forEach((vis,ti)=>{
+    const t=(gs.tunes[ti]||gs.tunes[0]);if(!vis||!t||!t.midi||t.midi.length!==6)return;
+    const key=t.midi.join("."),capo=t.capo||0;
+    (vis.lines||[]).forEach(l=>(l.staff||[]).forEach(st=>(st.voices||[]).forEach(vo=>vo.forEach(e=>{
+      if(e.el_type!=="note"||!e.abselem||!Number.isFinite(e.startChar))return;
+      const texts=(e.abselem.children||[]).filter(c=>c.type==="tabNumber"&&c.graphelem).map(c=>c.graphelem);if(!texts.length)return;
+      const o=prep.toOrig(e.startChar),pre=(src.slice(o,o+400).match(/^(?:"[^"]*"|![^!\n]*!|\.|\(|\s)*/)||[""])[0];
+      const m=pre.match(TAB_RX);if(!m||m[2]!==key)return;
+      const pairs=m[1].split(",").map(x=>x.split("=").map(Number)).filter(a=>a.length===2&&a.every(Number.isFinite));
+      if(pairs.length!==texts.length)return;
+      const frets=pairs.map(([w,sn])=>({sn,f:w-12-t.midi[6-sn]-capo}));
+      if(frets.some(x=>x.f<0||x.f>24)||new Set(frets.map(x=>x.sn)).size!==frets.length)return;
+      const svg=texts[0].ownerSVGElement;if(!svg)return;
+      const x=+texts[0].getAttribute("x"),set=tabSets(svg).find(S=>x>=S.x0-4&&x<=S.x1+4);if(!set)return;
+      frets.sort((a,b)=>a.sn-b.sn).forEach((fr,i)=>{const tx=texts[i];tx.textContent=String(fr.f);tx.setAttribute("y",set.ys[fr.sn-1]);});
+    }))));
+  });
 }
 function setInputMode(m,silent){
   prefs.inputMode=m;markDirty();
@@ -6624,7 +6713,15 @@ function applyTuning(midi,name){
   }
   markDirty();syncTuningUI();FB.built="";if(prefs.inputMode==="frets")buildFretboard();
   toast(`${name||tuningName(midi)} · ${tuningLetters(midi)}`,{icon:IC.fork,dur:1800});
-  sfx("tick");
+  playOpenStrings(midi);
+}
+/* the six open strings, lowest first, a quarter of a second apart and left to ring, on the ♫ instrument */
+function playOpenStrings(midi){
+  unlockAudio();if(!AC)return;
+  const it=curInst(),L=it.pick(80);
+  const go=()=>{if(!PB.chain)PB.chain=buildChain(AC);const t0=AC.currentTime+.06;
+    midi.forEach((m,i)=>voice(AC,PB.chain.input,{p:m+12,s:0,e:1.6,v:i===0?86:78},t0+i*.26,1,it));};
+  if(it.osc||SND.buf[sndKey(it,L)])go();else loadLayer(it,L).then(go).catch(()=>{});
 }
 function syncTuningUI(){
   const midi=currentTuning(),name=tuningName(midi),el=$("tuningName");
@@ -7837,7 +7934,7 @@ async function exportPDF(ids){
       holder.innerHTML=Array.from({length:count},()=>"<div></div>").join("");
       const popt={oneSvgPerLine:true,staffwidth:Math.round(cw/px2pt)-2,paddingleft:1,paddingright:1,paddingtop:2,paddingbottom:2,foregroundColor:"#000000",add_classes:true,jazzchords:true};
       let pdfVis=[];
-      if(tabOn()){const it=curInst(),gs=guitarSetup(src,it);pdfVis=[...holder.children].map((div,i)=>ABCJS.renderAbc(div,prepAbc(src).text,{...popt,startingTune:i,tablature:tabParams(gs,i,it)})[0]);fixTabs(holder,paper);}
+      if(tabOn()){const it=curInst(),gs=guitarSetup(src,it);pdfVis=[...holder.children].map((div,i)=>ABCJS.renderAbc(div,prepAbc(src).text,{...popt,startingTune:i,tablature:tabParams(gs,i,it)})[0]);pinTabFrets(pdfVis,prepAbc(src),src,gs);fixTabs(holder,paper);}
       else pdfVis=ABCJS.renderAbc([...holder.children],prepAbc(src).text,popt);
       fixArticulations(holder);fixMarcatos(holder);fixSlurs(holder);fixTexts(holder);fixKeySigs(holder,src);
       if(neuroTheme())colourNoteheads(pdfVis,NC_LIGHT);   /* the PDF is black ink on white: the light colours */
@@ -7988,7 +8085,7 @@ function flushSave(){if(saveT){clearTimeout(saveT);saveT=null;persist();}}
 function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} tunes · ${folders.length} folders · ${kb} KB`;
-  $("setStats").textContent=`Pickup v2.4 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
+  $("setStats").textContent=`Pickup v2.5 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
 }
 function updateCounts(){
   const n=activeNote();
@@ -8537,7 +8634,7 @@ function sanitizePrefs(){
   prefs.sysGap=Math.round(prefs.sysGap/5)*5;prefs.tabGap=Math.round(prefs.tabGap/5)*5;
 }
 const RANGES=[["setSysGap","sysGap","%"],["setTabGap","tabGap","%"],["setSize","fontSize","px"],["setScale","scoreScale","%"],["setMargin","readMargin","%"],["setVol","volume","%"],["setRev","reverb","%"],["pdfScale","pdfScale","%"],["pdfGap","pdfGap","pt"]];
-const SWITCHES=[["setLn","lineNumbers"],["setPair","autoPair"],["setFollow","followLine"],["setCrt","crt"],["setType","type"],["setAutoScroll","autoScroll"],["setCount","countIn"],["pdfNewPage","pdfNewPage"],["pdfFooter","pdfFooter"],["pdfNums","pdfNums"]];
+const SWITCHES=[["setLn","lineNumbers"],["setPair","autoPair"],["setFollow","followLine"],["setCrt","crt"],["setType","type"],["setAutoScroll","autoScroll"],["setShowSound","showSound"],["setCount","countIn"],["pdfNewPage","pdfNewPage"],["pdfFooter","pdfFooter"],["pdfNums","pdfNums"]];
 const SELECTS=[["setColors","scoreColors"],["pdfSize","pdfSize"],["pdfMargin","pdfMargin"],["pdfPaper","pdfPaper"]];
 function syncChips(){
   $("chipFolder").classList.toggle("active",prefs.filter==="folder");
@@ -9028,6 +9125,7 @@ function wire(){
   SWITCHES.forEach(([id,k])=>$(id).addEventListener("change",e=>{
     prefs[k]=e.target.checked;markDirty();sfx("toggle");
     if(k==="lineNumbers"){editorPane.classList.toggle("no-ln",!prefs.lineNumbers);if(activeNote())buildHighlight();}
+    if(k==="showSound"&&activeNote())renderScore(true);
     if(k==="crt")document.documentElement.classList.toggle("no-crt",!prefs.crt);
     if(k==="type")ensureAudio();
     if(k==="chords")invalidatePerf();
