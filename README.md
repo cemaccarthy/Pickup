@@ -1,4 +1,4 @@
-# Pickup · v1.5
+# Pickup · v1.6
 
 Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 34 themes, nine typefaces (monospaced, sans serif and serif), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
@@ -10,14 +10,27 @@ This is a testing version. You can link repositories, make and organise pieces, 
 Pickup has no separate Write and Score pages. Each piece opens as its score, with tablature when **TAB** is on.
 
 ## Notate
-**Notate** is at the bottom left of the screen whenever a piece is open (or press **⌘⇧N**). The button stays pressed in, and a piano appears below it.
+**Notate** is at the bottom left of the screen whenever a piece is open (or press **⌘E**). The button stays pressed in, and a piano appears below it.
 
 - **The piano** runs from C up to the next C. Each key plays its note and writes it at the cursor. The tall **‹** and **›** buttons on either side of the keys change the octave.
 - **Note length** (the first button above the keys) shows the length you've chosen; crotchet is the default. Its menu lists the semibreve, minim, crotchet, quaver, semiquaver, demisemiquaver and hemidemisemiquaver, each with its picture. **Make dotted** stays at the top of the menu while you scroll.
 - **Rest length** works the same way for rests. **Insert rest** writes one at the cursor.
 - **Tap the staff** to move the cursor, or use ← and → on a keyboard. The blinking line shows where the next note goes.
-- **Chords**: go back to a note, by tapping it or with ←, and the notes you play next are added to it as a chord. The chord keeps that note's length, whatever note length is selected.
-- **Typing notes** (with a keyboard): A–G write that note in the key, in the piano's octave. **Shift**+letter makes it sharp, and holding **Tab** while typing a letter makes it flat.
+- **Chord** (the stacked-notes button next to Tuplet): while it's pressed in, each note you play is added to the note before the cursor as a chord. The chord keeps that note's length, whatever note length is selected. When it's not pressed, notes go in one after another.
+- **Keyboard shortcuts while notating**:
+
+  | Key | What it does |
+  | --- | --- |
+  | **A**–**G** | Writes that note in the key, in the piano's octave |
+  | **Shift**+letter | Writes the note sharp |
+  | **Tab** (held) + letter | Writes the note flat |
+  | **R** | Inserts a rest |
+  | **1**–**7** | Note length: semibreve, minim, crotchet, quaver, semiquaver, demisemiquaver, hemidemisemiquaver |
+  | **Shift**+number | Dotted note length |
+  | **⌘**+number | Rest length |
+  | **⌘ Shift**+number | Dotted rest length |
+  | **←** / **→** | Move the cursor (they step over empty space and grace notes) |
+  | **⌘←** / **⌘→** | Piano octave down / up |
 - **⌫** deletes the note or rest before the cursor.
 - **Voice 1, 2, 3** choose which voice you're writing, all on the one staff. Switching voice keeps your place in the music. While notating, tapping above or below another voice's note starts the voice you're writing at that point, so a second voice can come in halfway through. Voice 1's stems point up and voice 2's down. While notating, each voice's notes are drawn in its own colour from the theme. Outside Notate they're all the usual colour. Outside Notate, tapping a note in any voice selects it.
 - **Tuplet** (next to Insert rest) asks for the kind (duplet, triplet, quadruplet, quintuplet, sextuplet or septuplet), then the note length (minim down to hemidemisemiquaver). The tuplet goes in as rests, and the notes you play next fill it. Press Tuplet again to stop early.

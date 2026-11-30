@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v1.5
+  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v1.6
   ─────────────────────────────────────────────────────────────
   Built on the codeABC skeleton: the same themes, typefaces, settings, PDF export and GitHub sync
   (up to three repositories). One view only: the score, with tablature in the tuning you choose.
@@ -1004,6 +1004,22 @@ html.paper #score .tab-knock{fill:var(--paper,#fff);}
 .bp-style.on{border-color:var(--accent);background:var(--sel);color:var(--accent);}
 .bp-within{padding:2px 4px 8px;font-size:12px;}
 
+
+/* ---------- Pickup v1.6: filled notation buttons in the theme's colours ---------- */
+#nbInsRest{background:var(--accent2);border-color:var(--accent2);color:var(--bg);}
+#nbInsRest:hover{filter:brightness(1.08);background:var(--accent2);}
+.nb-pill.tup{border-style:solid;background:var(--cyan);border-color:var(--cyan);color:var(--bg);}
+.nb-pill.tup:hover{filter:brightness(1.08);}
+.nb-pill.tup.on{background:var(--cyan);color:var(--bg);box-shadow:inset 0 2px 6px rgba(0,0,0,.45);transform:translateY(1px);}
+.nb-chord{flex:none;width:46px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid var(--green);background:var(--green);color:var(--bg);transition:box-shadow .12s,transform .08s,filter .12s;}
+.nb-chord:hover{filter:brightness(1.08);}
+.nb-chord svg{height:30px;width:auto;}
+.nb-chord:not(.on){background:transparent;color:var(--green);}
+.nb-chord.on{box-shadow:inset 0 2px 6px rgba(0,0,0,.45);transform:translateY(1px);}
+@media (max-width:639.98px){
+  #app.notating .nb-tools{grid-template-areas:"notate notate ins tup del" "note rest chord voice voice" "mode mode mode mode mode";}
+  #app.notating #nbChord{grid-area:chord;justify-self:start;height:40px;}
+}
 /* ---------- Pickup: voice colours, mute ---------- */
 #score.vcol .abcjs-v0:is(.abcjs-note,.abcjs-beam-elem,.abcjs-slur,.abcjs-tie,.abcjs-triplet){color:var(--vc0);}
 #score.vcol .abcjs-v1:is(.abcjs-note,.abcjs-beam-elem,.abcjs-slur,.abcjs-tie,.abcjs-triplet){color:var(--vc1);}
@@ -1237,7 +1253,7 @@ input.so-num:focus{border-color:var(--accent);}
 <div id="app" data-mode="score" class="sb-closed">
   <aside id="sidebar" aria-label="Tunes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v1.5">v1.5</span></div>
+      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v1.6">v1.6</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1404,7 +1420,7 @@ input.so-num:focus{border-color:var(--accent);}
           <div><kbd>⌘⇧T</kbd> tuning</div>
           <div><kbd>⌘⇧G</kbd> tablature on / off</div>
           <div><kbd>⌘⇧P</kbd> export sheet music as PDF</div>
-          <div><kbd>⌘⇧N</kbd> notate</div>
+          <div><kbd>⌘E</kbd> notate</div>
           <div><kbd>⌘I</kbd> keyboard shortcuts</div>
         </div>
       </div>
@@ -1412,12 +1428,13 @@ input.so-num:focus{border-color:var(--accent);}
 
     <div id="notebar" aria-label="Notation">
       <div class="nb-tools">
-        <button id="btnNotate" class="notatebtn" type="button" aria-pressed="false" aria-label="Notate" title="Notate — write music with the piano (⌘⇧N)"><span id="notateIco"></span><span class="nlabel">Notate</span></button>
+        <button id="btnNotate" class="notatebtn" type="button" aria-pressed="false" aria-label="Notate" title="Notate — write music with the piano (⌘E)"><span id="notateIco"></span><span class="nlabel">Notate</span></button>
         <div class="nb-ntools">
         <button id="nbNote" class="nb-len" type="button" aria-label="Note length" title="Note length"><span class="nb-gl" id="nbNoteGl"></span><span class="nb-dd"></span></button>
         <button id="nbRest" class="nb-len" type="button" aria-label="Rest length" title="Rest length"><span class="nb-gl" id="nbRestGl"></span><span class="nb-dd"></span></button>
         <button id="nbInsRest" class="nb-pill" type="button">Insert rest</button>
         <button id="nbTup" class="nb-pill tup" type="button" title="Tuplet: duplet, triplet, quintuplet…"><span class="tup-l">Tuplet</span></button>
+        <button id="nbChord" class="nb-chord" type="button" aria-pressed="false" aria-label="Chord" title="Chord: while pressed, notes you play are added to the note before the cursor"></button>
         <span class="spacer"></span>
         <button id="nbDel" class="ib" type="button" aria-label="Delete the note before the cursor" title="Delete the note before the cursor (⌫)"></button>
         <span id="nbOctLab">C4</span>
@@ -1560,7 +1577,7 @@ input.so-num:focus{border-color:var(--accent);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all tunes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">Pickup v1.5 · tunes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">Pickup v1.6 · tunes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -1895,7 +1912,7 @@ function scopeNotes(){
    copy in IndexedDB so it opens instantly and works offline; changes are committed back in
    batches (one commit per pause), and edits made elsewhere are merged in on every sync. */
 const GH_KEY="pickup.github",GH_SESSION="pickup.session",LEGACY_KEY="pickup.legacy";
-const APP_VERSION="v1.5";
+const APP_VERSION="v1.6";
 let ghCfg=(()=>{try{return{auto:true,delay:4,...JSON.parse(localStorage.getItem(GH_KEY)||"{}")};}catch(e){return{auto:true,delay:4};}})();
 const GH={db:null,linked:false,base:{},dirs:[],files:{},head:null,tree:null,pendingAssets:[],assets:new Map(),
   syncing:false,again:false,timer:null,online:true,error:"",lastSync:0,saveT:null};
@@ -4278,13 +4295,13 @@ function enterLetter(L,mod){
 function enterSpelled(P,{letter,oct,alt},midi){
   /* back on an earlier note: the new note joins it as a chord, in that note's length */
   const cur=clamp(NT.cur,0,P.ev.length),prev=P.ev[cur-1];
-  if(NT.picked&&!GR.on&&!TUP.on&&prev&&(prev.k==="n"||prev.k==="c")){
+  if(NT.chord&&!GR.on&&!TUP.on&&prev&&(prev.k==="n"||prev.k==="c")){
     const notes=prev.k==="n"?[{letter:prev.letter,oct:prev.oct,alt:prev.alt}]:prev.notes.slice();
     if(!notes.some(q=>pitchMidi(q)===pitchMidi({letter,oct,alt})))notes.push({letter,oct,alt});
     notes.sort((a,b)=>pitchMidi(a)-pitchMidi(b));
     auditionNotes(notes.map(q=>({pitch:pitchMidi(q)})));
     const ev=P.ev.slice();ev[cur-1]={k:"c",notes,t:prev.t,pre:prev.pre,tie:false,r:[]};
-    commitMusic(P,ev,cur);NT.picked=true;return;
+    commitMusic(P,ev,cur);return;
   }
   auditionNotes([{pitch:midi}]);
   if(GR.on){graceInsert(P,{letter,oct,alt});return;}
@@ -4307,6 +4324,9 @@ window.addEventListener("blur",()=>{KB.tab=false;});
 function moveCursor(d){
   const n=activeNote();if(!n)return;const P=parsePiece(n.content);if(P.err)return;
   const was=NT.cur;NT.cur=clamp(NT.cur+d,0,P.ev.length);NT.padTo=null;NT.hint=null;
+  /* empty space and grace notes have no place of their own on the score: step over them */
+  const skip=i=>i>0&&P.ev[i-1]&&(P.ev[i-1].k==="s"||P.ev[i-1].k==="g");
+  {let c=NT.cur;while(skip(c)){const nc=c+d;if(nc<0||nc>P.ev.length)break;c=nc;}NT.cur=c;}
   NT.picked=!(d>0&&was===NT.cur)&&NT.cur>0&&!(d>0&&NT.cur===P.ev.length);
   ART.down.clear();GR.on=false;TUP.on=false;syncArtBar();syncTupBtn();
   drawCaret(P);sfx("tick");
@@ -4468,6 +4488,7 @@ function setNotate(on){
   NT.on=!!on&&!!activeNote();
   app.classList.toggle("notating",NT.on);
   ART.down.clear();NT.picked=false;SEL.ev=-1;GR.on=false;TUP.on=false;if(typeof syncTupBtn==="function")syncTupBtn();
+  if(typeof setChord==="function")setChord(false);
   const b=$("btnNotate");b.classList.toggle("on",NT.on);b.setAttribute("aria-pressed",NT.on);
   if(NT.on){
     const P=parsePiece(activeNote().content);NT.cur=P.err?0:P.ev.length;
@@ -4488,6 +4509,13 @@ function buildPiano(){
   $("nbOctLab").innerHTML=`C${prefs.pianoOct}<span class="oct-to">–C${prefs.pianoOct+1}</span>`;
   $("nbOctDn").disabled=prefs.pianoOct<=2;$("nbOctUp").disabled=prefs.pianoOct>=6;
   $("nbOctDnLab").textContent=prefs.pianoOct>2?`C${prefs.pianoOct-1}`:"";$("nbOctUpLab").textContent=prefs.pianoOct<6?`C${prefs.pianoOct+1}`:"";
+}
+/* 1 semibreve, 2 minim, 3 crotchet … 7 hemidemisemiquaver; Shift dotted; ⌘ for the rest length */
+function lengthKey(n,dot,rest){
+  const len=LENS[n-1];if(!len)return;
+  if(rest){prefs.restLen=len;prefs.restDot=!!dot;}else{prefs.noteLen=len;prefs.noteDot=!!dot;}
+  markDirty();syncLenButtons();sfx("tick");
+  toast(`${rest?"Rest":"Note"}: ${dot?"dotted ":""}${LEN_NAMES[len]}${rest?" rest":""}`,{icon:IC.music,dur:1100});
 }
 function pianoOctave(d){
   const o=clamp(prefs.pianoOct+d,2,6);if(o===prefs.pianoOct){sfx("error");return;}
@@ -5261,7 +5289,19 @@ function startKeySpots(k){
       bt.addEventListener("click",ev=>{ev.stopPropagation();stopPickSpot();applyKeyChange(t,k);});
       scoreEl.appendChild(bt);});});
 }
+/* three noteheads stacked as a triad on one stem, no staff */
+function chordIcon(){
+  const h=GLYPH["noteheads.quarter"];
+  /* a third apart: one staff space each */
+  return `<svg viewBox="-3 -42 18 50" fill="currentColor" class="chordglyph"><path d="${h}"/><path transform="translate(0 -8.2)" d="${h}"/><path transform="translate(0 -16.4)" d="${h}"/><rect x="8.7" y="-40" width="1.05" height="39.5"/></svg>`;
+}
+function setChord(on){
+  NT.chord=!!on;const b=$("nbChord");if(!b)return;b.classList.toggle("on",NT.chord);b.setAttribute("aria-pressed",NT.chord);
+}
 function bindExtras(){
+  $("nbChord").innerHTML=chordIcon();
+  $("nbChord").addEventListener("click",()=>{setChord(!NT.chord);sfx("toggle");
+    toast(NT.chord?"Chord: notes are added to the note before the cursor":"Chord off: notes go in one after another",{icon:IC.music,dur:1600});});
   document.querySelectorAll("#tpMute [data-mute]").forEach(b=>b.addEventListener("click",()=>{
     const v=+b.dataset.mute,mu=muteSet();if(mu.has(v))mu.delete(v);else mu.add(v);
     syncMuteUI();mixChanged();sfx("toggle");
@@ -6645,7 +6685,7 @@ function flushSave(){if(saveT){clearTimeout(saveT);saveT=null;persist();}}
 function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} tunes · ${folders.length} folders · ${kb} KB`;
-  $("setStats").textContent=`Pickup v1.5 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
+  $("setStats").textContent=`Pickup v1.6 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
 }
 function updateCounts(){
   const n=activeNote();
@@ -7418,7 +7458,7 @@ const INFO=[
     const row=(k,t)=>`<span class="k">${k}</span><span>${t}</span>`;
     return`<h3>Everywhere</h3><div class="kgrid">
 ${row(K("⌘K"),"Search pieces")}
-${row(K("⌘⇧N"),"Notate on / off")}
+${row(K("⌘E"),"Notate on / off")}
 ${row(K("⌘⇧T"),"Tuning")}
 ${row(K("⌘⇧G"),"Tablature on / off")}
 ${row(K("⌘⇧O"),"Next guitar sound")}
@@ -7433,7 +7473,12 @@ ${row(K("⌫"),"Delete the note or rest before the cursor")}
 ${row(K("A")+"–"+K("G"),"Write that note (in the key, in the piano's octave)")}
 ${row(K("⇧")+K("A"),"Write it sharp")}
 ${row(K("Tab")+K("A"),"Write it flat (hold Tab)")}
-${row(K("←")+K("→"),"Move the cursor; on an earlier note, new notes build a chord")}
+${row(K("←")+K("→"),"Move the cursor")}
+${row(K("⌘←")+K("⌘→"),"Piano octave down / up")}
+${row(K("1")+"–"+K("7"),"Note length: semibreve, minim, crotchet … hemidemisemiquaver")}
+${row(K("⇧")+K("1"),"Dotted note length")}
+${row(K("⌘")+K("1"),"Rest length (⌘⇧ for dotted)")}
+${row(K("R"),"Insert a rest")}
 </div><p class="muted">These work with a hardware keyboard on iPad. Ctrl works in place of ⌘ on other keyboards.</p>`;}}
 ];
 function openInfo(tab){
@@ -7713,23 +7758,29 @@ function wire(){
         return;
       }
     }
-    /* while notating: letters write notes, ⌫ deletes, ← → move the cursor */
-    if(NT.on&&!mod&&!e.altKey){
-      const t=e.target,typing=t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable)&&t!==ta;
-      if(!typing&&dlgWrap.hidden&&!curPop){
-        if(e.key==="Tab"){e.preventDefault();KB.tab=true;return;}
-        {const cm=(e.code||"").match(/^Key([A-G])$/);if(cm&&!e.repeat){e.preventDefault();enterLetter(cm[1],e.shiftKey?"sharp":KB.tab?"flat":null);KB.used=true;return;}}
-        if(e.key==="ArrowLeft"){e.preventDefault();moveCursor(-1);return;}
-        if(e.key==="ArrowRight"){e.preventDefault();moveCursor(1);return;}
-        if(e.key==="Backspace"){e.preventDefault();deleteBefore();return;}
-
+    /* while notating: letters write notes, numbers choose lengths, R a rest, ⌫ deletes, ← → move the
+       cursor, ⌘← ⌘→ the piano's octave. Sliders and buttons don't keep the keys: only text fields do. */
+    if(NT.on&&!e.altKey){
+      const t=e.target,typing=t&&t!==ta&&(t.isContentEditable||/^(TEXTAREA|SELECT)$/.test(t.tagName)||(t.tagName==="INPUT"&&!/^(range|checkbox|radio|button)$/.test(t.type)));
+      const popOpen=curPop&&curPop.el!==$("popLen")&&curPop.el!==$("popTup");
+      if(!typing&&dlgWrap.hidden&&!popOpen){
+        const dg=(e.code||"").match(/^Digit([1-7])$/);
+        if(dg&&!e.repeat){e.preventDefault();if(curPop)closePop();lengthKey(+dg[1],e.shiftKey,mod);return;}
+        if(mod&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();pianoOctave(e.key==="ArrowLeft"?-1:1);return;}
+        if(!mod){
+          if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();if(curPop)closePop();if(t&&t.blur&&t!==document.body)t.blur();moveCursor(e.key==="ArrowLeft"?-1:1);return;}
+          if(e.key==="Tab"){e.preventDefault();KB.tab=true;return;}
+          {const cm=(e.code||"").match(/^Key([A-G])$/);if(cm&&!e.repeat){e.preventDefault();enterLetter(cm[1],e.shiftKey?"sharp":KB.tab?"flat":null);KB.used=true;return;}}
+          if(e.code==="KeyR"&&!e.repeat){e.preventDefault();insertRest();return;}
+          if(e.key==="Backspace"){e.preventDefault();deleteBefore();return;}
+        }
       }
     }
     if(!mod)return;
     const inTa=document.activeElement===ta;
     if(k==="k"&&!e.shiftKey){e.preventDefault();closeInfo();setSidebar(true);searchEl.focus();searchEl.select();return;}
     if(k==="t"&&e.shiftKey){e.preventDefault();openTuningPop();return;}
-    if(k==="n"&&e.shiftKey){e.preventDefault();if(activeNote())setNotate(!NT.on);return;}
+    if(k==="e"&&!e.shiftKey){e.preventDefault();if(activeNote())setNotate(!NT.on);return;}
     if(k==="s"&&!e.shiftKey){e.preventDefault();flushSave();if(GH.linked){ghSync("manual");toast("Saving to GitHub…",{icon:IC.check,dur:1400});}sfx("tick");return;}
     if(k==="i"&&!e.shiftKey&&!e.altKey){e.preventDefault();if(infoWrap.hidden)openInfo();else closeInfo();return;}
     if(!activeNote())return;
