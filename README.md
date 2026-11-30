@@ -12,12 +12,14 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
 ## Notate
 **Notate** is at the bottom left of the screen whenever a piece is open (or press **⌘⇧N**). The button stays pressed in, and a piano appears below it.
 
-- **The piano** runs from C up to the next C. Each key plays its note and writes it at the cursor. The tall **‹** and **›** buttons on either side of the keys change the octave, and so do the arrow keys on a keyboard.
+- **The piano** runs from C up to the next C. Each key plays its note and writes it at the cursor. The tall **‹** and **›** buttons on either side of the keys change the octave.
 - **Note length** (the first button above the keys) shows the length you've chosen; crotchet is the default. Its menu lists the semibreve, minim, crotchet, quaver, semiquaver, demisemiquaver and hemidemisemiquaver, each with its picture. **Make dotted** stays at the top of the menu while you scroll.
 - **Rest length** works the same way for rests. **Insert rest** writes one at the cursor.
-- **Tap the staff** to move the cursor. The blinking line shows where the next note goes.
+- **Tap the staff** to move the cursor, or use ← and → on a keyboard. The blinking line shows where the next note goes.
+- **Chords**: go back to a note, by tapping it or with ←, and the notes you play next are added to it as a chord. The chord keeps that note's length, whatever note length is selected.
+- **Typing notes** (with a keyboard): A–G write that note in the key, in the piano's octave. **Shift**+letter makes it sharp, and holding **Tab** while typing a letter makes it flat.
 - **⌫** deletes the note or rest before the cursor.
-- **Voice 1, 2, 3** choose which voice you're writing, all on the one staff. Switching voice keeps your place in the music. While notating, tapping above or below another voice's note starts the voice you're writing at that point, so a second voice can come in halfway through. Voice 1's stems point up and voice 2's down. While notating, the other voices are drawn faintly. Outside Notate, tapping a note in any voice selects it.
+- **Voice 1, 2, 3** choose which voice you're writing, all on the one staff. Switching voice keeps your place in the music. While notating, tapping above or below another voice's note starts the voice you're writing at that point, so a second voice can come in halfway through. Voice 1's stems point up and voice 2's down. While notating, each voice's notes are drawn in its own colour from the theme. Outside Notate they're all the usual colour. Outside Notate, tapping a note in any voice selects it.
 - **Tuplet** (next to Insert rest) asks for the kind (duplet, triplet, quadruplet, quintuplet, sextuplet or septuplet), then the note length (minim down to hemidemisemiquaver). The tuplet goes in as rests, and the notes you play next fill it. Press Tuplet again to stop early.
 
 ## Keyboard or fretboard
@@ -28,7 +30,7 @@ While notating, **Keyboard** and **Fretboard** sit at the right of the buttons a
   - The column of note names before the nut plays the open strings. It stays in view while you move along the neck.
   - Tap where a string crosses a fret to write that note.
   - Swipe the neck to move along it. It moves smoothly and stops wherever you let go, even between frets.
-  - The **‹** and **›** buttons move four frets at a time, and the arrow keys move one.
+  - The **‹** and **›** buttons move four frets at a time.
 - Pickup decides which string each note is shown on in the tab, so a note you tap on one string can appear on another.
 
 ## Score options and measures
@@ -57,6 +59,9 @@ Tap a bar line on the score for its menu:
   4. Tap a ▼. New empty measures go in at that bar line, or that many measures are removed from its left or right side.
 
   Notes written into an empty measure fill it up, so the music after it doesn't move.
+
+## Muting voices
+**Mute 1 2 3** in the player silences any voice in playback, and in .wav exports. Each button is underlined in its voice's colour.
 
 ## Articulations
 **Grace note** is at the start of the bar. While notating, press it and the notes you play become grace notes before the next note. Outside Notate, tap a note and then Grace note to turn it into one. Tap a grace note and press it again to turn it back.

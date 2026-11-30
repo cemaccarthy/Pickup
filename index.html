@@ -1003,6 +1003,19 @@ html.paper #score .tab-knock{fill:var(--paper,#fff);}
 .bp-style svg{height:38px;width:auto;}
 .bp-style.on{border-color:var(--accent);background:var(--sel);color:var(--accent);}
 .bp-within{padding:2px 4px 8px;font-size:12px;}
+
+/* ---------- Pickup: voice colours, mute ---------- */
+#score.vcol .abcjs-v0:is(.abcjs-note,.abcjs-beam-elem,.abcjs-slur,.abcjs-tie,.abcjs-triplet){color:var(--vc0);}
+#score.vcol .abcjs-v1:is(.abcjs-note,.abcjs-beam-elem,.abcjs-slur,.abcjs-tie,.abcjs-triplet){color:var(--vc1);}
+#score.vcol .abcjs-v2:is(.abcjs-note,.abcjs-beam-elem,.abcjs-slur,.abcjs-tie,.abcjs-triplet){color:var(--vc2);}
+#app.notating .nb-voices button{position:relative;}
+#app.notating .nb-voices button::after{content:"";position:absolute;left:50%;bottom:3px;width:12px;height:3px;margin-left:-6px;border-radius:2px;background:var(--vdot,transparent);}
+.tp-mute{display:inline-flex;align-items:center;gap:3px;margin-left:auto;}
+.tp-mute span{font-size:9.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);margin-right:3px;}
+.tp-mute button{position:relative;width:26px;height:24px;border-radius:7px;border:1px solid var(--border);background:var(--raised);font-size:11px;font-weight:700;color:var(--text);}
+.tp-mute button::after{content:"";position:absolute;left:6px;right:6px;bottom:2px;height:2px;border-radius:1px;background:var(--vdot,transparent);}
+.tp-mute button.on{background:var(--red);border-color:var(--red);color:#fff;text-decoration:line-through;}
+.tp-mute button:disabled{opacity:.3;}
 /* ---------- Pickup: voices, tuplets, grace notes ---------- */
 .nb-voices{display:flex;align-items:center;flex:none;background:var(--raised);border:1px solid var(--border);border-radius:11px;padding:3px;gap:3px;}
 .nb-voices span{font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);padding:0 6px 0 4px;}
@@ -1369,6 +1382,7 @@ input.so-num:focus{border-color:var(--accent);}
             <div class="tp-row">
               <span id="tpInfo">grand piano</span>
               <span class="selwrap" id="tpTuneWrap" hidden><select id="tpTune" aria-label="Tune to play"></select></span>
+              <span class="tp-mute" id="tpMute" role="group" aria-label="Mute voices"><span>Mute</span><button type="button" data-mute="1" aria-pressed="false" title="Mute voice 1">1</button><button type="button" data-mute="2" aria-pressed="false" title="Mute voice 2">2</button><button type="button" data-mute="3" aria-pressed="false" title="Mute voice 3">3</button></span>
             </div>
           </div>
           <button id="tpLoop" class="ib" type="button" aria-label="Loop" title="Loop (⌘⇧L)"></button>
@@ -2859,6 +2873,7 @@ function renderScore(force){
        a moved articulation can never run into the title or the next system */
     fixArticulations(scoreEl);fixMarcatos(scoreEl);fixSlurs(scoreEl);fixTexts(scoreEl);fixKeySigs(scoreEl,src);
     layoutSystems(scoreEl,true);
+    if(tabOn())fixTabBars(scoreEl);
     fixBarStyles(scoreEl,src,scoreVis);
   }
   catch(e){console.error(e);scoreVis=[];scoreEl.innerHTML=`<p class="sc-empty">This ABC couldn’t be engraved: ${esc(e.message||e)}</p>`;}
@@ -2869,7 +2884,8 @@ function renderScore(force){
   if(PB.perf&&scoreVis[PB.tune])PB.perf.vo=scoreVis[PB.tune];
   buildHighlightEvents();
   paintPosition(curPos(),true);
-  if(NT.on){notateAfterRender();dimVoices();}
+  if(NT.on){notateAfterRender();dimVoices();}else scoreEl.classList.remove("vcol");
+  if(typeof syncMuteUI==="function")syncMuteUI();
   else if(SEL.ev>=0)requestAnimationFrame(()=>selectEvent(SEL.ev));
   if(IM.on)drawSpots();
 }
@@ -4056,9 +4072,10 @@ function parsePiece(src){
       if(!atStart)bars[vc]++;
       i+=m[0].length;continue;}
     let e=null;
-    if(m=at(/\[([\^_=A-Ga-g,']+)\](\d*\/*\d*)(-?)/y)){
+    if(m=at(/\[([\^_=A-Ga-g,'\d\/]+)\](\d*\/*\d*)(-?)/y)){
       const l=parseLen(m[2]),t=l*unit;if(!l||t!==Math.round(t))return {err:"length"};
-      e={k:"c",inner:m[1],t,pre,tie:!!m[3]};}
+      const notes=[...m[1].matchAll(/(\^{1,2}|_{1,2}|=)?([A-Ga-g])([,']*)\d*\/*\d*/g)].map(x=>noteOf(x[1],x[2],x[3],state));
+      e={k:"c",notes,t,pre,tie:!!m[3]};}
     else if(m=at(/(\^{1,2}|_{1,2}|=)?([A-Ga-g])([,']*)(\d*\/*\d*)(-?)/y)){
       const l=parseLen(m[4]),t=l*unit;if(!l||t!==Math.round(t))return {err:"length"};
       e={k:"n",...noteOf(m[1],m[2],m[3],state),t,pre,tie:!!m[5]};}
@@ -4126,7 +4143,7 @@ function writeVoice(P,ev,vnum,mchg,kchg,N){
   const graceAcc=g=>g.alt===kacc[g.letter]&&g.alt===kaccA[g.letter]?"":g.alt===0?"=":g.alt>0?"^".repeat(g.alt):"_".repeat(-g.alt);
   const preOf=x=>!x?"":vnum===2?x.replace(TXT_ARTS,'"_$2"'):x;
   const item=(x,t)=>{const L=lenText(t,unit);
-    if(x.k==="n")return accText(x)+pitchText(x)+L;if(x.k==="c")return "["+x.inner+"]"+L;if(x.k==="s")return "x"+L;return "z"+L;};
+    if(x.k==="n")return accText(x)+pitchText(x)+L;if(x.k==="c")return "["+x.notes.map(q=>accText(q)+pitchText(q)).join("")+"]"+L;if(x.k==="s")return "x"+L;return "z"+L;};
   ev.forEach(e=>{
     if(e.k==="g"){grace+="{"+e.notes.map(g=>graceAcc(g)+pitchText(g)).join("")+"}";return;}
     if(e.k==="t"){
@@ -4247,6 +4264,28 @@ function enterMidi(midi){
   const FL=[["C",0],["D",-1],["D",0],["E",-1],["E",0],["F",0],["G",-1],["G",0],["A",-1],["A",0],["B",-1],["B",0]];
   const [letter,alt]=(flat?FL:SH)[((midi%12)+12)%12];
   const oct=Math.floor((midi-alt)/12)-1;
+  enterSpelled(P,{letter,oct,alt},midi);
+}
+/* a letter typed on a keyboard: A–G in the piano's octave, in the key; Shift makes it sharp, Tab (held) flat */
+function enterLetter(L,mod){
+  const P=notatePiece();if(!P)return;
+  const key=keyAtTick(P,tickAt(P.ev,clamp(NT.cur,0,P.ev.length)));
+  const alt=mod==="sharp"?1:mod==="flat"?-1:keyAccs(key)[L];
+  const oct=prefs.pianoOct,midi=12*(oct+1)+PC[L]+alt;
+  if(prefs.inputMode!=="frets"){const semi=PC[L]+alt;const k=$("piano").querySelector(`[data-semi="${semi}"]`);if(k){k.classList.add("down");setTimeout(()=>k.classList.remove("down"),160);}}
+  enterSpelled(P,{letter:L,oct,alt},midi);
+}
+function enterSpelled(P,{letter,oct,alt},midi){
+  /* back on an earlier note: the new note joins it as a chord, in that note's length */
+  const cur=clamp(NT.cur,0,P.ev.length),prev=P.ev[cur-1];
+  if(NT.picked&&!GR.on&&!TUP.on&&prev&&(prev.k==="n"||prev.k==="c")){
+    const notes=prev.k==="n"?[{letter:prev.letter,oct:prev.oct,alt:prev.alt}]:prev.notes.slice();
+    if(!notes.some(q=>pitchMidi(q)===pitchMidi({letter,oct,alt})))notes.push({letter,oct,alt});
+    notes.sort((a,b)=>pitchMidi(a)-pitchMidi(b));
+    auditionNotes(notes.map(q=>({pitch:pitchMidi(q)})));
+    const ev=P.ev.slice();ev[cur-1]={k:"c",notes,t:prev.t,pre:prev.pre,tie:false,r:[]};
+    commitMusic(P,ev,cur);NT.picked=true;return;
+  }
   auditionNotes([{pitch:midi}]);
   if(GR.on){graceInsert(P,{letter,oct,alt});return;}
   if(TUP.on&&tupletFill(P,{k:"n",letter,oct,alt,pre:downPre(false),tie:false,r:[]}))return;
@@ -4261,9 +4300,16 @@ function deleteBefore(){
   const ev=P.ev.slice();ev.splice(cur-1,1);
   commitMusic(P,ev,cur-1);sfx("tap");
 }
+const KB={tab:false,used:false};
+document.addEventListener("keyup",e=>{if(e.key==="Tab")KB.tab=false;});
+window.addEventListener("blur",()=>{KB.tab=false;});
+/* the arrow keys move the cursor note by note; on an earlier note, new notes build a chord */
 function moveCursor(d){
   const n=activeNote();if(!n)return;const P=parsePiece(n.content);if(P.err)return;
-  NT.cur=clamp(NT.cur+d,0,P.ev.length);drawCaret(P);
+  const was=NT.cur;NT.cur=clamp(NT.cur+d,0,P.ev.length);NT.padTo=null;NT.hint=null;
+  NT.picked=!(d>0&&was===NT.cur)&&NT.cur>0&&!(d>0&&NT.cur===P.ev.length);
+  ART.down.clear();GR.on=false;TUP.on=false;syncArtBar();syncTupBtn();
+  drawCaret(P);sfx("tick");
 }
 /* ---- where each note is on the score, for the cursor and for taps ---- */
 function notateAfterRender(){
@@ -4308,6 +4354,24 @@ function scoreBars(P,vis){
   const off=P&&P.bstyle&&(P.bstyle[0]==="rstart"||P.bstyle[0]==="jstart")?0:1;
   out.forEach((x,i)=>{x.b=i+off;x.last=i===out.length-1;});
   return out;
+}
+/* abcjs's bar lines through staff and tab stop a string short: carry each down to the last string */
+function fixTabBars(root){
+  root.querySelectorAll("svg").forEach(svg=>{
+    const lines=[];svg.querySelectorAll("path").forEach(pa=>{try{const b=pa.getBBox();if(b.width>120&&b.height<2)lines.push(b.y+b.height/2);}catch(_){}});
+    if(lines.length<11)return;lines.sort((a,c)=>a-c);
+    const bottom=lines[lines.length-1],tabTop=lines[lines.length-6],top=lines[0];
+    svg.querySelectorAll("path,rect").forEach(pa=>{
+      if(pa.classList&&pa.classList.contains("pk-barext"))return;
+      let b;try{b=pa.getBBox();}catch(_){return;}
+      const end=b.y+b.height;
+      if(b.width>6||b.height<15||b.y>top+1.5||end<tabTop-1||end>=bottom-0.4)return;
+      const r=document.createElementNS("http://www.w3.org/2000/svg","rect");
+      r.setAttribute("class","pk-barext");r.setAttribute("x",b.x);r.setAttribute("y",end-0.3);r.setAttribute("width",b.width);r.setAttribute("height",bottom-end+0.6);
+      r.setAttribute("fill",pa.getAttribute("fill")||"currentColor");
+      pa.parentNode.insertBefore(r,pa.nextSibling);
+    });
+  });
 }
 /* dotted bar lines and the wings of jazz repeats, drawn over what abcjs drew */
 function fixBarStyles(root,src,visList){
@@ -4392,10 +4456,11 @@ function onScoreTap(e){
     const dist=x=>lp.x<x.x1?x.x1-lp.x:lp.x>x.x2?lp.x-x.x2:0;
     const best=here.reduce((a,b)=>dist(b)<dist(a)?b:a);
     cur=(best.ev===els[0].ev&&lp.x<best.x1-6)?0:best.ev+1;
+    NT.afterLast=best.ev===P.ev.length-1&&lp.x>best.x2+8;
   }else{const si=svgs.indexOf(svg);const prev=els.filter(x=>svgs.indexOf(x.svg)<si);cur=prev.length?prev[prev.length-1].ev+1:P.ev.length;}
   NT.cur=clamp(cur,0,P.ev.length);
   /* tapping an earlier note lets the pressed articulations up */
-  NT.picked=NT.cur<P.ev.length;ART.down.clear();GR.on=false;TUP.on=false;syncArtBar();syncTupBtn();
+  NT.picked=NT.cur>0&&!NT.afterLast;NT.afterLast=false;ART.down.clear();GR.on=false;TUP.on=false;syncArtBar();syncTupBtn();
   drawCaret(P);sfx("tick");
 }
 /* ---- turning notation on and off ---- */
@@ -4409,7 +4474,7 @@ function setNotate(on){
     if(P.err)toast(`Pickup can’t edit this piece’s music yet (${P.err})`,{kind:"danger",icon:IC.warn,dur:3200});
     ensureAudio();
     requestAnimationFrame(()=>renderScore(true));
-  }else{clearCaret();syncTuningUI();}
+  }else{clearCaret();syncTuningUI();scoreEl.classList.remove("vcol");}
   syncArtBar();
   sfx("toggle");
 }
@@ -5001,13 +5066,17 @@ function setVoice(v,silent){
   if(n)renderScore(true);
   if(!silent)sfx("toggle");
 }
-/* while notating, the other voices are drawn faintly */
+/* while notating with several voices, each voice is drawn in its own colour from the theme */
+const VOICE_COL={1:"var(--blue)",2:"var(--orange)",3:"var(--green)"};
 function dimVoices(){
-  scoreEl.querySelectorAll(".pk-dim").forEach(x=>x.classList.remove("pk-dim"));
+  scoreEl.classList.remove("vcol");
   const n=activeNote();if(!n||!NT.on)return;const P=parsePiece(n.content);if(P.err)return;
   const vs=presentVoices(P.voices);if(vs.length<2)return;
-  scoreElements(P).forEach(x=>{if(x.voice!==P.vc)x.nodes.forEach(nd=>nd.classList.add("pk-dim"));});
+  vs.forEach((v,i)=>scoreEl.style.setProperty("--vc"+i,VOICE_COL[v]));
+  scoreEl.classList.add("vcol");
+  syncVoiceDots(vs);
 }
+function syncVoiceDots(vs){document.querySelectorAll("#nbVoices [data-voice]").forEach(b=>b.style.setProperty("--vdot",VOICE_COL[+b.dataset.voice]));}
 /* ---- tuplets: choose the kind and the note value; a group of rests goes in, and the next notes fill it ---- */
 const TUP={on:false,idx:-1,fill:0,view:"kind",p:3};
 function syncTupBtn(){const b=$("nbTup");if(!b)return;b.classList.toggle("on",TUP.on);b.querySelector(".tup-l").textContent=TUP.on?`${TUP_NAMES[TUP.p]||TUP.p+"-tuplet"} ${TUP.fill}/${TUP.p}`:"Tuplet";}
@@ -5193,6 +5262,10 @@ function startKeySpots(k){
       scoreEl.appendChild(bt);});});
 }
 function bindExtras(){
+  document.querySelectorAll("#tpMute [data-mute]").forEach(b=>b.addEventListener("click",()=>{
+    const v=+b.dataset.mute,mu=muteSet();if(mu.has(v))mu.delete(v);else mu.add(v);
+    syncMuteUI();mixChanged();sfx("toggle");
+    toast(mu.has(v)?`Voice ${v} muted`:`Voice ${v} back on`,{icon:IC.spkOff,dur:1200});}));
   document.querySelectorAll("#nbVoices [data-voice]").forEach(b=>b.addEventListener("click",()=>setVoice(+b.dataset.voice)));
   $("nbTup").addEventListener("click",()=>{
     const pop=$("popTup");if(curPop&&curPop.el===pop){closePop();return;}
@@ -5773,6 +5846,19 @@ function applyMix(perf){
     const m=mixOf(st,n.vk);
     n.mix=(m.mute||(anySolo&&!m.solo))?0:Math.max(0,(m.vol==null?100:m.vol)/100);
   }
+  /* Pickup's Mute 1 2 3: a muted voice is silent in playback (and in a .wav) */
+  const mu=muteSet();
+  if(mu.size){const n=activeNote();const P=n&&parsePiece(n.content);if(P&&!P.err){const vs=presentVoices(P.voices);
+    for(const x of perf.notes){const vi=+String(x.vk||"0:0").split(":")[1]||0;if(mu.has(vs[vi]||1))x.mix=0;}}}
+}
+/* muted voices, kept for each piece while the app is open */
+const MUTES={};
+function muteSet(){const n=activeNote();if(!n)return new Set();const k=viewKey(n);return MUTES[k]||(MUTES[k]=new Set());}
+function syncMuteUI(){
+  const n=activeNote(),mu=muteSet();let vs=[1];
+  if(n){const P=parsePiece(n.content);if(!P.err)vs=presentVoices(P.voices);}
+  document.querySelectorAll("#tpMute [data-mute]").forEach(b=>{const v=+b.dataset.mute,on=mu.has(v);
+    b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);b.disabled=!vs.includes(v);b.style.setProperty("--vdot",VOICE_COL[v]);});
 }
 /* what the panel shows about each voice */
 function voiceInfo(){
@@ -6421,6 +6507,7 @@ async function exportPDF(ids){
       else pdfVis=ABCJS.renderAbc([...holder.children],prepAbc(src).text,popt);
       fixArticulations(holder);fixMarcatos(holder);fixSlurs(holder);fixTexts(holder);fixKeySigs(holder,src);
       layoutSystems(holder,false);
+      if(tabOn())fixTabBars(holder);
       fixBarStyles(holder,src,pdfVis);
       for(const tdiv of holder.children){
         const svgs=[...tdiv.querySelectorAll("svg")];
@@ -7343,8 +7430,10 @@ ${row(K("Esc"),"Close a menu · stop notating")}
 ${row(K("⌘I"),"These shortcuts")}
 </div><h3>While notating</h3><div class="kgrid">
 ${row(K("⌫"),"Delete the note or rest before the cursor")}
-${row(K("←")+K("→"),"Piano: octave down / up (↓ ↑ too)")}
-${row(K("←")+K("→"),"Fretboard: toward the nut / down the neck (↑ ↓ too)")}
+${row(K("A")+"–"+K("G"),"Write that note (in the key, in the piano's octave)")}
+${row(K("⇧")+K("A"),"Write it sharp")}
+${row(K("Tab")+K("A"),"Write it flat (hold Tab)")}
+${row(K("←")+K("→"),"Move the cursor; on an earlier note, new notes build a chord")}
 </div><p class="muted">These work with a hardware keyboard on iPad. Ctrl works in place of ⌘ on other keyboards.</p>`;}}
 ];
 function openInfo(tab){
@@ -7624,17 +7713,16 @@ function wire(){
         return;
       }
     }
-    /* while notating: ⌫ deletes, ← → move the cursor */
+    /* while notating: letters write notes, ⌫ deletes, ← → move the cursor */
     if(NT.on&&!mod&&!e.altKey){
       const t=e.target,typing=t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable)&&t!==ta;
       if(!typing&&dlgWrap.hidden&&!curPop){
+        if(e.key==="Tab"){e.preventDefault();KB.tab=true;return;}
+        {const cm=(e.code||"").match(/^Key([A-G])$/);if(cm&&!e.repeat){e.preventDefault();enterLetter(cm[1],e.shiftKey?"sharp":KB.tab?"flat":null);KB.used=true;return;}}
+        if(e.key==="ArrowLeft"){e.preventDefault();moveCursor(-1);return;}
+        if(e.key==="ArrowRight"){e.preventDefault();moveCursor(1);return;}
         if(e.key==="Backspace"){e.preventDefault();deleteBefore();return;}
-        if(prefs.inputMode==="frets"){
-          if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();moveFrets(-1);return;}
-          if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();moveFrets(1);return;}
-        }
-        if(e.key==="ArrowLeft"||e.key==="ArrowDown"){e.preventDefault();pianoOctave(-1);return;}
-        if(e.key==="ArrowRight"||e.key==="ArrowUp"){e.preventDefault();pianoOctave(1);return;}
+
       }
     }
     if(!mod)return;
