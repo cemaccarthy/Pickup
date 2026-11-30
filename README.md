@@ -1,6 +1,6 @@
-# Pickup · v1.8
+# Pickup · v1.9
 
-Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 34 themes, nine typefaces (monospaced, sans serif and serif), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
+Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 34 themes, 24 typefaces (monospaced, sans serif, rounded and serif, Comfortaa among them), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
 This is a testing version. You can link repositories, make and organise pieces, choose tunings, write music with the on-screen piano and export PDFs.
 
@@ -25,6 +25,7 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
   | **Shift**+letter | Writes the note sharp |
   | **Tab** (held) + letter | Writes the note flat |
   | **Tab** (tapped on its own) | Chord on / off |
+  | **⌘Z** / **⌘⇧Z** | Undo / redo |
   | **X** (held) + **1**–**3** | Switches to voice 1, 2 or 3 |
   | **R** | Inserts a rest |
   | **1**–**7** | Note length: semibreve, minim, crotchet, quaver, semiquaver, demisemiquaver, hemidemisemiquaver |
@@ -55,9 +56,11 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
   | **X** (tapped on its own) | Palm mute |
   | **L** | Let ring |
   | **Q** | Grace note |
-- **⌫** deletes the note or rest before the cursor.
+- **⌫** deletes the note or rest before the cursor. Inside a tuplet, or just after one, it deletes one note at a time: a rest takes the deleted note's place and the cursor stays in the tuplet, ready for a new note. Only an empty tuplet is removed.
+- **Undo** (bottom right; **⌘Z**) takes back the last change to the piece, one step at a time. **⌘⇧Z** redoes it. Each piece keeps its own history while Pickup is open.
 - **Voice 1, 2, 3** choose which voice you're writing, all on the one staff. Switching voice keeps your place in the music. While notating, tapping above or below another voice's note starts the voice you're writing at that point, so a second voice can come in halfway through. Stems point up for voice 1 and down for the others only in measures where two or more voices play; a measure with one voice has normal stems. While notating, each voice's notes are drawn in its own colour from the theme. Outside Notate they're all the usual colour. Outside Notate, tapping a note in any voice selects it.
 - **Tuplet** (next to Insert rest) asks for the kind (duplet, triplet, quadruplet, quintuplet, sextuplet or septuplet), then the note length (minim down to hemidemisemiquaver). The tuplet goes in as rests, and the notes you play next fill it. Press Tuplet again to stop early.
+  - **The cursor can sit inside a tuplet.** Tap one of its notes, or move into it with ← →. The next note you play replaces the note after the cursor and gets the tuplet's own note value. The note and rest length buttons turn blue and show that value while you're there, and the status bar says which note of the tuplet you're on.
 
 ## Keyboard or fretboard
 While notating, **Keyboard** and **Fretboard** sit at the right of the buttons above the keys. The one you choose stays pressed in, and Pickup remembers it the next time you notate.
@@ -112,6 +115,7 @@ The palette button, just left of Add/Remove Internal Measures in the score bar, 
 - **Dynamics** opens a menu of **ppp pp p mp mf f ff fff**.
   - Outside Notate, tap a note, then a dynamic. Choose the same one again to take it off.
   - While notating, the dynamic goes on the next note you write. If you've tapped an earlier note, it goes on that note.
+- **Changing a dynamic**: tap it on the score (the *mf*, *ff* and so on) for a menu that changes it to another dynamic or deletes it.
 - **Hairpins**: the Dynamics menu also has **Crescendo** (<) and **Diminuendo** (>). Press one, tap the note it starts on, then the note it ends on. **Cancel** or Esc stops.
 - **Slur** works the same way: press it, tap the first note, then the last.
 - **Moving one**: tap a hairpin or a slur on the score. Its menu has **‹ ›** for the **Start** and **‹ ›** for the **End**, each moving one note at a time, plus **Remove**.

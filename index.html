@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v1.8
+  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v1.9
   ─────────────────────────────────────────────────────────────
   Built on the codeABC skeleton: the same themes, typefaces, settings, PDF export and GitHub sync
   (up to three repositories). One view only: the score, with tablature in the tuning you choose.
@@ -1070,6 +1070,18 @@ html.paper #score .tab-knock{fill:var(--paper,#fff);}
 .nb-pill.tup.on{border-style:solid;background:var(--accent);color:var(--on-accent);}
 #popTup{width:300px;}
 #popDyn{width:300px;}
+.nb-undo{flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;margin-left:auto;border:1px solid var(--border);border-radius:19px;background:var(--raised);color:var(--text);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:transform .08s,filter .12s;}
+#app.notating .nb-undo{margin-left:0;}
+.nb-undo:hover{border-color:var(--accent);color:var(--accent);}
+.nb-undo:active{transform:scale(.96);}
+.nb-undo svg{width:16px;height:16px;}
+.nb-undo.dim{opacity:.45;}
+.nb-len.tupv{border-color:var(--cyan);color:var(--cyan);}
+@media (max-width:639.98px){
+  #app.notating .nb-tools{grid-template-columns:50px 50px auto 1fr 40px 40px;grid-template-areas:"notate notate ins tup undo del" "note rest chord voice voice voice" "mode mode mode mode mode mode";}
+  #app.notating .nb-undo{grid-area:undo;width:40px;height:36px;padding:0;justify-content:center;justify-self:end;}
+  #app.notating .nb-undo .nlabel{display:none;}
+}
 .dyn-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px;}
 .dyn-b{height:44px;border:1px solid var(--border);border-radius:10px;background:var(--raised);color:var(--text);font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:19px;cursor:pointer;}
 .dyn-b:hover{border-color:var(--accent);}
@@ -1307,7 +1319,7 @@ input.so-num:focus{border-color:var(--accent);}
 <div id="app" data-mode="score" class="sb-closed">
   <aside id="sidebar" aria-label="Tunes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v1.8">v1.8</span></div>
+      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v1.9">v1.9</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1507,6 +1519,7 @@ input.so-num:focus{border-color:var(--accent);}
           <button id="nbFrets" type="button" role="radio" aria-checked="false">Fretboard</button>
         </div>
         </div>
+        <button id="btnUndo" class="nb-undo" type="button" aria-label="Undo" title="Undo the last change (⌘Z; ⌘⇧Z redoes)"><span id="undoIco"></span><span class="nlabel">Undo</span></button>
       </div>
       <div class="pk-wrap">
         <button id="nbOctDn" class="pk-oct" type="button" aria-label="Piano octave down" title="Octave down (← or ↓)"><span class="pk-oi"></span><span class="pk-ol" id="nbOctDnLab">C3</span></button>
@@ -1645,7 +1658,7 @@ input.so-num:focus{border-color:var(--accent);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all tunes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">Pickup v1.8 · tunes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">Pickup v1.9 · tunes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -1811,12 +1824,27 @@ const FONTS=[
   {id:"sf",       kind:"mono", name:"SF Mono",        stack:'ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace'},
   {id:"jetbrains",kind:"mono", name:"JetBrains Mono", web:true,gf:"JetBrains+Mono",w:"400;700",stack:'"JetBrains Mono",ui-monospace,Menlo,monospace'},
   {id:"plex",     kind:"mono", name:"IBM Plex Mono",  web:true,gf:"IBM+Plex+Mono",w:"400;700",stack:'"IBM Plex Mono",ui-monospace,Menlo,monospace'},
+  {id:"firacode", kind:"mono", name:"Fira Code",      web:true,gf:"Fira+Code",w:"400;700",stack:'"Fira Code",ui-monospace,Menlo,monospace'},
+  {id:"spacemono",kind:"mono", name:"Space Mono",     web:true,gf:"Space+Mono",w:"400;700",stack:'"Space Mono",ui-monospace,Menlo,monospace'},
+  {id:"sourcecode",kind:"mono",name:"Source Code Pro",web:true,gf:"Source+Code+Pro",w:"400;700",stack:'"Source Code Pro",ui-monospace,Menlo,monospace'},
   {id:"sans",     kind:"sans", name:"System Sans",    stack:'-apple-system,BlinkMacSystemFont,system-ui,"SF Pro Text","Helvetica Neue",Arial,sans-serif'},
   {id:"inter",    kind:"sans", name:"Inter",          web:true,gf:"Inter",w:"400;700",stack:'"Inter",-apple-system,system-ui,"Helvetica Neue",Arial,sans-serif'},
   {id:"plexsans", kind:"sans", name:"IBM Plex Sans",  web:true,gf:"IBM+Plex+Sans",w:"400;700",stack:'"IBM Plex Sans",-apple-system,system-ui,Arial,sans-serif'},
+  {id:"poppins",  kind:"sans", name:"Poppins",        web:true,gf:"Poppins",w:"400;700",stack:'"Poppins",-apple-system,system-ui,Arial,sans-serif'},
+  {id:"worksans", kind:"sans", name:"Work Sans",      web:true,gf:"Work+Sans",w:"400;700",stack:'"Work Sans",-apple-system,system-ui,Arial,sans-serif'},
+  {id:"atkinson", kind:"sans", name:"Atkinson Hyperlegible",web:true,gf:"Atkinson+Hyperlegible",w:"400;700",stack:'"Atkinson Hyperlegible",-apple-system,system-ui,Arial,sans-serif'},
+  {id:"lexend",   kind:"sans", name:"Lexend",         web:true,gf:"Lexend",w:"400;700",stack:'"Lexend",-apple-system,system-ui,Arial,sans-serif'},
+  {id:"comfortaa",kind:"round",name:"Comfortaa",      web:true,gf:"Comfortaa",w:"400;700",stack:'"Comfortaa","SF Pro Rounded",ui-rounded,-apple-system,system-ui,sans-serif'},
+  {id:"nunito",   kind:"round",name:"Nunito",         web:true,gf:"Nunito",w:"400;700",stack:'"Nunito","SF Pro Rounded",ui-rounded,-apple-system,system-ui,sans-serif'},
+  {id:"quicksand",kind:"round",name:"Quicksand",      web:true,gf:"Quicksand",w:"400;700",stack:'"Quicksand","SF Pro Rounded",ui-rounded,-apple-system,system-ui,sans-serif'},
+  {id:"varela",   kind:"round",name:"Varela Round",   web:true,gf:"Varela+Round",w:"400",stack:'"Varela Round","SF Pro Rounded",ui-rounded,-apple-system,system-ui,sans-serif'},
+  {id:"rounded",  kind:"round",name:"System Rounded", stack:'ui-rounded,"SF Pro Rounded",-apple-system,system-ui,sans-serif'},
   {id:"serif",    kind:"serif",name:"System Serif",   stack:'ui-serif,"New York",Georgia,"Times New Roman",serif'},
   {id:"sourceserif",kind:"serif",name:"Source Serif", web:true,gf:"Source+Serif+4",w:"400;700",stack:'"Source Serif 4",ui-serif,Georgia,serif'},
-  {id:"lora",     kind:"serif",name:"Lora",           web:true,gf:"Lora",w:"400;700",stack:'"Lora",ui-serif,Georgia,serif'}
+  {id:"lora",     kind:"serif",name:"Lora",           web:true,gf:"Lora",w:"400;700",stack:'"Lora",ui-serif,Georgia,serif'},
+  {id:"merriweather",kind:"serif",name:"Merriweather",web:true,gf:"Merriweather",w:"400;700",stack:'"Merriweather",ui-serif,Georgia,serif'},
+  {id:"playfair", kind:"serif",name:"Playfair Display",web:true,gf:"Playfair+Display",w:"400;700",stack:'"Playfair Display",ui-serif,Georgia,serif'},
+  {id:"garamond", kind:"serif",name:"EB Garamond",    web:true,gf:"EB+Garamond",w:"400;700",stack:'"EB Garamond",ui-serif,Georgia,serif'}
 ];
 let webFontsRequested=false,fontRedrawT=null;
 function ensureWebFonts(){
@@ -1984,7 +2012,7 @@ function scopeNotes(){
    copy in IndexedDB so it opens instantly and works offline; changes are committed back in
    batches (one commit per pause), and edits made elsewhere are merged in on every sync. */
 const GH_KEY="pickup.github",GH_SESSION="pickup.session",LEGACY_KEY="pickup.legacy";
-const APP_VERSION="v1.8";
+const APP_VERSION="v1.9";
 let ghCfg=(()=>{try{return{auto:true,delay:4,...JSON.parse(localStorage.getItem(GH_KEY)||"{}")};}catch(e){return{auto:true,delay:4};}})();
 const GH={db:null,linked:false,base:{},dirs:[],files:{},head:null,tree:null,pendingAssets:[],assets:new Map(),
   syncing:false,again:false,timer:null,online:true,error:"",lastSync:0,saveT:null};
@@ -2939,6 +2967,7 @@ function scoreOptions(width,extra){
   },extra||{});
 }
 function renderScore(force){
+  syncUndo();
   const n=activeNote();
   if(!n){scoreEl.innerHTML="";scoreVis=[];scoreSrc=null;return;}
   if(!hasABC()){scoreEl.innerHTML=`<p class="sc-empty">The score engine didn’t load. Check your connection and reload Pickup.</p>`;return;}
@@ -4431,8 +4460,25 @@ function insertRest(){
   insertEvent({k:"r",t:lenTicks(prefs.restLen,prefs.restDot),pre:downPre(true),r:[]});sfx("tap");}
 function deleteBefore(){
   const P=notatePiece();if(!P)return;
+  /* a tuplet keeps its shape: a deleted note leaves a rest in its place, ready to be written again.
+     Only an empty tuplet is removed. */
+  const empty=x=>x.k==="r"&&!x.pre,hole=x=>({k:"r",t:x.t,pre:"",r:[]});
+  {const g=TUP.on&&P.ev[TUP.idx];
+    if(g&&g.k==="t"){
+      const ev=P.ev.slice();
+      if(TUP.fill>0){const items=g.items.slice();items[TUP.fill-1]=hole(items[TUP.fill-1]);ev[TUP.idx]={...g,items};TUP.fill--;syncTupBtn();commitMusic(P,ev,TUP.idx+1);sfx("tap");return;}
+      TUP.on=false;syncTupBtn();
+      if(g.items.every(empty)){ev.splice(TUP.idx,1);commitMusic(P,ev,TUP.idx);sfx("tap");return;}
+      NT.cur=TUP.idx;
+    }}
   const cur=clamp(NT.cur,0,P.ev.length);if(!cur){sfx("error");return;}
-  const ev=P.ev.slice();ev.splice(cur-1,1);
+  const ev=P.ev.slice(),prev=ev[cur-1];
+  if(prev.k==="t"&&!prev.items.every(empty)){
+    let j=prev.items.length-1;while(j>0&&empty(prev.items[j]))j--;
+    const items=prev.items.slice();items[j]=hole(items[j]);ev[cur-1]={...prev,items};
+    TUP.on=true;TUP.idx=cur-1;TUP.fill=j;TUP.p=prev.p;syncTupBtn();
+    commitMusic(P,ev,cur);sfx("tap");return;}
+  ev.splice(cur-1,1);
   commitMusic(P,ev,cur-1);sfx("tap");
 }
 const KB={tab:false,used:false};
@@ -4447,6 +4493,16 @@ window.addEventListener("blur",()=>{KB.tab=false;KB.z=false;KB.x=false;});
 /* the arrow keys move the cursor note by note; on an earlier note, new notes build a chord */
 function moveCursor(d){
   const n=activeNote();if(!n)return;const P=parsePiece(n.content);if(P.err)return;
+  /* a tuplet's notes each have a place of their own */
+  {const g=TUP.on&&P.ev[TUP.idx];
+    if(g&&g.k==="t"){
+      const f=TUP.fill+d;NT.padTo=null;NT.hint=null;
+      if(f>=1&&f<=g.items.length-1)TUP.fill=f;else{TUP.on=false;NT.cur=d<0?TUP.idx:TUP.idx+1;NT.picked=d<0&&NT.cur>0;}
+      ART.down.clear();GR.on=false;syncArtBar();syncTupBtn();drawCaret(P);sfx("tick");return;}
+    const ti=d<0?NT.cur-1:NT.cur,g2=P.ev[ti];
+    if(g2&&g2.k==="t"&&g2.items.length>1){
+      TUP.on=true;TUP.idx=ti;TUP.p=g2.p;TUP.fill=d<0?g2.items.length-1:1;NT.cur=ti+1;NT.picked=false;NT.padTo=null;NT.hint=null;
+      ART.down.clear();GR.on=false;syncArtBar();syncTupBtn();drawCaret(P);sfx("tick");return;}}
   const was=NT.cur;NT.cur=clamp(NT.cur+d,0,P.ev.length);NT.padTo=null;NT.hint=null;
   /* empty space and grace notes have no place of their own on the score: step over them */
   const skip=i=>i>0&&P.ev[i-1]&&(P.ev[i-1].k==="s"||P.ev[i-1].k==="g");
@@ -4481,11 +4537,13 @@ function scoreElements(P,only){
     if(e.el_type!=="note"||!e.abselem||!e.abselem.elemset||!e.abselem.elemset.length)return;
     const sc=map(e.startChar);if(seen.has(sc))return;seen.add(sc);
     const hit=find(sc);if(!hit)return;const [vnum,evi]=hit;if(only&&vnum!==only)return;
+    let it=null;{const T=(P.voices[vnum]||[])[evi];if(T&&T.k==="t"){it=T.items.findIndex(x=>(x.r||[]).some(([a,b])=>sc>=a&&sc<b));
+      if(it<0){let bd=1e9;T.items.forEach((x,j)=>(x.r||[]).forEach(([a])=>{if(a>=sc&&a-sc<bd){bd=a-sc;it=j;}}));if(it<0)it=null;}}}
     const nodes=e.abselem.elemset.filter(Boolean),svg=nodes[0].ownerSVGElement;if(!svg)return;
     /* the notehead, stem and accidental, not text above it (an articulation's word can be wide) */
     const core=nodes.filter(nd=>!/abcjs-annotation|abcjs-decoration/.test(nd.getAttribute("class")||""));
     const bx=boxIn(svg,core.length?core:nodes);if(!bx)return;
-    out.push({ev:evi,voice:vnum,svg,x1:bx.x1,x2:bx.x2,nodes});
+    out.push({ev:evi,voice:vnum,svg,x1:bx.x1,x2:bx.x2,nodes,it});
   });})));
   return out;
 }
@@ -4567,10 +4625,14 @@ function drawCaret(P){
   clearCaret();
   const els=scoreElements(P,P.vc);NT.map=els;
   let svg=null,x=0;
+  /* inside a tuplet: just after the tuplet note before the cursor (or before its first note) */
+  {const g=TUP.on&&P.ev[TUP.idx];if(g&&g.k==="t"){const its=els.filter(e=>e.ev===TUP.idx&&e.it!=null);
+    const before=its.filter(e=>e.it<TUP.fill).pop(),after=its.find(e=>e.it>=TUP.fill);
+    if(before){svg=before.svg;x=before.x2+4;before.nodes.forEach(nd=>nd.classList.add("pk-sel"));}else if(after){svg=after.svg;x=after.x1-5;}}}
   /* the event before the cursor has no place of its own (empty space, grace notes): put the caret
      at the cursor's moment, just before whatever note (in any voice) comes then */
   const prevE=P.ev[NT.cur-1],nextVisible=P.ev.slice(NT.cur).find(x=>x.k!=="s"&&x.k!=="g");
-  if(NT.cur>0&&prevE&&(prevE.k==="s"||prevE.k==="g")){
+  if(!svg&&NT.cur>0&&prevE&&(prevE.k==="s"||prevE.k==="g")){
     const T=tickAt(P.ev,NT.cur),all=scoreElements(P);
     const at=all.filter(x=>tickAt(P.voices[x.voice],x.ev)===T);
     const mine=nextVisible?els.filter(x=>x.ev===P.ev.indexOf(nextVisible)):[];
@@ -4590,7 +4652,8 @@ function drawCaret(P){
   const r=document.createElementNS("http://www.w3.org/2000/svg","rect");
   r.setAttribute("class","pk-caret");r.setAttribute("x",x-1);r.setAttribute("y",y1-6);r.setAttribute("width",2.2);r.setAttribute("height",y2-y1+12);r.setAttribute("rx",1);
   svg.appendChild(r);
-  $("stPos").textContent=`notating · ${NT.cur} of ${P.ev.length}`;
+  syncLenButtons();
+  {const g=TUP.on&&P.ev[TUP.idx];$("stPos").textContent=g&&g.k==="t"?`notating · ${TUP_NAMES[g.p]||g.p+"-tuplet"}, note ${Math.min(TUP.fill+1,g.items.length)} of ${g.items.length}`:`notating · ${NT.cur} of ${P.ev.length}`;}
 }
 function onScoreTap(e){
   if(IM.on)return;
@@ -4602,7 +4665,7 @@ function onScoreTap(e){
   if(!svg||!scoreEl.contains(svg)){let best=null,bd=Infinity;svgs.forEach(s=>{const b=s.getBoundingClientRect();const d=e.clientY<b.top?b.top-e.clientY:e.clientY>b.bottom?e.clientY-b.bottom:0;if(d<bd){bd=d;best=s;}});svg=best;}
   if(!svg)return;
   if(barTap(e,svg,P))return;
-  if(spanTap(e,svg,P))return;
+  if(dynTap(e,svg,P)||spanTap(e,svg,P))return;
   const els=scoreElements(P,P.vc);
   const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
   const ctm=svg.getScreenCTM();if(!ctm)return;const lp=pt.matrixTransform(ctm.inverse());
@@ -4617,18 +4680,23 @@ function onScoreTap(e){
       NT.picked=NT.cur<P.ev.length;ART.down.clear();GR.on=false;TUP.on=false;syncArtBar();syncTupBtn();
       drawCaret(P);sfx("tick");return;}}
   const here=els.filter(x=>x.svg===svg);
-  let cur;
+  let cur,tin=null;
   if(here.length){
     /* the note nearest the tap: the cursor goes just to its right. Only a tap well before the
        first note of the piece puts the cursor at the very start. */
     const dist=x=>lp.x<x.x1?x.x1-lp.x:lp.x>x.x2?lp.x-x.x2:0;
     const best=here.reduce((a,b)=>dist(b)<dist(a)?b:a);
     cur=(best.ev===els[0].ev&&lp.x<best.x1-6)?0:best.ev+1;
+    {const g=P.ev[best.ev];if(g&&g.k==="t"&&best.it!=null){
+      const f=lp.x<best.x1-3?best.it:best.it+1;
+      if(f>=1&&f<g.items.length)tin={idx:best.ev,fill:f};else if(f<=0)cur=best.ev;}}
     NT.afterLast=best.ev===P.ev.length-1&&lp.x>best.x2+8;
   }else{const si=svgs.indexOf(svg);const prev=els.filter(x=>svgs.indexOf(x.svg)<si);cur=prev.length?prev[prev.length-1].ev+1:P.ev.length;}
   NT.cur=clamp(cur,0,P.ev.length);
   /* tapping an earlier note lets the pressed articulations up */
-  NT.picked=NT.cur>0&&!NT.afterLast;NT.afterLast=false;ART.down.clear();GR.on=false;TUP.on=false;syncArtBar();syncTupBtn();
+  NT.picked=NT.cur>0&&!NT.afterLast;NT.afterLast=false;ART.down.clear();GR.on=false;TUP.on=false;
+  if(tin){const g=P.ev[tin.idx];TUP.on=true;TUP.idx=tin.idx;TUP.fill=tin.fill;TUP.p=g.p;NT.cur=tin.idx+1;NT.picked=false;}
+  syncArtBar();syncTupBtn();
   drawCaret(P);sfx("tick");
 }
 /* ---- turning notation on and off ---- */
@@ -4672,6 +4740,12 @@ function pianoOctave(d){
   const lab=$("nbOctLab");lab.classList.remove("flash");void lab.offsetWidth;lab.classList.add("flash");
 }
 function syncLenButtons(){
+  {const n=activeNote(),P=NT.on&&TUP.on&&n?parsePiece(n.content):null,g=P&&!P.err&&P.ev[TUP.idx];
+    if(g&&g.k==="t"){const l=128/g.v;if(LENS.includes(l)){
+      $("nbNoteGl").innerHTML=lenSVG("note",l,false);$("nbRestGl").innerHTML=lenSVG("rest",l,false);
+      $("nbNote").title=$("nbRest").title=`In the ${(TUP_NAMES[g.p]||"tuplet").toLowerCase()}: ${LEN_NAMES[l]}s`;
+      $("nbNote").classList.add("tupv");$("nbRest").classList.add("tupv");return;}}}
+  $("nbNote").classList.remove("tupv");$("nbRest").classList.remove("tupv");
   $("nbNoteGl").innerHTML=lenSVG("note",prefs.noteLen,prefs.noteDot);
   $("nbRestGl").innerHTML=lenSVG("rest",prefs.restLen,prefs.restDot);
   $("nbNote").title=`Note length: ${prefs.noteDot?"dotted ":""}${LEN_NAMES[prefs.noteLen]}`;
@@ -5148,7 +5222,7 @@ function selectTap(e){
   const n=activeNote();if(!n)return;const P=parsePiece(n.content);if(P.err)return;
   const svg=e.target.closest&&e.target.closest("svg");if(!svg||!scoreEl.contains(svg)){selectEvent(-1);return;}
   if(barTap(e,svg,P))return;
-  if(!STY.on&&spanTap(e,svg,P))return;
+  if(!STY.on&&(dynTap(e,svg,P)||spanTap(e,svg,P)))return;
   const ctm=svg.getScreenCTM();if(!ctm)return;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const lp=pt.matrixTransform(ctm.inverse());
   const here=scoreElements(P,STY.on?VC.cur:null).filter(x=>x.svg===svg);
   /* the nearest note in any voice; vertically too, so a voice's own note wins */
@@ -5284,7 +5358,7 @@ function dimVoices(){
 function syncVoiceDots(vs){document.querySelectorAll("#nbVoices [data-voice]").forEach(b=>b.style.setProperty("--vdot",VOICE_COL[+b.dataset.voice]));}
 /* ---- tuplets: choose the kind and the note value; a group of rests goes in, and the next notes fill it ---- */
 const TUP={on:false,idx:-1,fill:0,view:"kind",p:3};
-function syncTupBtn(){const b=$("nbTup");if(!b)return;b.classList.toggle("on",TUP.on);b.querySelector(".tup-l").textContent=TUP.on?`${TUP_NAMES[TUP.p]||TUP.p+"-tuplet"} ${TUP.fill}/${TUP.p}`:"Tuplet";}
+function syncTupBtn(){const b=$("nbTup");if(!b)return;if(typeof syncLenButtons==="function")syncLenButtons();b.classList.toggle("on",TUP.on);b.querySelector(".tup-l").textContent=TUP.on?`${TUP_NAMES[TUP.p]||TUP.p+"-tuplet"} ${TUP.fill}/${TUP.p}`:"Tuplet";}
 function renderTupPop(){
   const pop=$("popTup");
   if(TUP.view==="kind"){
@@ -5343,7 +5417,7 @@ function pressGrace(){
    remove it. In the music: !<(! … !<)! and !>(! … !>)! for hairpins, ( … ) for slurs, - for a tie
    (with !pt! on the second note, so two tied notes stay as written). */
 const DYNS=["ppp","pp","p","mp","mf","f","ff","fff"];
-const DYN={pend:null,clr:false};
+const DYN={pend:null,clr:false,target:null};
 const HP_TOK={cresc:["!<(!","!<)!"],dim:["!>(!","!>)!"]};
 const SPAN_NAME={cresc:"Crescendo",dim:"Diminuendo",slur:"Slur"};
 const TIE_TOK="!pt!";
@@ -5360,6 +5434,13 @@ function reselect(idx){if(idx>=0)requestAnimationFrame(()=>{selectEvent(idx);});
 
 /* ---- dynamics ---- */
 function renderDynPop(){
+  if(DYN.target){
+    const n=activeNote(),P=n&&parsePiece(n.content),x=P&&!P.err&&(P.voices[DYN.target.voice]||[])[DYN.target.ev],cur=x?dynOf(x):null;
+    $("popDyn").innerHTML=`<div class="pop-title">CHANGE THE DYNAMIC</div>
+      <div class="dyn-grid">${DYNS.map(d=>`<button type="button" class="dyn-b${d===cur?" on":""}" data-d="${d}" aria-pressed="${d===cur}">${d}</button>`).join("")}</div>
+      <div class="sp-foot"><button type="button" class="sp-del" data-dyndel>${IC.trash}<span>Delete dynamic</span></button><button type="button" class="primary" data-dyndone>Done</button></div>`;
+    return;
+  }
   let cur=NT.on?DYN.pend:null;
   if(!NT.on&&SEL.ev>=0){const P=parsePiece(activeNote().content);if(!P.err&&P.ev[SEL.ev])cur=dynOf(P.ev[SEL.ev]);}
   $("popDyn").innerHTML=`<div class="pop-title">DYNAMICS</div>
@@ -5371,13 +5452,16 @@ function renderDynPop(){
 function openDynPop(anchor){
   if(!activeNote())return;
   const pop=$("popDyn");if(curPop&&curPop.el===pop){closePop();return;}
-  renderDynPop();openPop(pop,anchor,"left");refitPop(pop);sfx("tap");
+  DYN.target=null;renderDynPop();openPop(pop,anchor,"left");refitPop(pop);sfx("tap");
 }
 function setDynOn(v,idx,d){
   return editVoice(v,ev=>{const e=ev[idx];if(!e||e.k==="s"||e.k==="g")return null;ev[idx]={...e,pre:withDyn(e.pre,d)};return ev;});
 }
 function pressDyn(d){
-  if(!activeNote())return;closePop();
+  if(!activeNote())return;
+  /* changing a dynamic tapped on the score */
+  if(DYN.target){const t=DYN.target;if(setDynOn(t.voice,t.ev,d)){renderDynPop();syncArtBar();sfx("tick");}return;}
+  closePop();
   if(NT.on){
     /* after tapping an earlier note, the dynamic goes on that note */
     if(NT.picked&&NT.cur>0){const P=parsePiece(activeNote().content);const x=!P.err&&P.ev[NT.cur-1];if(x&&setDynOn(VC.cur,NT.cur-1,dynOf(x)===d?null:d)){sfx("tick");return;}}
@@ -5468,6 +5552,20 @@ function spanPickTap(e){
   const kind=SP.kind,v=SP.voice;stopSpanPick();
   editVoice(v,ev=>{ev[a]=spanStart(ev[a],kind,true);ev[b]=spanEnd(ev[b],kind,true);return ev;});
   sfx("tick");toast(`${SPAN_NAME[kind]} added: tap it to move either end`,{kind:"ok",icon:IC.check,dur:1800});
+}
+/* a tap on a dynamic (mf, ff…) opens a menu to change or delete it */
+function dynTap(e,svg,P){
+  const g=[...svg.querySelectorAll("g.abcjs-dynamics")].find(g=>{const r=g.getBoundingClientRect();return r.width>0&&e.clientX>=r.left-5&&e.clientX<=r.right+5&&e.clientY>=r.top-6&&e.clientY<=r.bottom+6;});
+  if(!g)return false;
+  const bx=boxIn(svg,[g]);if(!bx)return false;
+  let best=null,bd=Infinity;
+  scoreElements(P).filter(x=>x.svg===svg).forEach(x=>{const ev=(P.voices[x.voice]||[])[x.ev];if(!ev||!dynOf(ev))return;const d=Math.abs(x.x1-bx.x1);if(d<bd){bd=d;best=x;}});
+  if(!best)return false;
+  closePop();if(SP.on)stopSpanPick();
+  DYN.target={voice:best.voice,ev:best.ev};renderDynPop();
+  const r=g.getBoundingClientRect(),sr=svg.getBoundingClientRect();
+  openPop($("popDyn"),{left:r.left,right:r.right,top:sr.top,bottom:sr.bottom},"left");refitPop($("popDyn"));sfx("tap");
+  return true;
 }
 /* a tap on a hairpin or a slur opens its menu */
 function spanTap(e,svg,P){
@@ -5560,6 +5658,8 @@ function pressTie(){
 function bindDynamics(){
   $("popDyn").addEventListener("click",e=>{
     const d=e.target.closest("[data-d]");if(d){pressDyn(d.dataset.d);return;}
+    if(e.target.closest("[data-dyndel]")){const t=DYN.target;if(t&&setDynOn(t.voice,t.ev,null)){sfx("tap");toast("Dynamic deleted",{icon:IC.trash,dur:1200});}DYN.target=null;closePop();syncArtBar();return;}
+    if(e.target.closest("[data-dyndone]")){DYN.target=null;closePop();return;}
     const h=e.target.closest("[data-hp]");if(h)startSpanPick(h.dataset.hp);});
   $("popSpan").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
     if(b.dataset.mv){moveSpan(b.dataset.mv[0],b.dataset.mv[1]==="-"?-1:1);return;}
@@ -5851,7 +5951,7 @@ function syncTuningUI(){
   const midi=currentTuning(),name=tuningName(midi),el=$("tuningName");
   if(el)el.textContent=name==="Standard"?tuningLetters(midi):name;
   const b=$("btnTuning");if(b)b.title=`Tuning: ${name} — ${tuningLetters(midi)} (⌘⇧T)`;
-  const st=$("stPos");if(st)st.textContent=`${name} · ${tuningLetters(midi)}`;
+  const st=$("stPos");if(st&&!NT.on)st.textContent=`${name} · ${tuningLetters(midi)}`;
 }
 function isFav(midi){return (prefs.tuningFavs||[]).some(f=>sameTuning(f.midi,midi));}
 function addFav(midi,name){
@@ -7165,7 +7265,7 @@ function flushSave(){if(saveT){clearTimeout(saveT);saveT=null;persist();}}
 function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} tunes · ${folders.length} folders · ${kb} KB`;
-  $("setStats").textContent=`Pickup v1.8 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
+  $("setStats").textContent=`Pickup v1.9 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
 }
 function updateCounts(){
   const n=activeNote();
@@ -7596,11 +7696,17 @@ function buildSettingsRows(){
   }).join("");
   $("themeGrid").querySelectorAll(".theme-card").forEach(row=>row.addEventListener("click",()=>{setTheme(row.dataset.themeId);sfx("toggle");}));
   const fontRow=f=>`<button class="font-row" type="button" data-font-id="${f.id}" data-sfx><span class="fname">${f.name}${f.web?'<span class="web-badge">web</span>':""}</span><span class="fsample" style="font-family:${f.stack.replace(/"/g,"'")}">Pickup · Drop D</span><span class="tcheck">${IC.check}</span></button>`;
-  $("fontRows").innerHTML=[["mono","MONOSPACED"],["sans","SANS SERIF"],["serif","SERIF"]].map(([k,t])=>`<div class="pop-title">${t}</div>`+FONTS.filter(f=>f.kind===k).map(fontRow).join("")).join("");
+  $("fontRows").innerHTML=[["mono","MONOSPACED"],["sans","SANS SERIF"],["round","ROUNDED"],["serif","SERIF"]].map(([k,t])=>`<div class="pop-title">${t}</div>`+FONTS.filter(f=>f.kind===k).map(fontRow).join("")).join("");
   $("fontRows").querySelectorAll(".font-row").forEach(row=>row.addEventListener("click",()=>{setFont(row.dataset.fontId);sfx("toggle");}));
 }
 function syncThemeRows(){popSettings.querySelectorAll(".theme-card").forEach(r=>r.classList.toggle("active",r.dataset.themeId===prefs.theme));}
-function syncFontRows(){popSettings.querySelectorAll(".font-row").forEach(r=>r.classList.toggle("active",r.dataset.fontId===prefs.font));}
+let fontPreviews=false;
+function loadFontPreviews(){
+  if(fontPreviews||!navigator.onLine)return;fontPreviews=true;
+  const fams=FONTS.filter(f=>f.web).map(f=>"family="+f.gf).join("&");
+  const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?"+fams+"&display=swap";document.head.appendChild(l);
+}
+function syncFontRows(){loadFontPreviews();popSettings.querySelectorAll(".font-row").forEach(r=>r.classList.toggle("active",r.dataset.fontId===prefs.font));}
 const SET_TABS=["appearance","editor","score","pdf","library","github"];
 function syncSetTab(){
   document.querySelectorAll(".set-tab").forEach(b=>b.classList.toggle("active",b.dataset.stab===ui.setTab));
@@ -7743,8 +7849,28 @@ function setSelectMode(on){
 /* ============================== EDITOR HELPERS ============================== */
 function emit(){
   const n=activeNote();if(!n)return;
-  if(n.content!==ta.value){n.content=ta.value;n.updated=now();invalidatePerf();scoreSrc=null;}
+  if(n.content!==ta.value){
+    if(!UNDO.busy){UNDO.stack.push({id:n.id,c:n.content});if(UNDO.stack.length>400)UNDO.stack.shift();UNDO.redo=UNDO.redo.filter(x=>x.id!==n.id);}
+    n.content=ta.value;n.updated=now();invalidatePerf();scoreSrc=null;syncUndo();}
   buildHighlight();updateCounts();markDirty();scheduleListMeta();lintSoon();
+}
+/* ---- undo: every change to a piece is kept (on this device, until it's closed), piece by piece ---- */
+const UNDO={stack:[],redo:[],busy:false};
+function syncUndo(){
+  const b=$("btnUndo");if(!b)return;const n=activeNote();
+  const can=!!n&&UNDO.stack.some(x=>x.id===n.id);b.classList.toggle("dim",!can);b.setAttribute("aria-disabled",!can);
+}
+function undo(redo){
+  const n=activeNote();if(!n)return;
+  const from=redo?UNDO.redo:UNDO.stack,to=redo?UNDO.stack:UNDO.redo;
+  let i=from.length-1;while(i>=0&&from[i].id!==n.id)i--;
+  if(i<0){toast(redo?"Nothing to redo":"Nothing to undo",{icon:IC.info,dur:1200});sfx("error");return;}
+  const [h]=from.splice(i,1);to.push({id:n.id,c:n.content});
+  UNDO.busy=true;ta.value=h.c;emit();UNDO.busy=false;
+  if(typeof TUP!=="undefined"){TUP.on=false;syncTupBtn();}
+  if(SP.on)stopSpanPick();closePop();if(!NT.on)selectEvent(-1);
+  renderScore(true);updateTopbar();syncScoreBar();if(typeof syncTuningUI==="function")syncTuningUI();
+  syncUndo();sfx("tap");toast(redo?"Redone":"Undone",{icon:IC.undo,dur:900});
 }
 function replaceRange(s,e,text,selS,selE){
   ta.focus({preventScroll:true});
@@ -7959,6 +8085,7 @@ ${row(K("←")+K("→"),"Move the cursor")}
 ${row(K("⇧←")+K("⇧→"),"Piano octave down / up, or along the fretboard (⌘← ⌘→ too)")}
 ${row(K("X")+K("1"),"Voice 1, 2 or 3: hold X and press 1–3 (in Styling too)")}
 ${row(K("Return"),"Styling: Done")}
+${row(K("⌘Z"),"Undo (⌘⇧Z redoes)")}
 ${row(K("Tab"),"Tap on its own: chord on / off")}
 ${row(K("1")+"–"+K("7"),"Note length: semibreve, minim, crotchet … hemidemisemiquaver")}
 ${row(K("⇧")+K("1"),"Dotted note length")}
@@ -8077,6 +8204,7 @@ function wire(){
   bindScoreBar();
   bindMeasures();
   buildArtBar();bindDynamics();syncArtBar();
+  $("undoIco").innerHTML=IC.undo;$("btnUndo").addEventListener("click",()=>undo(false));syncUndo();
   bindFretboard();
   bindExtras();
   bindStyling();bindMenus();
@@ -8292,6 +8420,8 @@ function wire(){
     }
     if(!mod)return;
     const inTa=document.activeElement===ta;
+    /* ⌘Z undo, ⌘⇧Z redo (a text field keeps its own) */
+    if(k==="z"&&!e.altKey&&!inTa&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")&&activeNote()){e.preventDefault();undo(e.shiftKey);return;}
     if(k==="k"&&!e.shiftKey){e.preventDefault();closeInfo();setSidebar(true);searchEl.focus();searchEl.select();return;}
     if(k==="t"&&e.shiftKey){e.preventDefault();openTuningPop();return;}
     if(k==="e"&&!e.shiftKey){e.preventDefault();if(activeNote())setNotate(!NT.on);return;}
