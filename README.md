@@ -10,6 +10,8 @@ This is a testing version. You can link repositories, make and organise pieces, 
 Pickup has no separate Write and Score pages. Each piece opens as its score, with tablature when **TAB** is on.
 
 ## Notate
+**Play while notating** starts at the cursor line. If you've just tapped a note, it starts from that note instead. Pausing and pressing Play again carries on from where it stopped.
+
 **Notate** is at the bottom left of the screen whenever a piece is open (or press **⌘E**). The button stays pressed in, and a piano appears below it.
 
 - **The piano** runs from C up to the next C. Each key plays its note and writes it at the cursor. The tall **‹** and **›** buttons on either side of the keys change the octave.
@@ -155,6 +157,11 @@ The bar under the player has staccato, staccatissimo, tenuto, accent, marcato an
 
 - **While notating**, a pressed articulation stays down and goes on every note you enter. Leaving Notate lets them all up. Tapping an earlier note also lets them up, and anything you press after that goes on that note.
 - **Outside Notate**, tap a note on the score, then tap an articulation to add it. Tap it again to take it off.
+- **Selecting notes outside Notate**:
+  - **←** and **→** select the note before or after; playback moves there too.
+  - Hold **Shift** and tap notes to select several, in the same voice. Shift-tapping a selected note takes it out.
+  - **Shift + →** adds the next note to the right, again and again. **Shift + ←** does the same to the left of the first note you selected. Coming back the other way shrinks the selection.
+  - An articulation or dynamic then goes on every selected note. If they all have it already, it comes off all of them.
 - Accent and marcato replace each other, and so do downstroke and upstroke, and hammer-on and pull-off.
 - **Playback**: every articulation is heard.
   - Staccato and staccatissimo are shorter, and tenuto is held.
