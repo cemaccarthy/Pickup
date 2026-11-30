@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v2.3
+  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v2.4
   ─────────────────────────────────────────────────────────────
   Built on the codeABC skeleton: the same themes, typefaces, settings, PDF export and GitHub sync
   (up to three repositories). One view only: the score, with tablature in the tuning you choose.
@@ -1129,10 +1129,11 @@ html[data-theme^="neuro-"] #score .abc-sel .abcjs-notehead[data-pc],html[data-th
 .nb-pill.tup{border-style:solid;background:var(--cyan);border-color:var(--cyan);color:var(--bg);}
 .nb-pill.tup:hover{filter:brightness(1.08);}
 .nb-pill.tup.on{background:var(--cyan);color:var(--bg);box-shadow:inset 0 2px 6px rgba(0,0,0,.45);transform:translateY(1px);}
-.nb-chord{flex:none;width:46px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid var(--green);background:var(--green);color:var(--bg);transition:box-shadow .12s,transform .08s,filter .12s;}
+.nb-chord{--chord:var(--muted);--chord-ink:var(--bg);flex:none;width:46px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:10px;border:1px solid var(--chord);background:var(--chord);color:var(--chord-ink);transition:box-shadow .12s,transform .08s,filter .12s;}
+html[data-group="light"] .nb-chord{--chord:var(--border);--chord-ink:var(--text);}
 .nb-chord:hover{filter:brightness(1.08);}
 .nb-chord svg{height:30px;width:auto;}
-.nb-chord:not(.on){background:transparent;color:var(--green);}
+.nb-chord:not(.on){background:var(--chord);color:var(--chord-ink);opacity:.8;}
 .nb-chord.on{box-shadow:inset 0 2px 6px rgba(0,0,0,.45);transform:translateY(1px);}
 @media (max-width:639.98px){
   #app.notating .nb-tools{grid-template-areas:"notate notate ins tup del" "note rest chord voice voice" "mode mode mode mode mode";}
@@ -1188,7 +1189,8 @@ html[data-theme^="neuro-"] #score .abc-sel .abcjs-notehead[data-pc],html[data-th
 .nb-pill.tup.on{border-style:solid;background:var(--accent);color:var(--on-accent);}
 #popTup{width:300px;}
 #popDyn{width:300px;}
-#app.oneline #score .tune{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:thin;}
+#app.oneline #score .tune{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;}
+#app.oneline #score .tune::-webkit-scrollbar{display:none;width:0;height:0;}
 #app.oneline #score svg{max-width:none;}
 /* text sizes are set by x-height, not em: typefaces with small lower-case letters are scaled up to match */
 body,body *{font-size-adjust:.6 !important;}
@@ -1509,7 +1511,7 @@ input.so-num:focus{border-color:var(--accent);}
 <div id="app" data-mode="score" class="sb-closed">
   <aside id="sidebar" aria-label="Tunes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v2.3">v2.3</span></div>
+      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v2.4">v2.4</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1716,9 +1718,7 @@ input.so-num:focus{border-color:var(--accent);}
         <button id="btnUndo" class="nb-undo" type="button" aria-label="Undo" title="Undo the last change (⌘Z; ⌘⇧Z redoes)"><span id="undoIco"></span><span class="nlabel">Undo</span></button>
       </div>
       <div class="pk-wrap">
-        <button id="nbOctDn" class="pk-oct" type="button" aria-label="Piano octave down" title="Octave down (← or ↓)"><span class="pk-oi"></span><span class="pk-ol" id="nbOctDnLab">C3</span></button>
         <div id="piano"></div>
-        <button id="nbOctUp" class="pk-oct" type="button" aria-label="Piano octave up" title="Octave up (→ or ↑)"><span class="pk-oi"></span><span class="pk-ol" id="nbOctUpLab">C5</span></button>
       </div>
       <div class="fb-wrap">
         <button id="fbUp" class="pk-oct" type="button" aria-label="Toward the nut" title="Toward the nut (← or ↑)"><span class="pk-oi"></span><span class="pk-ol">nut</span></button>
@@ -1782,10 +1782,10 @@ input.so-num:focus{border-color:var(--accent);}
   </div>
   <div id="setView" hidden>
     <div class="pop-title">SPACING</div>
-    <div class="set-row"><span class="slab">Between systems<small>each staff and tab, and the next</small></span><input type="range" id="setSysGap" min="50" max="200" step="5" value="100"><span class="sval" id="setSysGapVal">100%</span></div>
+    <div class="set-row" id="rowSysGap"><span class="slab">Between systems<small>each staff and tab, and the next</small></span><input type="range" id="setSysGap" min="50" max="200" step="5" value="100"><span class="sval" id="setSysGapVal">100%</span></div>
     <div class="set-row"><span class="slab">Staff to tab<small>inside each system</small></span><input type="range" id="setTabGap" min="50" max="200" step="5" value="100"><span class="sval" id="setTabGapVal">100%</span></div>
     <button class="menu-row" id="setViewReset" type="button"><span id="setViewResetIco"></span><span class="mlab">Back to 100%</span></button>
-    <div class="pop-foot">Both move in steps of 5%. They change the score on screen and in PDFs.</div>
+    <div class="pop-foot">They move in steps of 5% and change the score on screen and in PDFs.</div>
   </div>
   <div id="setScore" hidden>
     <div class="pop-title">SHEET MUSIC</div>
@@ -1797,7 +1797,6 @@ input.so-num:focus{border-color:var(--accent);}
     <div class="set-row"><span class="slab">Instrument</span><span class="selwrap"><select id="setInst" class="libsel"></select></span></div>
     <div class="set-row"><span class="slab">Volume</span><input type="range" id="setVol" min="0" max="100" step="1" value="80"><span class="sval" id="setVolVal">80%</span></div>
     <div class="set-row"><span class="slab">Concert hall reverb</span><input type="range" id="setRev" min="0" max="100" step="1" value="28"><span class="sval" id="setRevVal">28%</span></div>
-    <div class="set-row"><span class="slab">Play chord symbols</span><label class="switch"><input type="checkbox" id="setChords" checked><i></i></label></div>
     <div class="set-row"><span class="slab">Count-in click</span><label class="switch"><input type="checkbox" id="setCount"><i></i></label></div>
     <button class="menu-row" id="setOffline" type="button"><span id="setOfflineIco"></span><span class="mlab">Keep all instruments for offline use</span></button>
     <div class="pop-foot" id="pianoStat"></div>
@@ -1862,7 +1861,7 @@ input.so-num:focus{border-color:var(--accent);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all tunes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">Pickup v2.3 · tunes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">Pickup v2.4 · tunes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -2226,7 +2225,7 @@ function scopeNotes(){
    copy in IndexedDB so it opens instantly and works offline; changes are committed back in
    batches (one commit per pause), and edits made elsewhere are merged in on every sync. */
 const GH_KEY="pickup.github",GH_SESSION="pickup.session",LEGACY_KEY="pickup.legacy";
-const APP_VERSION="v2.3";
+const APP_VERSION="v2.4";
 let ghCfg=(()=>{try{return{auto:true,delay:4,...JSON.parse(localStorage.getItem(GH_KEY)||"{}")};}catch(e){return{auto:true,delay:4};}})();
 const GH={db:null,linked:false,base:{},dirs:[],files:{},head:null,tree:null,pendingAssets:[],assets:new Map(),
   syncing:false,again:false,timer:null,online:true,error:"",lastSync:0,saveT:null};
@@ -3211,7 +3210,8 @@ let scoreVis=[],scoreSrc=null,scoreW=0,lineStarts=[0];
 /* iPhone (portrait, or landscape on a short screen): one continuous line to swipe through */
 const mqPhone=window.matchMedia("(max-width: 639.98px), (max-height: 500px) and (pointer: coarse)");
 const oneLine=()=>mqPhone.matches;
-const phoneZoom=()=>1.0*clamp(+prefs.scoreScale||100,60,160)/100;
+const scaleMax=()=>mqPhone.matches?300:160;   /* iPhone gets more room to make the score bigger */
+const phoneZoom=()=>1.0*clamp(+prefs.scoreScale||100,60,scaleMax())/100;
 /* music lines joined with a space (the same length, so every character keeps its place) */
 function oneLineText(t){
   const L=t.split("\n"),music=[];let body=false;
@@ -3246,7 +3246,7 @@ function warningsOf(vis,src,prep){
   return out;
 }
 function scoreOptions(width,extra){
-  const scale=clamp(+prefs.scoreScale||100,60,160)/100;
+  const scale=clamp(+prefs.scoreScale||100,60,scaleMax())/100;
   return Object.assign({
     responsive:"resize",add_classes:true,
     staffwidth:Math.max(540,Math.min(1600,Math.round(width/scale)-30)),
@@ -3272,7 +3272,7 @@ function renderScore(force){
   /* iPhone: one line, as wide as the music needs (about 125 units a measure), shown larger */
   const one=oneLine();app.classList.toggle("oneline",one);
   const text=one?oneLineText(prep.text):prep.text;
-  if(one){const P=parsePiece(src),bars=P.err?16:shownBars(P);w=(Math.max(440,bars*90+60)+30)*clamp(+prefs.scoreScale||100,60,160)/100;}
+  if(one){const P=parsePiece(src),bars=P.err?16:shownBars(P);w=(Math.max(440,bars*90+60)+30)*clamp(+prefs.scoreScale||100,60,scaleMax())/100;}
   try{
     if(tabOn()){
       /* one tune at a time, so each can have its own tuning and capo */
@@ -5236,8 +5236,6 @@ function buildPiano(){
   $("piano").innerHTML=h;
   $("nbOctLab").innerHTML=`C${prefs.pianoOct}<span class="oct-to">–C${prefs.pianoOct+1}</span>`;
   syncOctDial(false);
-  $("nbOctDn").disabled=prefs.pianoOct<=2;$("nbOctUp").disabled=prefs.pianoOct>=6;
-  $("nbOctDnLab").textContent=prefs.pianoOct>2?`C${prefs.pianoOct-1}`:"";$("nbOctUpLab").textContent=prefs.pianoOct<6?`C${prefs.pianoOct+1}`:"";
 }
 /* 1 semibreve, 2 minim, 3 crotchet … 7 hemidemisemiquaver; Shift dotted; ⌘ for the rest length */
 function lengthKey(n,dot,rest){
@@ -5300,8 +5298,6 @@ function bindNotation(){
     pianoKey(+k.dataset.semi);
   });
   piano.addEventListener("contextmenu",e=>e.preventDefault());
-  $("nbOctDn").addEventListener("click",()=>pianoOctave(-1));
-  $("nbOctUp").addEventListener("click",()=>pianoOctave(1));
   document.querySelectorAll(".pk-oi").forEach((x,i)=>x.innerHTML=i?IC.chevR:IC.chevL);
   $("nbNote").addEventListener("click",()=>openLenPop("note",$("nbNote")));
   $("nbRest").addEventListener("click",()=>openLenPop("rest",$("nbRest")));
@@ -7266,13 +7262,13 @@ function mixSummary(){
 }
 function buildPerf(){
   const n=activeNote();if(!n)return null;
-  const key=n.id+"|"+n.content.length+"|"+hashStr(n.content)+"|"+prefs.chords+"|"+PB.tune;
+  const key=n.id+"|"+n.content.length+"|"+hashStr(n.content)+"|"+PB.tune;
   if(PB.perf&&PB.perfKey===key)return PB.perf;
   const vis=perfVis();
   if(PB.tune>=vis.length)PB.tune=0;
   const vo=vis[PB.tune];if(!vo)return null;
   let flat;
-  try{flat=vo.setUpAudio({chordsOff:!prefs.chords});}catch(e){console.error(e);return null;}
+  try{flat=vo.setUpAudio({chordsOff:true});}catch(e){console.error(e);return null;}
   const mf=vo.getMeterFraction?vo.getMeterFraction():{num:4,den:4};
   const meterSize=mf&&mf.den?mf.num/mf.den:1;
   const msm=vo.millisecondsPerMeasure(flat.tempo);
@@ -7961,7 +7957,13 @@ const app=$("app"),scrim=$("scrim"),noteList=$("noteList"),workspace=$("workspac
   dlgWrap=$("dlgWrap"),dlgInput=$("dlgInput"),infoWrap=$("infoWrap");
 const segBtns=[...document.querySelectorAll("#seg button")];
 const mqWide=window.matchMedia("(min-width: 900px)");
-{const f=()=>{if(activeNote())renderScore(true);};if(mqPhone.addEventListener)mqPhone.addEventListener("change",f);else if(mqPhone.addListener)mqPhone.addListener(f);}
+/* iPhone: one long line, so no "Between systems"; and the score can grow to 300% */
+function syncPhoneSettings(){
+  $("rowSysGap").hidden=mqPhone.matches;
+  const sl=$("setScale");sl.max=scaleMax();
+  if(+prefs.scoreScale>scaleMax()){sl.value=scaleMax();$("setScaleVal").textContent=scaleMax()+"%";}
+}
+{const f=()=>{syncPhoneSettings();if(activeNote())renderScore(true);};if(mqPhone.addEventListener)mqPhone.addEventListener("change",f);else if(mqPhone.addListener)mqPhone.addListener(f);}
 
 /* ============================== TOASTS ============================== */
 function toast(msg,{kind="info",icon,action,onAction,dur=4000}={}){
@@ -7986,7 +7988,7 @@ function flushSave(){if(saveT){clearTimeout(saveT);saveT=null;persist();}}
 function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} tunes · ${folders.length} folders · ${kb} KB`;
-  $("setStats").textContent=`Pickup v2.3 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
+  $("setStats").textContent=`Pickup v2.4 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
 }
 function updateCounts(){
   const n=activeNote();
@@ -8530,12 +8532,12 @@ function sanitizePrefs(){
   if(!FONTS.some(f=>f.id===prefs.font))prefs.font="sf";
   if(!THEMES.some(t=>t.id===prefs.theme))prefs.theme="midnight";
   const num=(k,a,b)=>{prefs[k]=clamp(Number.isFinite(+prefs[k])?+prefs[k]:D[k],a,b);};
-  num("fontSize",13,22);num("scoreScale",60,160);num("readMargin",0,25);num("volume",0,100);num("reverb",0,100);
+  num("fontSize",13,22);num("scoreScale",60,300);num("readMargin",0,25);num("volume",0,100);num("reverb",0,100);
   num("tempo",40,200);num("pdfScale",60,140);num("pdfGap",0,40);num("sysGap",50,200);num("tabGap",50,200);
   prefs.sysGap=Math.round(prefs.sysGap/5)*5;prefs.tabGap=Math.round(prefs.tabGap/5)*5;
 }
 const RANGES=[["setSysGap","sysGap","%"],["setTabGap","tabGap","%"],["setSize","fontSize","px"],["setScale","scoreScale","%"],["setMargin","readMargin","%"],["setVol","volume","%"],["setRev","reverb","%"],["pdfScale","pdfScale","%"],["pdfGap","pdfGap","pt"]];
-const SWITCHES=[["setLn","lineNumbers"],["setPair","autoPair"],["setFollow","followLine"],["setCrt","crt"],["setType","type"],["setAutoScroll","autoScroll"],["setChords","chords"],["setCount","countIn"],["pdfNewPage","pdfNewPage"],["pdfFooter","pdfFooter"],["pdfNums","pdfNums"]];
+const SWITCHES=[["setLn","lineNumbers"],["setPair","autoPair"],["setFollow","followLine"],["setCrt","crt"],["setType","type"],["setAutoScroll","autoScroll"],["setCount","countIn"],["pdfNewPage","pdfNewPage"],["pdfFooter","pdfFooter"],["pdfNums","pdfNums"]];
 const SELECTS=[["setColors","scoreColors"],["pdfSize","pdfSize"],["pdfMargin","pdfMargin"],["pdfPaper","pdfPaper"]];
 function syncChips(){
   $("chipFolder").classList.toggle("active",prefs.filter==="folder");
@@ -8546,6 +8548,7 @@ function applyPrefs(){
   setTheme(prefs.theme);
   setFont(prefs.font,true);
   setEditorFontSize(prefs.fontSize);
+  syncPhoneSettings();
   RANGES.forEach(([id,k,u])=>{$(id).value=prefs[k];$(id+"Val").textContent=prefs[k]+u;});
   SWITCHES.forEach(([id,k])=>{$(id).checked=!!prefs[k];});
   SELECTS.forEach(([id,k])=>{$(id).value=prefs[k];});

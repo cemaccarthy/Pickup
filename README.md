@@ -1,4 +1,4 @@
-# Pickup · v2.3
+# Pickup · v2.4
 
 Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 36 themes (Neuro-Chroma Light and Dark among them), 24 typefaces (monospaced, sans serif, rounded and serif, Comfortaa among them), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
@@ -14,11 +14,11 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
 
 **Notate** is at the bottom left of the screen whenever a piece is open (or press **⌘E**). It's a filled button: pressing it sinks it in and brings up the piano below, and pressing it again raises it back out.
 
-- **The piano** runs from C up to the next C. Each key plays its note and writes it at the cursor. The tall **‹** and **›** buttons on either side of the keys change the octave.
+- **The piano** runs from C up to the next C. Each key plays its note and writes it at the cursor. Change the octave with the **octave dial** above the keys (or ⇧← ⇧→ on a keyboard).
 - **Note length** (the first button above the keys) shows the length you've chosen; crotchet is the default. Its menu lists the semibreve, minim, crotchet, quaver, semiquaver, demisemiquaver and hemidemisemiquaver, each with its picture. **Make dotted** stays at the top of the menu while you scroll.
 - **Rest length** works the same way for rests. **Insert rest** writes one at the cursor.
 - **Tap the staff** to move the cursor, or use ← and → on a keyboard. The blinking line shows where the next note goes.
-- **Chord** (the stacked-notes button next to Tuplet): while it's pressed in, each note you play is added to the note before the cursor as a chord. The chord keeps that note's length, whatever note length is selected. When it's not pressed, notes go in one after another.
+- **Chord** (the stacked-notes button next to Tuplet): while it's pressed in, each note you play is added to the note before the cursor as a chord. The chord keeps that note's length, whatever note length is selected. When it's not pressed, notes go in one after another. The Chord button is plain grey (light grey in light themes), and looks pressed in while it's on.
 - **Keyboard shortcuts while notating**:
 
   | Key | What it does |
@@ -167,7 +167,7 @@ The tablature is six-string guitar tab for every sound. `%%instrument chorus-gui
 - PDFs keep the colours.
 
 ## Settings: View and reset
-- **View → Between systems** spaces each staff-and-tab system from the next.
+- **View → Between systems** spaces each staff-and-tab system from the next. It isn't shown on iPhone, where the piece is one long line.
 - **View → Staff to tab** sets the distance between a staff and its own tablature.
 - Text throughout Pickup is sized by each typeface's x-height, so typefaces with small lower-case letters (Comfortaa, Quicksand, the serifs) read as large as the rest.
 - Both sliders go from 50% to 200% in steps of 5%. They apply on screen and in PDFs. **Back to 100%** resets them.
@@ -199,8 +199,12 @@ The bar under the player has staccato, staccatissimo, tenuto, accent, marcato an
   - Downstroke is a little stronger and upstroke a little lighter.
 - In voice 2, the guitar markings (H, P, P.M. and so on) go below the staff.
 
+## Playback
+Chord symbols (such as "G" or "D7" above the staff) are shown but never played: playback is just the written notes.
+
 ## On iPhone
-- The music is one continuous line of staff and tab, sized so about three measures fit on screen. Swipe left and right to move through it. The title stays put.
+- The music is one continuous line of staff and tab, sized so about three measures fit on screen. Swipe left and right to move through it; there's no scroll bar under the score. The title stays put.
+- **Score size** (Settings → Score) goes up to 300% on iPhone, instead of 160%, so the music can be made much larger.
 - While music plays, the line glides along with it, keeping the playing note about a third of the way across. Turn this off with Settings → Score → Follow playback.
 - While notating, the line scrolls to keep the cursor in sight.
 - The menus fold away: only the title row and the articulation bar show until you tap the **⌄** button at the right of the title, which brings the other menus down (and tapping it again folds them away). The articulation bar always stays on screen.
