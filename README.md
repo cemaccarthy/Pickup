@@ -1,16 +1,27 @@
-# Pickup · v0.1 (testing)
+# Pickup · v0.2 (testing)
 
 Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout, the 34 themes and 32 typefaces, the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
-This is a testing version. There is no way to write notes in yet. You can link repositories, make and organise pieces, choose tunings and export PDFs.
+This is a testing version. You can link repositories, make and organise pieces, choose tunings, write music with the on-screen piano and export PDFs.
 
 ---
 
 ## One view
 Pickup has no separate Write and Score pages. Each piece opens as its score, with tablature when **TAB** is on.
 
+## Notate
+Tap **Notate** in the top bar (or press **⌘⇧N**). The button stays pressed in, and a piano appears at the bottom of the screen.
+
+- **The piano** runs from C up to the next C. Each key plays its note and writes it at the cursor. **‹ ›** change the piano's octave.
+- **Note length** (the first button above the keys) shows the length you've chosen; crotchet is the default. Its menu lists the semibreve, minim, crotchet, quaver, semiquaver, demisemiquaver and hemidemisemiquaver, each with its picture. **Make dotted** stays at the top of the menu while you scroll.
+- **Rest length** works the same way for rests. **Insert rest** writes one at the cursor.
+- **Tap the staff** to move the cursor. The blinking line shows where the next note goes, and the note before it is highlighted.
+- **⌫** deletes the note or rest before the cursor. With a keyboard, ← → also move the cursor.
+
+Pickup lays out the bars itself from the time signature. A note that crosses a bar line is split and tied, and the last bar is filled out with space.
+
 ## Tuning
-Tap **Tuning** in the top bar (or press **⌘⇧T**).
+Tap **Tuning** in the top bar (or press **⌘⇧T**). The ⓘ button lists the keyboard shortcuts.
 
 - **Saved**: your favourite tunings. Tap one to use it, or tap its ★ to remove it.
 - **Other tunings**: 27 tunings, including drop, open, lowered and alternative ones. Tap one to use it, or tap ☆ to add it to Saved.
