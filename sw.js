@@ -1,7 +1,7 @@
 /* Pickup service worker — keeps the app, the score engine and the guitar sounds available offline.
    The page itself is fetched network-first so updates arrive as soon as you are online;
    everything else is served from the cache first. */
-const SHELL = "pickup-shell";
+const SHELL = "pickup-shell-v2";   /* a new name: every installed copy fetches the app afresh */
 const PIANO = "pickup-sounds";
 const FONTS = "pickup-fonts";
 const CORE = [
@@ -15,7 +15,8 @@ self.addEventListener("install", e => {
   e.waitUntil(caches.open(SHELL).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", e => {
-  e.waitUntil(self.clients.claim());
+  /* the app's own copies from before are dropped (sounds and fonts are kept) */
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith("pickup-shell") && k !== SHELL).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 async function networkFirst(req) {
