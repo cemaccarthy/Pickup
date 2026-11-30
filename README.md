@@ -200,7 +200,7 @@ The bar under the player has staccato, staccatissimo, tenuto, accent, marcato an
 - In voice 2, the guitar markings (H, P, P.M. and so on) go below the staff.
 
 ## On iPhone
-- The music is one continuous line of staff and tab, drawn a little larger. Swipe sideways to see more measures. The title stays put.
+- The music is one continuous line of staff and tab, sized so about three measures fit on screen. Swipe left and right to move through it. The title stays put.
 - While music plays, the line glides along with it, keeping the playing note about a third of the way across. Turn this off with Settings → Score → Follow playback.
 - While notating, the line scrolls to keep the cursor in sight.
 - The menus fold away: only the title row and the articulation bar show until you tap the **⌄** button at the right of the title, which brings the other menus down (and tapping it again folds them away). The articulation bar always stays on screen.

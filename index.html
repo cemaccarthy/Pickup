@@ -3211,7 +3211,7 @@ let scoreVis=[],scoreSrc=null,scoreW=0,lineStarts=[0];
 /* iPhone (portrait, or landscape on a short screen): one continuous line to swipe through */
 const mqPhone=window.matchMedia("(max-width: 639.98px), (max-height: 500px) and (pointer: coarse)");
 const oneLine=()=>mqPhone.matches;
-const phoneZoom=()=>1.3*clamp(+prefs.scoreScale||100,60,160)/100;
+const phoneZoom=()=>1.0*clamp(+prefs.scoreScale||100,60,160)/100;
 /* music lines joined with a space (the same length, so every character keeps its place) */
 function oneLineText(t){
   const L=t.split("\n"),music=[];let body=false;
@@ -3272,7 +3272,7 @@ function renderScore(force){
   /* iPhone: one line, as wide as the music needs (about 125 units a measure), shown larger */
   const one=oneLine();app.classList.toggle("oneline",one);
   const text=one?oneLineText(prep.text):prep.text;
-  if(one){const P=parsePiece(src),bars=P.err?16:shownBars(P);w=(Math.max(560,bars*125+60)+30)*clamp(+prefs.scoreScale||100,60,160)/100;}
+  if(one){const P=parsePiece(src),bars=P.err?16:shownBars(P);w=(Math.max(440,bars*90+60)+30)*clamp(+prefs.scoreScale||100,60,160)/100;}
   try{
     if(tabOn()){
       /* one tune at a time, so each can have its own tuning and capo */
@@ -4399,7 +4399,9 @@ function layoutSystems(root,screen){
     svg.setAttribute("viewBox",`0 ${y0} ${W} ${h}`);
     if(screen&&oneLine()){
       svg.setAttribute("width",Math.ceil(W*phoneZoom()));svg.removeAttribute("height");svg.style.width=Math.ceil(W*phoneZoom())+"px";svg.style.height="auto";svg.setAttribute("preserveAspectRatio","xMinYMin meet");
-      for(let el=svg.parentElement;el&&el!==root&&root.contains(el);el=el.parentElement){el.style.height="auto";if(!el.classList.contains("tune"))el.style.overflow="visible";}
+      for(let el=svg.parentElement;el&&el!==root&&root.contains(el);el=el.parentElement){el.style.height="auto";
+        /* abcjs sets overflow:hidden on the tune itself, which lets code scroll it but not a finger */
+        if(el.classList.contains("tune")){el.style.overflowX="auto";el.style.overflowY="hidden";el.style.touchAction="pan-x pan-y";}else el.style.overflow="visible";}
       /* the title stays on screen: drawn as wide as the screen, centred on its text, and pinned while the line moves */
       if(!svg.querySelector("g.abcjs-staff")){const sc=svg.closest(".tune"),vw=Math.max(200,(sc?sc.clientWidth:360)),cx=bb.x+bb.width/2,uw=vw/phoneZoom();
         svg.setAttribute("viewBox",`${(cx-uw/2).toFixed(1)} ${y0} ${uw.toFixed(1)} ${h}`);svg.setAttribute("width",vw);svg.style.width=vw+"px";
