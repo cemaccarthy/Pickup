@@ -67,6 +67,8 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
   - **The cursor can sit inside a tuplet.** Tap one of its notes, or move into it with ← →. The next note you play replaces the note after the cursor and gets the tuplet's own note value. The note and rest length buttons turn blue and show that value while you're there, and the status bar says which note of the tuplet you're on.
 
 ## Keyboard or fretboard
+**The octave dial**, in the middle of the notation bar, shows which of the keyboard's five octaves you're writing in. Octave 1 is at the left and 5 at the right, with the range (for example C4–C5) underneath. Tap its left half to go down an octave, its right half to go up. Every octave change on the keyboard sounds a big, quick tick, like a very large clock. The dial and the tick are for the keyboard only; the fretboard moves along the neck as before.
+
 While notating, **Keyboard** and **Fretboard** sit at the right of the buttons above the keys. The one you choose stays pressed in, and Pickup remembers it the next time you notate.
 
 - **Keyboard** is the piano.
@@ -111,7 +113,7 @@ The palette button, just left of Add/Remove Internal Measures in the score bar, 
 2. Tap a quaver (or shorter note).
 3. Choose a direction: **Left**, **Right** or **Both**. Pickup joins or splits that note's beam on that side.
 
-**Voice** (bottom left) chooses whose notes you're tapping; holding **X** and pressing **1**–**3** does the same. **Done** (bottom right), or **Return**, brings everything back.
+**← →** move the highlight to the note before or after. **Voice** (bottom left) chooses whose notes you're tapping; holding **X** and pressing **1**–**3** does the same. **Done** (bottom right), or **Return**, brings everything back.
 
 ## Dynamics, hairpins, slurs and ties
 **Dynamics**, **Slur** and **Tie** sit next to Grace note at the start of the articulation bar.
@@ -146,6 +148,12 @@ The tablature stays six-string guitar tab whichever sound you pick. `%%instrumen
 - The staff and everything else stay black (Light) or white (Dark).
 - A selected or playing note keeps its pitch colour and gets a ring around it.
 - PDFs keep the colours.
+
+## Settings: View and reset
+- **View → Between systems** spaces each staff-and-tab system from the next.
+- **View → Staff to tab** sets the distance between a staff and its own tablature.
+- Both sliders go from 50% to 200% in steps of 5%. They apply on screen and in PDFs. **Back to 100%** resets them.
+- **Score → Reset all settings** puts every setting back the way Pickup first came: theme, typeface, score, sound, spacing, PDF and notation. Your tunes and GitHub links are kept. The toast has **Undo**.
 
 ## Muting voices
 **Mute 1 2 3** in the player silences any voice in playback, and in .wav exports. Each button is underlined in its voice's colour.

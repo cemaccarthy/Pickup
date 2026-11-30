@@ -686,6 +686,7 @@ html.paper #score .abc-sel,html.paper #score .abc-sel *{fill:#c2185b !important;
 .menu-row.danger svg{color:var(--red);}
 .menu-row.danger:hover{background:rgba(255,80,80,.1);}
 .set-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 10px;font-size:12px;}
+.set-row .slab small{display:block;font-size:10px;color:var(--muted);font-weight:400;margin-top:1px;}
 .set-row .slab{flex:1;color:var(--text);}
 .set-row .sval{font-size:10.5px;color:var(--accent);min-width:36px;text-align:right;}
 input[type="range"]{-webkit-appearance:none;appearance:none;width:110px;height:4px;border-radius:4px;background:var(--border);flex:none;}
@@ -1125,6 +1126,31 @@ html[data-theme^="neuro-"] #score .abc-sel .abcjs-notehead[data-pc],html[data-th
 .nb-pill.tup.on{border-style:solid;background:var(--accent);color:var(--on-accent);}
 #popTup{width:300px;}
 #popDyn{width:300px;}
+.oct-dial{flex:none;display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 10px;border:1px solid var(--border);border-radius:23px;background:var(--raised);color:var(--text);cursor:pointer;font:inherit;}
+.oct-dial:hover{border-color:var(--accent);}
+.od-end{font-size:12px;font-weight:700;color:var(--muted);width:8px;text-align:center;}
+.od-face{display:flex;flex-direction:column;align-items:center;line-height:1;}
+.od-face svg{width:60px;height:32px;overflow:visible;}
+.od-arc{fill:none;stroke:var(--border);stroke-width:4;stroke-linecap:round;}
+.od-fill{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round;opacity:.55;}
+.od-tick{stroke:var(--muted);stroke-width:1.6;stroke-linecap:round;}
+.od-tick.on{stroke:var(--accent);stroke-width:2.6;}
+.od-needle{transform-origin:30px 28px;transition:transform .16s cubic-bezier(.3,1.6,.5,1);}
+.od-needle line{stroke:var(--accent2);stroke-width:2.6;stroke-linecap:round;}
+.od-hub{fill:var(--accent2);}
+.od-lab{font-size:9.5px;color:var(--muted);letter-spacing:.3px;margin-top:-1px;white-space:nowrap;}
+.od-lab b{color:var(--accent);font-size:11px;margin-right:3px;}
+.oct-dial.pulse{animation:odPulse .35s ease;}
+@keyframes odPulse{0%{box-shadow:0 0 0 0 var(--accent);}100%{box-shadow:0 0 0 7px transparent;}}
+.oct-dial{display:none;}
+#app.notating:not(.frets) .oct-dial{display:inline-flex;}
+#app.notating:not(.frets) #nbOctLab{display:none;}
+@media (max-width:639.98px){
+  #app.notating:not(.frets) .nb-tools.nb-tools{grid-template-areas:"notate notate ins tup undo del" "note rest chord voice voice voice" "dial dial mode mode mode mode";}
+  #app.notating .oct-dial{grid-area:dial;justify-self:start;height:42px;padding:0 6px;gap:3px;}
+  #app.notating .oct-dial .od-face svg{width:46px;height:25px;}
+  #app.notating.frets .nb-tools.nb-tools{grid-template-areas:"notate notate ins tup undo del" "note rest chord voice voice voice" "mode mode mode mode mode mode";}
+}
 .nb-undo{flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;margin-left:auto;border:1px solid var(--border);border-radius:19px;background:var(--raised);color:var(--text);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:transform .08s,filter .12s;}
 #app.notating .nb-undo{margin-left:0;}
 .nb-undo:hover{border-color:var(--accent);color:var(--accent);}
@@ -1566,6 +1592,10 @@ input.so-num:focus{border-color:var(--accent);}
         <button id="nbTup" class="nb-pill tup" type="button" title="Tuplet: duplet, triplet, quintuplet…"><span class="tup-l">Tuplet</span></button>
         <button id="nbChord" class="nb-chord" type="button" aria-pressed="false" aria-label="Chord" title="Chord: while pressed, notes you play are added to the note before the cursor (tap Tab)"></button>
         <span class="spacer"></span>
+        <button id="nbDial" class="oct-dial" type="button" aria-label="Keyboard octave" title="Keyboard octave: tap the left half to go down, the right half to go up (⇧← ⇧→)">
+          <span class="od-end">1</span><span class="od-face" id="nbDialFace"></span><span class="od-end">5</span>
+        </button>
+        <span class="spacer sp2"></span>
         <button id="nbDel" class="ib" type="button" aria-label="Delete the note before the cursor" title="Delete the note before the cursor (⌫)"></button>
         <span id="nbOctLab">C4</span>
         <div class="nb-voices" id="nbVoices" role="radiogroup" aria-label="Voice"><span>Voice</span><button type="button" role="radio" data-voice="1">1</button><button type="button" role="radio" data-voice="2">2</button><button type="button" role="radio" data-voice="3">3</button></div>
@@ -1614,6 +1644,7 @@ input.so-num:focus{border-color:var(--accent);}
 <div id="popSettings" class="pop" hidden>
   <div class="set-tabs">
     <button class="set-tab active" type="button" data-stab="appearance">General</button>
+    <button class="set-tab" type="button" data-stab="view">View</button>
     <button class="set-tab" type="button" data-stab="score">Score</button>
     <button class="set-tab" type="button" data-stab="pdf">PDF</button>
     <button class="set-tab" type="button" data-stab="library">Library</button>
@@ -1640,6 +1671,13 @@ input.so-num:focus{border-color:var(--accent);}
     <div hidden><input type="checkbox" id="setCrt" checked></div>
     <div class="set-row" hidden><span class="slab">Typewriter keys</span><label class="switch"><input type="checkbox" id="setType"><i></i></label></div>
   </div>
+  <div id="setView" hidden>
+    <div class="pop-title">SPACING</div>
+    <div class="set-row"><span class="slab">Between systems<small>each staff and tab, and the next</small></span><input type="range" id="setSysGap" min="50" max="200" step="5" value="100"><span class="sval" id="setSysGapVal">100%</span></div>
+    <div class="set-row"><span class="slab">Staff to tab<small>inside each system</small></span><input type="range" id="setTabGap" min="50" max="200" step="5" value="100"><span class="sval" id="setTabGapVal">100%</span></div>
+    <button class="menu-row" id="setViewReset" type="button"><span id="setViewResetIco"></span><span class="mlab">Back to 100%</span></button>
+    <div class="pop-foot">Both move in steps of 5%. They change the score on screen and in PDFs.</div>
+  </div>
   <div id="setScore" hidden>
     <div class="pop-title">SHEET MUSIC</div>
     <div class="set-row"><span class="slab">Score size</span><input type="range" id="setScale" min="60" max="160" step="5" value="100"><span class="sval" id="setScaleVal">100%</span></div>
@@ -1654,6 +1692,9 @@ input.so-num:focus{border-color:var(--accent);}
     <div class="set-row"><span class="slab">Count-in click</span><label class="switch"><input type="checkbox" id="setCount"><i></i></label></div>
     <button class="menu-row" id="setOffline" type="button"><span id="setOfflineIco"></span><span class="mlab">Keep all instruments for offline use</span></button>
     <div class="pop-foot" id="pianoStat"></div>
+    <div class="pop-div"></div>
+    <button class="menu-row danger" id="setResetAll" type="button"><span id="setResetAllIco"></span><span class="mlab">Reset all settings</span></button>
+    <div class="pop-foot">Puts every setting back the way Pickup first came: theme, typeface, score, sound, spacing, PDF and notation. Your tunes and GitHub links are kept.</div>
   </div>
   <div id="setPdf" hidden>
     <div class="pop-title">PAGE</div>
@@ -1921,7 +1962,7 @@ function ensureWebFonts(){
 /* ============================== STATE ============================== */
 const KEY="pickup.v1";
 const DEF_PREFS={theme:"midnight",mode:"write",fontSize:15,lineNumbers:true,autoPair:true,followLine:true,crt:true,sound:true,type:false,sort:"edited",filter:"folder",font:"sf",lastFolder:null,
-  scoreScale:100,readMargin:6,scoreColors:"theme",autoScroll:true,
+  scoreScale:100,readMargin:6,scoreColors:"theme",autoScroll:true,sysGap:100,tabGap:100,
   instrument:"guitar",tab:true,tuning:[40,45,50,55,59,64],tuningFavs:[{name:"Standard",midi:[40,45,50,55,59,64]}],inputMode:"keys",noteLen:32,noteDot:false,restLen:32,restDot:false,pianoOct:4,volume:80,reverb:28,chords:true,countIn:false,tempo:100,loop:false,
   pdfSize:"letter",pdfMargin:"normal",pdfPaper:"white",pdfScale:100,pdfGap:8,pdfNewPage:false,pdfFooter:true,pdfNums:true};
 let notes=[],folders=[],activeId=null,prefs={...DEF_PREFS},storageOK=true;
@@ -2675,7 +2716,7 @@ function ensureAudio(){
 }
 const rnd=(a,b)=>a+Math.random()*(b-a);
 let BOOST=1;   /* per-sound level, so quiet sounds and full ones sit at an even loudness */
-const SFX_LEVEL={tap:3,toggle:3,tick:3.5,open:4,create:.8,delete:.75,error:.6,type:5};
+const SFX_LEVEL={clock:3.2,tap:3,toggle:3,tick:3.5,open:4,create:.8,delete:.75,error:.6,type:5};
 function route(node,pan,send){
   if(BOOST!==1){const b=AC.createGain();b.gain.value=BOOST;node.connect(b);node=b;}
   let last=node;
@@ -2730,6 +2771,13 @@ function playSfx(kind){
     case"toggle":   /* a small switch: press… release */
       hiss({dur:.014,freq:4300,q:2.5,gain:.05});body(2350,WOOD,{gain:.025,decay:.03,send:.2});
       hiss({when:.05,dur:.012,freq:3700,q:2.5,gain:.028});body(2050,WOOD,{when:.05,gain:.015,decay:.025,send:.2});break;
+    case"clock":    /* a very large clock's tick: the escapement's sharp strike, the case, a deep thud */
+      hiss({dur:.007,freq:3000,q:1.6,gain:.085,send:.5});
+      body(rnd(880,920),KNOCK,{gain:.075,decay:.05,send:.55});
+      body(230,WOOD,{gain:.06,decay:.11,send:.65});
+      body(62,[[1,1,1],[2.1,.25,.4]],{gain:.11,decay:.16,attack:.003,send:.4});
+      hiss({when:.028,dur:.005,freq:4200,q:2.2,gain:.03,send:.5});
+      body(1180,KNOCK,{when:.028,gain:.025,decay:.03,send:.5});break;
     case"tick":     /* a light ceramic tick */
       body(2093,CERAMIC,{gain:.03,decay:.32,send:.45});
       hiss({dur:.008,freq:5200,q:1,gain:.018});break;
@@ -4037,7 +4085,9 @@ function layoutSystems(root,screen){
       const tabTop=tl[0],mid=(ml[4]+tabTop)/2;
       let low=ml[4];
       for(let j=mi;j<i;j++){const b=kids[j].getBBox();if(b.y<mid)low=Math.max(low,b.y+b.height);}
-      const want=Math.max(ml[4]+gap*2.5,low+gap*1.6);
+      /* View → Staff to tab: 50% to 200% of the usual distance */
+      const tf=clamp(+prefs.tabGap||100,50,200)/100;
+      const want=Math.max(ml[4]+gap*2.5*tf,low+gap*1.6*tf);
       const dy=+(want-tabTop).toFixed(2);
       if(Math.abs(dy)<.5)continue;
       /* overlay voices (&) are engraved after the tab staff: their notes, stems and beams stay with the music */
@@ -4057,6 +4107,9 @@ function layoutSystems(root,screen){
     const y0=Math.floor(bb.y-6),h=Math.ceil(bb.height+12);
     svg.setAttribute("viewBox",`0 ${y0} ${W} ${h}`);
     if(screen){svg.setAttribute("width","100%");svg.removeAttribute("height");svg.style.height="auto";svg.setAttribute("preserveAspectRatio","xMinYMin meet");
+      /* View → Between systems: 50% to 200% of the usual space between one system and the next */
+      {const f=clamp(+prefs.sysGap||100,50,200)/100,host=svg.closest(".tune")||root,all=[...host.querySelectorAll("svg")];
+        svg.style.marginTop=all.indexOf(svg)>0?((f-1)*28).toFixed(1)+"px":"";}
       /* abcjs gives each system's wrapper (and the tune's) a fixed height with overflow hidden */
       for(let el=svg.parentElement;el&&el!==root&&root.contains(el);el=el.parentElement){el.style.height="auto";el.style.overflow="visible";}}
     else{svg.setAttribute("width",W);svg.setAttribute("height",h);}
@@ -4879,6 +4932,7 @@ function buildPiano(){
   h+=B.map(([s,after])=>`<button class="pk-b" type="button" data-semi="${s}" style="left:calc(${after*12.5}% - 3.6%)" aria-label="sharp"></button>`).join("");
   $("piano").innerHTML=h;
   $("nbOctLab").innerHTML=`C${prefs.pianoOct}<span class="oct-to">–C${prefs.pianoOct+1}</span>`;
+  syncOctDial(false);
   $("nbOctDn").disabled=prefs.pianoOct<=2;$("nbOctUp").disabled=prefs.pianoOct>=6;
   $("nbOctDnLab").textContent=prefs.pianoOct>2?`C${prefs.pianoOct-1}`:"";$("nbOctUpLab").textContent=prefs.pianoOct<6?`C${prefs.pianoOct+1}`:"";
 }
@@ -4889,9 +4943,22 @@ function lengthKey(n,dot,rest){
   markDirty();syncLenButtons();sfx("tick");
   toast(`${rest?"Rest":"Note"}: ${dot?"dotted ":""}${LEN_NAMES[len]}${rest?" rest":""}`,{icon:IC.music,dur:1100});
 }
+/* the octave dial: 1 (left) to 5 (right) are the keyboard's five octaves, C2 up to C6 */
+function syncOctDial(pulse){
+  const f=$("nbDialFace");if(!f)return;
+  const pos=clamp(prefs.pianoOct-1,1,5),ang=a=>Math.PI*(1-(a-1)/4);
+  const R=24,cx=30,cy=28,pt=(a,r)=>[cx+r*Math.cos(ang(a)),cy-r*Math.sin(ang(a))];
+  let g=`<path d="M${cx-R} ${cy} A${R} ${R} 0 0 1 ${cx+R} ${cy}" class="od-arc"/>`;
+  g+=`<path d="M${cx-R} ${cy} A${R} ${R} 0 0 1 ${pt(pos,R)[0].toFixed(2)} ${pt(pos,R)[1].toFixed(2)}" class="od-fill"/>`;
+  for(let a=1;a<=5;a++){const[x1,y1]=pt(a,R-5),[x2,y2]=pt(a,R+1);g+=`<line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}" class="od-tick${a===pos?" on":""}"/>`;}
+  g+=`<g class="od-needle" style="transform:rotate(${(pos-3)*45}deg)"><line x1="${cx}" y1="${cy}" x2="${cx}" y2="${cy-R+7}"/></g><circle cx="${cx}" cy="${cy}" r="3.4" class="od-hub"/>`;
+  f.innerHTML=`<svg viewBox="0 0 60 32" aria-hidden="true">${g}</svg><span class="od-lab"><b>${pos}</b> C${prefs.pianoOct}–C${prefs.pianoOct+1}</span>`;
+  const d=$("nbDial");d.setAttribute("aria-valuenow",pos);d.title=`Keyboard octave ${pos} of 5 (C${prefs.pianoOct} to C${prefs.pianoOct+1}): tap the left half to go down, the right half to go up (⇧← ⇧→)`;
+  if(pulse){d.classList.remove("pulse");void d.offsetWidth;d.classList.add("pulse");}
+}
 function pianoOctave(d){
   const o=clamp(prefs.pianoOct+d,2,6);if(o===prefs.pianoOct){sfx("error");return;}
-  prefs.pianoOct=o;buildPiano();markDirty();sfx("tick");
+  prefs.pianoOct=o;buildPiano();markDirty();sfx("clock");syncOctDial(true);
   const lab=$("nbOctLab");lab.classList.remove("flash");void lab.offsetWidth;lab.classList.add("flash");
 }
 function syncLenButtons(){
@@ -5503,7 +5570,12 @@ function setInputMode(m,silent){
   if(m==="frets"){buildFretboard();requestAnimationFrame(syncFretPos);}
   if(!silent)sfx("toggle");
 }
+function bindOctDial(){
+  $("nbDial").addEventListener("click",e=>{const r=$("nbDial").getBoundingClientRect();pianoOctave(e.clientX<r.left+r.width/2?-1:1);});
+  syncOctDial(false);
+}
 function bindFretboard(){
+  bindOctDial();
   $("nbKeys").addEventListener("click",()=>setInputMode("keys"));
   $("nbFrets").addEventListener("click",()=>setInputMode("frets"));
   const v=$("fbView");
@@ -7329,7 +7401,7 @@ async function exportPDF(ids){
     const footH=(P.pdfFooter||P.pdfNums)?22:0;
     const bottom=H-M-footH,cw=W-M*2;
     const px2pt=.66*clamp(+P.pdfScale||100,60,140)/100;    /* abcjs px → pt: about a 7 mm staff at 100% */
-    const gap=clamp(+P.pdfGap,0,40);
+    const gap=clamp(+P.pdfGap,0,40)*clamp(+prefs.sysGap||100,50,200)/100+(clamp(+prefs.sysGap||100,50,200)-100)/100*10;   /* View → Between systems */
     holder.style.cssText=`position:fixed;left:-20000px;top:0;width:${Math.ceil(cw/px2pt)+40}px;visibility:hidden;color:#000;background:#fff;`;
     document.body.appendChild(holder);
     let y=M,first=true;
@@ -7925,12 +7997,13 @@ function loadFontPreviews(){
   const l=document.createElement("link");l.rel="stylesheet";l.href="https://fonts.googleapis.com/css2?"+fams+"&display=swap";document.head.appendChild(l);
 }
 function syncFontRows(){loadFontPreviews();popSettings.querySelectorAll(".font-row").forEach(r=>r.classList.toggle("active",r.dataset.fontId===prefs.font));}
-const SET_TABS=["appearance","editor","score","pdf","library","github"];
+const SET_TABS=["appearance","view","editor","score","pdf","library","github"];
 function syncSetTab(){
   document.querySelectorAll(".set-tab").forEach(b=>b.classList.toggle("active",b.dataset.stab===ui.setTab));
   $("setAppearance").hidden=ui.setTab!=="appearance";
   $("setEditor").hidden=ui.setTab!=="editor";
   $("setScore").hidden=ui.setTab!=="score";
+  $("setView").hidden=ui.setTab!=="view";
   $("setPdf").hidden=ui.setTab!=="pdf";
   $("setLibrary").hidden=ui.setTab!=="library";
   $("setGithub").hidden=ui.setTab!=="github";
@@ -8028,9 +8101,10 @@ function sanitizePrefs(){
   if(!THEMES.some(t=>t.id===prefs.theme))prefs.theme="midnight";
   const num=(k,a,b)=>{prefs[k]=clamp(Number.isFinite(+prefs[k])?+prefs[k]:D[k],a,b);};
   num("fontSize",13,22);num("scoreScale",60,160);num("readMargin",0,25);num("volume",0,100);num("reverb",0,100);
-  num("tempo",40,200);num("pdfScale",60,140);num("pdfGap",0,40);
+  num("tempo",40,200);num("pdfScale",60,140);num("pdfGap",0,40);num("sysGap",50,200);num("tabGap",50,200);
+  prefs.sysGap=Math.round(prefs.sysGap/5)*5;prefs.tabGap=Math.round(prefs.tabGap/5)*5;
 }
-const RANGES=[["setSize","fontSize","px"],["setScale","scoreScale","%"],["setMargin","readMargin","%"],["setVol","volume","%"],["setRev","reverb","%"],["pdfScale","pdfScale","%"],["pdfGap","pdfGap","pt"]];
+const RANGES=[["setSysGap","sysGap","%"],["setTabGap","tabGap","%"],["setSize","fontSize","px"],["setScale","scoreScale","%"],["setMargin","readMargin","%"],["setVol","volume","%"],["setRev","reverb","%"],["pdfScale","pdfScale","%"],["pdfGap","pdfGap","pt"]];
 const SWITCHES=[["setLn","lineNumbers"],["setPair","autoPair"],["setFollow","followLine"],["setCrt","crt"],["setType","type"],["setAutoScroll","autoScroll"],["setChords","chords"],["setCount","countIn"],["pdfNewPage","pdfNewPage"],["pdfFooter","pdfFooter"],["pdfNums","pdfNums"]];
 const SELECTS=[["setColors","scoreColors"],["pdfSize","pdfSize"],["pdfMargin","pdfMargin"],["pdfPaper","pdfPaper"]];
 function syncChips(){
@@ -8334,7 +8408,7 @@ function setIcons(){
     btnMenu:IC.menu,sbClose:IC.chevL,searchIco:IC.search,btnNewFolder:IC.folderPlus,btnNew:IC.plus,
     crumbBack:IC.chevL,selToggle:IC.checkSq,selCancel:IC.x,selDelIco:IC.trash,
     btnBackup:IC.dl,btnImport:IC.ul,btnSettings:IC.gear,btnMore:IC.dots,btnPdf:IC.pdf,btnInfo:IC.info,
-    emptyPlus:IC.plus,setUploadIco:IC.ul,setExportIco:IC.dl,setAbcIco:IC.abcfile,setPdfIco:IC.pdf,setResetIco:IC.undo,setOfflineIco:IC.cloud,ghNowIco:IC.ul,ghGuideIco:IC.plus,ghLegacyUpIco:IC.ul,ghLegacyDlIco:IC.dl,ghLegacyDelIco:IC.trash,
+    emptyPlus:IC.plus,setUploadIco:IC.ul,setExportIco:IC.dl,setAbcIco:IC.abcfile,setPdfIco:IC.pdf,setResetIco:IC.undo,setResetAllIco:IC.undo,setViewResetIco:IC.undo,setOfflineIco:IC.cloud,ghNowIco:IC.ul,ghGuideIco:IC.plus,ghLegacyUpIco:IC.ul,ghLegacyDlIco:IC.dl,ghLegacyDelIco:IC.trash,
     instIco:IC.music,tabIco:IC.tab,tuningIco:IC.fork,notateIco:IC.pen,nbDel:IC.bksp,scoreOptsIco:IC.sliders,measIco:IC.grip,addBarIco:IC.plus,delBarIco:IC.minus,mixIco:IC.sliders,tpPlay:IC.play,tpStop:IC.stop,tpLoop:IC.loop,tpExport:IC.dl,warnIco:IC.warn,infoClose:IC.x
   };
   for(const[id,svg]of Object.entries(map)){const el=$(id);if(el)el.innerHTML=svg;}
@@ -8513,7 +8587,7 @@ function wire(){
   RANGES.forEach(([id,k,u])=>$(id).addEventListener("input",e=>{
     prefs[k]=+e.target.value;$(id+"Val").textContent=prefs[k]+u;markDirty();
     if(k==="fontSize"){setEditorFontSize(prefs.fontSize);if(activeNote())buildHighlight();}
-    if(k==="scoreScale")rerenderSoon();
+    if(k==="scoreScale"||k==="sysGap"||k==="tabGap")rerenderSoon();
     if(k==="readMargin"){applyScoreLook();rerenderSoon();}
     if((k==="volume"||k==="reverb")&&PB.chain)setChainLevels(PB.chain);
   }));
@@ -8532,12 +8606,18 @@ function wire(){
   $("setExport").addEventListener("click",()=>{closePop();backupAll();});
   $("setExportAbc").addEventListener("click",()=>{closePop();exportTunebook(notes.slice().sort((a,b)=>b.updated-a.updated).map(n=>n.id));});
   $("setExportPDF").addEventListener("click",()=>{closePop();exportPDF(notes.slice().sort((a,b)=>b.updated-a.updated).map(n=>n.id));});
-  $("setReset").addEventListener("click",()=>{
+  const resetAll=()=>{
+    const before=JSON.parse(JSON.stringify(prefs));
     const keep={lastFolder:ui.folderId,filter:prefs.filter,sort:prefs.sort};
-    prefs={...DEF_PREFS,...keep};
+    prefs={...JSON.parse(JSON.stringify(DEF_PREFS)),...keep};
     applyPrefs();setMode("write",true);persist();rerenderSoon();
-    toast("Preferences reset",{kind:"ok",icon:IC.check,dur:2000});
-  });
+    if(typeof buildPiano==="function")buildPiano();
+    if(typeof setInputMode==="function")setInputMode(prefs.inputMode,true);
+    toast("All settings reset",{kind:"ok",icon:IC.check,dur:6000,action:"Undo",onAction:()=>{prefs=before;applyPrefs();persist();rerenderSoon();if(typeof buildPiano==="function")buildPiano();if(typeof setInputMode==="function")setInputMode(prefs.inputMode,true);toast("Settings restored",{icon:IC.undo,dur:1400});}});
+  };
+  $("setReset").addEventListener("click",resetAll);
+  $("setResetAll").addEventListener("click",resetAll);
+  $("setViewReset").addEventListener("click",()=>{prefs.sysGap=100;prefs.tabGap=100;["sysGap","tabGap"].forEach(k=>{const id=k==="sysGap"?"setSysGap":"setTabGap";$(id).value=100;$(id+"Val").textContent="100%";});markDirty();rerenderSoon();sfx("tap");});
 
   /* insert bar */
   const fbar=$("formatbar");
