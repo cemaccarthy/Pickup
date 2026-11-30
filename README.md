@@ -121,6 +121,8 @@ The palette button, just left of Add/Remove Internal Measures in the score bar, 
 - **Dynamics** opens a menu of **ppp pp p mp mf f ff fff**.
   - Outside Notate, tap a note, then a dynamic. Choose the same one again to take it off.
   - While notating, the dynamic goes on the next note you write. If you've tapped an earlier note, it goes on that note.
+- **Where dynamics go**: every dynamic and hairpin, whichever voice it's written in, sits on one line between the staff and the tablature, just below the lowest note. Two that would touch get a second row, and the tab moves down to make room.
+- **Dynamics apply to every voice**: a dynamic written in voice 1, 2 or 3 sets the loudness of all the voices from that point. If two voices have one at the same moment, voice 1's wins.
 - **Changing a dynamic**: tap it on the score (the *mf*, *ff* and so on) for a menu that changes it to another dynamic or deletes it.
 - **Hairpins**: the Dynamics menu also has **Crescendo** (<) and **Diminuendo** (>). Press one, tap the note it starts on, then the note it ends on. **Cancel** or Esc stops.
 - **Slur** works the same way: press it, tap the first note, then the last.

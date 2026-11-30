@@ -4087,7 +4087,25 @@ function layoutSystems(root,screen){
       let end=kids.length;for(let j=i+1;j<kids.length;j++){const c=kids[j];if(c.classList&&c.classList.contains("abcjs-staff")&&staffLinesOf(c).length===5){end=j;break;}}
       const tabTop=tl[0],mid=(ml[4]+tabTop)/2;
       let low=ml[4];
-      for(let j=mi;j<i;j++){const b=kids[j].getBBox();if(b.y<mid)low=Math.max(low,b.y+b.height);}
+      const isDyn=c=>c.classList&&c.classList.contains("abcjs-dynamics");
+      for(let j=mi;j<i;j++){if(isDyn(kids[j]))continue;const b=kids[j].getBBox();if(b.y<mid)low=Math.max(low,b.y+b.height);}
+      /* dynamics, whichever voice they're written in, sit on one line between the staff and the tab:
+         just below the lowest note, a second row only where two would touch; the tab moves down to make room */
+      {const dyn=kids.filter(c=>isDyn(c)&&!c.dataset.dynPlaced).map(c=>({c,b:c.getBBox(),text:c.tagName!=="path"})).filter(d=>d.b.width>0);
+        if(dyn.length){
+          /* the lowest note in any voice (overlay voices are engraved after the tab staff) */
+          kids.forEach((c,j)=>{if(j===i||isDyn(c)||!c.classList||c.classList.contains("abcjs-staff")||c.classList.contains("abcjs-bar")||c.classList.contains("abcjs-tabNumber")||(c.tagName==="path"&&!c.classList.length))return;
+            const b=c.getBBox();if(b.width&&b.y<tabTop-1&&b.y+b.height>ml[4]&&b.height<(tabTop-ml[0])*.9)low=Math.max(low,b.y+b.height);});
+          const th=Math.max(gap*1.6,...dyn.filter(d=>d.text).map(d=>d.b.height));
+          const top=Math.max(ml[4]+gap*1.1,low+gap*1.05),rows=[];
+          dyn.sort((a,b)=>a.b.x-b.b.x).forEach(d=>{
+            let r=0;while(rows[r]&&rows[r].some(([x1,x2])=>d.b.x<x2+3&&d.b.x+d.b.width>x1-3))r++;
+            (rows[r]=rows[r]||[]).push([d.b.x,d.b.x+d.b.width]);
+            const y=top+r*th*1.05,want=d.text?y:y+(th-d.b.height)/2,dy=+(want-d.b.y).toFixed(2);
+            if(Math.abs(dy)>.3)d.c.setAttribute("transform",((d.c.getAttribute("transform")||"")+` translate(0 ${dy})`).trim());
+            d.c.dataset.dynPlaced="1";low=Math.max(low,want+d.b.height);
+          });
+        }}
       /* View → Staff to tab: 50% to 200% of the usual distance */
       const tf=clamp(+prefs.tabGap||100,50,200)/100;
       const want=Math.max(ml[4]+gap*2.5*tf,low+gap*1.6*tf);
@@ -6899,6 +6917,18 @@ function buildPerf(){
   });
   /* every note knows its voice — "staff:voice" as abcjs lays the tune out — for the mixer */
   {const vk=voiceKeyMap(vo);out.forEach(n=>{n.vk=vk.get(n.sc)||"0:0";});}
+  /* a dynamic applies to every voice from where it's written: each note's level is moved from its own
+     voice's dynamic to the latest one in any voice (voice 1 first when two fall together) */
+  {const LV={pppp:15,ppp:30,pp:45,p:60,mp:75,mf:90,f:105,ff:120,fff:127,ffff:127},marks=[],seen=new Set();
+    out.forEach(n=>{if(!Number.isFinite(n.sc)||seen.has(n.tr+":"+n.sc))return;seen.add(n.tr+":"+n.sc);
+      const pre=(ptext.slice(n.sc,n.sc+120).match(/^(?:"[^"]*"|![^!\n]*!|\.|\(|\s)*/)||[""])[0];
+      const m=pre.match(/!(pppp|ppp|pp|p|mp|mf|f|ff|fff|ffff)!/);if(m)marks.push({ws:n.ws,d:m[1],tr:n.tr});});
+    if(marks.length){
+      marks.sort((a,b)=>a.ws-b.ws||b.tr-a.tr);
+      const last=(ws,tr)=>{let r=null;for(const k of marks){if(k.ws>ws+1e-6)break;if(tr==null||k.tr===tr)r=k;}return r;};
+      out.forEach(n=>{const g=last(n.ws,null);if(!g)return;const own=last(n.ws,n.tr),od=own?own.d:"mf";
+        if(g.d!==od)n.v=clamp(Math.round(n.v*LV[g.d]/LV[od]),1,127);});
+    }}
   /* swing: move the off-beat of every pair, then the accents and a little looseness */
   const swAt=swingFor(ptext,ta,tb);let swingW=null,swingLabel="";
   if(swAt){
