@@ -1,4 +1,4 @@
-# Pickup · v1.7
+# Pickup · v1.8
 
 Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 34 themes, nine typefaces (monospaced, sans serif and serif), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
@@ -24,13 +24,15 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
   | **A**–**G** | Writes that note in the key, in the piano's octave |
   | **Shift**+letter | Writes the note sharp |
   | **Tab** (held) + letter | Writes the note flat |
+  | **Tab** (tapped on its own) | Chord on / off |
+  | **X** (held) + **1**–**3** | Switches to voice 1, 2 or 3 |
   | **R** | Inserts a rest |
   | **1**–**7** | Note length: semibreve, minim, crotchet, quaver, semiquaver, demisemiquaver, hemidemisemiquaver |
   | **Shift**+number | Dotted note length |
   | **Z** (held) + number | Rest length |
   | **Z** (held) + **Shift**+number | Dotted rest length |
   | **←** / **→** | Move the cursor (they step over empty space and grace notes) |
-  | **⌘←** / **⌘→** | Piano octave down / up |
+  | **⇧←** / **⇧→** | Piano octave down / up, or moves along the fretboard (**⌘←** / **⌘→** also change octave) |
 
   Articulations have keys too. They work while notating, or outside Notate with a note selected:
 
@@ -50,7 +52,7 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
   | **N** | Bend |
   | **V** | Vibrato |
   | **O** | Harmonic |
-  | **X** | Palm mute |
+  | **X** (tapped on its own) | Palm mute |
   | **L** | Let ring |
   | **Q** | Grace note |
 - **⌫** deletes the note or rest before the cursor.
@@ -96,7 +98,7 @@ Tap a bar line on the score for its menu:
   Notes written into an empty measure fill it up, so the music after it doesn't move.
 
 ## Styling: beams
-The palette button in the top bar opens the styling screen. Only the score, the list of pieces and the title stay on screen.
+The palette button, just left of Add/Remove Internal Measures in the score bar, opens the styling screen. Only the score, the list of pieces and the title stay on screen.
 
 1. Choose **Join beams** or **Split beams**.
 2. Tap a quaver (or shorter note).
@@ -126,7 +128,7 @@ The bar under the player has staccato, staccatissimo, tenuto, accent, marcato an
 - In voice 2, the guitar markings (H, P, P.M. and so on) go below the staff.
 
 ## On iPhone
-- The menus fold away: only the title row shows until you tap the **⌄** button at its right, which brings the other menus down (and tapping it again folds them away).
+- The menus fold away: only the title row and the articulation bar show until you tap the **⌄** button at the right of the title, which brings the other menus down (and tapping it again folds them away). The articulation bar always stays on screen.
 - Every button shows its full name.
 - The top bar has two rows: the title, then **Tuning**, **Guitar** and **TAB**.
 - The score bar has two rows of buttons.
