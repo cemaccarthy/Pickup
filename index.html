@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v2.2
+  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v2.3
   ─────────────────────────────────────────────────────────────
   Built on the codeABC skeleton: the same themes, typefaces, settings, PDF export and GitHub sync
   (up to three repositories). One view only: the score, with tablature in the tuning you choose.
@@ -941,6 +941,19 @@ html.paper #score .tab-knock{fill:var(--paper,#fff);}
 .notatebtn{flex:none;display:flex;align-items:center;gap:7px;height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--accent);color:var(--accent);font-size:13px;font-weight:700;background:transparent;transition:box-shadow .12s,transform .08s,background .12s;}
 .notatebtn svg{width:17px;height:17px;}
 .notatebtn.on{color:var(--on-accent);background:var(--accent);box-shadow:inset 0 2px 6px rgba(0,0,0,.4);transform:translateY(1px);}
+/* Notate is always filled: raised when off, pressed in when on */
+.notatebtn,.ib.notatebtn{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:0 2px 0 rgba(0,0,0,.28),0 3px 9px rgba(0,0,0,.18);transform:none;}
+.notatebtn:hover,.ib.notatebtn:hover{filter:brightness(1.07);color:var(--on-accent);}
+.notatebtn.on,.ib.notatebtn.on{box-shadow:inset 0 3px 8px rgba(0,0,0,.5);transform:translateY(2px);filter:brightness(.9);}
+/* the voice you're writing in shows at the bottom whenever a piece is open */
+#app.no-note #nbVoices{display:none;}
+#nbVoices{margin-left:2px;}
+/* Play / pause in the bottom bar (iPhone) */
+.nb-play{display:none;flex:none;width:42px;height:40px;align-items:center;justify-content:center;border-radius:12px;border:1px solid var(--accent);background:var(--accent);color:var(--on-accent);box-shadow:0 2px 0 rgba(0,0,0,.28);}
+.nb-play svg{width:18px;height:18px;}
+.nb-play.on{box-shadow:inset 0 3px 8px rgba(0,0,0,.5);transform:translateY(2px);filter:brightness(.9);}
+#app.no-note .nb-play{display:none !important;}
+#score{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
 .pk-oct{flex:none;width:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:1px solid var(--border);border-radius:12px;background:var(--raised);color:var(--accent);}
 .pk-oct:hover{border-color:var(--accent);}
 .pk-oct:active{transform:scale(.96);background:var(--sel);}
@@ -1198,10 +1211,10 @@ body,body *{font-size-adjust:.6 !important;}
 #app.notating:not(.frets) .oct-dial{display:inline-flex;}
 #app.notating:not(.frets) #nbOctLab{display:none;}
 @media (max-width:639.98px){
-  #app.notating:not(.frets) .nb-tools.nb-tools{grid-template-areas:"notate notate ins tup undo del" "note rest chord voice voice voice" "dial dial mode mode mode mode";}
+  #app.notating:not(.frets) .nb-tools.nb-tools{grid-template-areas:"notate notate ins tup undo del" "note rest chord voice voice play" "dial dial mode mode mode mode";}
   #app.notating .oct-dial{grid-area:dial;justify-self:start;height:42px;padding:0 6px;gap:3px;}
   #app.notating .oct-dial .od-face svg{width:46px;height:25px;}
-  #app.notating.frets .nb-tools.nb-tools{grid-template-areas:"notate notate ins tup undo del" "note rest chord voice voice voice" "mode mode mode mode mode mode";}
+  #app.notating.frets .nb-tools.nb-tools{grid-template-areas:"notate notate ins tup undo del" "note rest chord voice voice play" "mode mode mode mode mode mode";}
 }
 .nb-undo{flex:none;display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;margin-left:auto;border:1px solid var(--border);border-radius:19px;background:var(--raised);color:var(--text);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;transition:transform .08s,filter .12s;}
 #app.notating .nb-undo{margin-left:0;}
@@ -1211,9 +1224,51 @@ body,body *{font-size-adjust:.6 !important;}
 .nb-undo.dim{opacity:.45;}
 .nb-len.tupv{border-color:var(--cyan);color:var(--cyan);}
 @media (max-width:639.98px){
-  #app.notating .nb-tools{grid-template-columns:50px 50px auto 1fr 40px 40px;grid-template-areas:"notate notate ins tup undo del" "note rest chord voice voice voice" "mode mode mode mode mode mode";}
+  #app.notating .nb-tools{grid-template-columns:50px 50px auto 1fr 40px 40px;grid-template-areas:"notate notate ins tup undo del" "note rest chord voice voice play" "mode mode mode mode mode mode";}
   #app.notating .nb-undo{grid-area:undo;width:40px;height:36px;padding:0;justify-content:center;justify-self:end;}
   #app.notating .nb-undo .nlabel{display:none;}
+  /* iPhone: play / pause lives in the bottom bar, next to the voice you're writing in */
+  .nb-play{display:inline-flex;margin-left:auto;}
+  #tpPlay{display:none !important;}
+  #app:not(.notating) .nb-tools{gap:8px;}
+  #app:not(.notating) .nb-undo{margin-left:0;width:42px;height:40px;padding:0;justify-content:center;}
+  #app:not(.notating) .nb-undo .nlabel{display:none;}
+  #app.notating .nb-play{grid-area:play;margin:0;justify-self:end;width:40px;height:36px;}
+}
+/* iPhone bottom bar. Outside Notate: Notate · Voice · Play · Undo.
+   While notating, three rows that each size themselves (a shared grid let one row crowd another):
+   Notate · Insert rest · Tuplet · ⌫  /  note · rest · chord · Voice · Play  /  dial · Keyboard|Fretboard · Undo */
+@media (max-width:639.98px){
+  #app:not(.notating) #btnNotate{order:1;}
+  #app:not(.notating) #nbVoices{order:2;}
+  #app:not(.notating) .nb-play{order:3;margin-left:auto;}
+  #app:not(.notating) #btnUndo{order:4;}
+  #app.notating .nb-tools.nb-tools{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;}
+  #app.notating .nb-tools::before,#app.notating .nb-tools::after{content:"";flex-basis:100%;height:0;}
+  #app.notating .nb-tools::before{order:10;}
+  #app.notating .nb-tools::after{order:20;}
+  #app.notating #btnNotate{order:1;}
+  #app.notating #nbInsRest{order:2;}
+  #app.notating #nbTup{order:3;}
+  #app.notating #nbDel{order:4;margin-left:auto;}
+  #app.notating #nbNote{order:11;}
+  #app.notating #nbRest{order:12;}
+  #app.notating #nbChord{order:13;}
+  #app.notating #nbVoices{order:14;}
+  #app.notating .nb-play{order:15;margin-left:auto;width:40px;height:36px;}
+  #app.notating .oct-dial{order:21;}
+  #app.notating .nb-mode{order:22;flex:1 1 0;min-width:0;margin:0;}
+  #app.notating #btnUndo{order:23;}
+}
+@media (max-width:379.98px){
+  .nb-voices span{display:none;}
+}
+/* iPad: when the sidebar leaves too little room, the notation tools wrap onto a second line
+   instead of running under Undo and off the screen */
+@media (min-width:640px){
+  #app.notating .nb-ntools{flex-wrap:wrap;row-gap:6px;}
+  #app.notating .nb-tools{align-items:flex-start;}
+  #app.notating #btnUndo{align-self:flex-start;}
 }
 .dyn-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px;}
 .dyn-b{height:44px;border:1px solid var(--border);border-radius:10px;background:var(--raised);color:var(--text);font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:19px;cursor:pointer;}
@@ -1452,7 +1507,7 @@ input.so-num:focus{border-color:var(--accent);}
 <div id="app" data-mode="score" class="sb-closed">
   <aside id="sidebar" aria-label="Tunes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v2.2">v2.2</span></div>
+      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v2.3">v2.3</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1482,7 +1537,6 @@ input.so-num:focus{border-color:var(--accent);}
       <span class="spacer"></span>
       <button id="selAll" class="mini">All</button>
       <button id="selMove" class="mini">Move</button>
-      <button id="selAbc" class="mini">.abc</button>
       <button id="selPDF" class="mini">PDF</button>
       <button id="selDel" class="mini danger" data-sfx><span id="selDelIco"></span>Delete</button>
     </div>
@@ -1610,7 +1664,7 @@ input.so-num:focus{border-color:var(--accent);}
             </div>
           </div>
           <button id="tpLoop" class="ib" type="button" aria-label="Loop" title="Loop (⌘⇧L)"></button>
-          <button id="tpExport" class="ib" type="button" aria-label="Export" title="Export .abc · PDF · .midi · .wav"></button>
+          <button id="tpExport" class="ib" type="button" aria-label="Export" title="Export PDF · .midi · MusicXML · audio"></button>
         </div>
         <div id="artbar" role="toolbar" aria-label="Articulations"></div>
         <div id="scoreScroll">
@@ -1637,6 +1691,7 @@ input.so-num:focus{border-color:var(--accent);}
     <div id="notebar" aria-label="Notation">
       <div class="nb-tools">
         <button id="btnNotate" class="notatebtn" type="button" aria-pressed="false" aria-label="Notate" title="Notate — write music with the piano (⌘E)"><span id="notateIco"></span><span class="nlabel">Notate</span></button>
+        <div class="nb-voices" id="nbVoices" role="radiogroup" aria-label="Voice — with notes selected, tap another voice to move them there" title="The voice you're writing in. With notes selected, tap another voice to move them there (X + 1–3)"><span>Voice</span><button type="button" role="radio" data-voice="1">1</button><button type="button" role="radio" data-voice="2">2</button><button type="button" role="radio" data-voice="3">3</button></div>
         <div class="nb-ntools">
         <button id="nbNote" class="nb-len" type="button" aria-label="Note length" title="Note length"><span class="nb-gl" id="nbNoteGl"></span><span class="nb-dd"></span></button>
         <button id="nbRest" class="nb-len" type="button" aria-label="Rest length" title="Rest length"><span class="nb-gl" id="nbRestGl"></span><span class="nb-dd"></span></button>
@@ -1650,12 +1705,12 @@ input.so-num:focus{border-color:var(--accent);}
         <span class="spacer sp2"></span>
         <button id="nbDel" class="ib" type="button" aria-label="Delete the note before the cursor" title="Delete the note before the cursor (⌫)"></button>
         <span id="nbOctLab">C4</span>
-        <div class="nb-voices" id="nbVoices" role="radiogroup" aria-label="Voice"><span>Voice</span><button type="button" role="radio" data-voice="1">1</button><button type="button" role="radio" data-voice="2">2</button><button type="button" role="radio" data-voice="3">3</button></div>
         <div class="nb-mode" role="radiogroup" aria-label="Enter notes with">
           <button id="nbKeys" type="button" role="radio" aria-checked="true">Keyboard</button>
           <button id="nbFrets" type="button" role="radio" aria-checked="false">Fretboard</button>
         </div>
         </div>
+        <button id="nbPlay" class="nb-play" type="button" aria-label="Play" title="Play / pause (⌘↵)"></button>
         <button id="btnUndo" class="nb-undo" type="button" aria-label="Undo" title="Undo the last change (⌘Z; ⌘⇧Z redoes)"><span id="undoIco"></span><span class="nlabel">Undo</span></button>
       </div>
       <div class="pk-wrap">
@@ -1802,11 +1857,10 @@ input.so-num:focus{border-color:var(--accent);}
     <div class="pop-title">IMPORT / EXPORT</div>
     <button class="menu-row" id="setUpload" type="button"><span id="setUploadIco"></span><span class="mlab">Upload .abc / backup…</span></button>
     <button class="menu-row" id="setExport" type="button"><span id="setExportIco"></span><span class="mlab">Export backup (.json)</span></button>
-    <button class="menu-row" id="setExportAbc" type="button"><span id="setAbcIco"></span><span class="mlab">Export all as one .abc tunebook</span></button>
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all tunes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">Pickup v2.2 · tunes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">Pickup v2.3 · tunes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -2059,6 +2113,7 @@ function load(){
   let raw=null;
   try{raw=localStorage.getItem(KEY);}catch(e){storageOK=false;}
   notes=[];folders=[];activeId=null;
+  savedPrefsJSON=prefsJSON();   /* nothing stored (or unreadable): defaults count as already saved */
   if(!raw)return;
   try{
     const d=JSON.parse(raw);
@@ -2068,12 +2123,19 @@ function load(){
     prefs={...DEF_PREFS,...(d.prefs||{})};
     sanitizePrefs();
     if(Array.isArray(d.notes))localStorage.setItem(KEY,JSON.stringify({v:2,prefs}));
+    prefs.lastFolder=prefs.lastFolder??null;
+    savedPrefsJSON=prefsJSON();
   }catch(e){}
 }
+/* Preferences are written only when they differ from what was loaded, so starting the app
+   never writes anything — a momentarily empty read at launch can't overwrite real settings. */
+let savedPrefsJSON=null;
+const prefsJSON=()=>JSON.stringify({v:2,prefs});
 function persist(){
   try{
     prefs.lastFolder=ui.folderId;
-    localStorage.setItem(KEY,JSON.stringify({v:2,prefs}));
+    const json=prefsJSON();
+    if(json!==savedPrefsJSON){localStorage.setItem(KEY,json);savedPrefsJSON=json;}
     storageOK=true;
   }catch(e){storageOK=false;}
   updateStats();ghNoteChanged();ghStatus();
@@ -2162,7 +2224,7 @@ function scopeNotes(){
    copy in IndexedDB so it opens instantly and works offline; changes are committed back in
    batches (one commit per pause), and edits made elsewhere are merged in on every sync. */
 const GH_KEY="pickup.github",GH_SESSION="pickup.session",LEGACY_KEY="pickup.legacy";
-const APP_VERSION="v2.2";
+const APP_VERSION="v2.3";
 let ghCfg=(()=>{try{return{auto:true,delay:4,...JSON.parse(localStorage.getItem(GH_KEY)||"{}")};}catch(e){return{auto:true,delay:4};}})();
 const GH={db:null,linked:false,base:{},dirs:[],files:{},head:null,tree:null,pendingAssets:[],assets:new Map(),
   syncing:false,again:false,timer:null,online:true,error:"",lastSync:0,saveT:null};
@@ -5157,7 +5219,18 @@ function bindNotation(){
   $("nbRest").addEventListener("click",()=>openLenPop("rest",$("nbRest")));
   $("nbInsRest").addEventListener("click",insertRest);
   $("nbDel").addEventListener("click",deleteBefore);
-  scoreEl.addEventListener("click",onScoreTap);
+  scoreEl.addEventListener("click",e=>{if(HOLD.swallow){HOLD.swallow=false;e.preventDefault();return;}onScoreTap(e);});
+  /* touch: press and hold a note to add it to (or take it out of) the selection */
+  scoreEl.addEventListener("pointerdown",e=>{
+    HOLD.swallow=false;
+    if(e.pointerType==="mouse"||NT.on||STY.on||SP.on||IM.on)return;
+    clearTimeout(HOLD.t);HOLD.x=e.clientX;HOLD.y=e.clientY;HOLD.target=e.target;
+    HOLD.t=setTimeout(()=>{HOLD.t=null;HOLD.swallow=true;
+      selectTap({target:HOLD.target,clientX:HOLD.x,clientY:HOLD.y,shiftKey:SEL.ev>=0});},450);
+  });
+  scoreEl.addEventListener("pointermove",e=>{if(HOLD.t&&Math.hypot(e.clientX-HOLD.x,e.clientY-HOLD.y)>10){clearTimeout(HOLD.t);HOLD.t=null;}});
+  ["pointerup","pointercancel","pointerleave"].forEach(ev=>scoreEl.addEventListener(ev,()=>{clearTimeout(HOLD.t);HOLD.t=null;}));
+  scoreEl.addEventListener("contextmenu",e=>{if(HOLD.swallow)e.preventDefault();});
 }
 
 /* ============================== SCORE OPTIONS & MEASURES (Pickup) ==============================
@@ -5528,6 +5601,7 @@ function artForKey(e){
   return ARTICS.find(a=>a.code===e.code&&!!a.shift===!!e.shiftKey)||null;
 }
 const ART={down:new Set()};const SEL={ev:-1,set:[],anchor:-1};
+const HOLD={t:null,x:0,y:0,target:null,swallow:false};
 /* the selected notes: the one tapped last, plus any added with Shift (all in the voice being edited) */
 const selSet=()=>SEL.ev<0?[]:(SEL.set&&SEL.set.includes(SEL.ev)?SEL.set:[SEL.ev]);
 const preToks=pre=>String(pre||"").match(/"[^"]*"|![^!\n]*!|\.|\(/g)||[];
@@ -5769,6 +5843,89 @@ function setVoice(v,silent){
   SEL.ev=-1;
   if(n)renderScore(true);
   if(!silent)sfx("toggle");
+}
+/* A voice button (or X + 1–3): with notes selected in one voice, tapping another voice moves them
+   there, at the same moment in the music; otherwise it just chooses the voice you're writing in. */
+function voicePress(v,fromKey){
+  const n=activeNote();
+  if(n&&!STY.on&&selSet().length&&v!==VC.cur){moveSelToVoice(v);return;}
+  setVoice(v);
+  if(fromKey)toast(`Voice ${v}`,{icon:IC.music,dur:900});
+}
+/* a "(" that starts a slur, outside quoted text and !decorations! */
+function slurOpens(pre){return preToks(pre).filter(t=>t==="(").length;}
+function dropOneSlurOpen(pre){
+  pre=String(pre||"");let q=false,b=false;
+  for(let i=pre.length-1;i>=0;i--){const c=pre[i];if(c==='"')q=!q;else if(c==="!"&&!q)b=!b;else if(c==="("&&!q&&!b&&!/\d/.test(pre[i+1]||""))return pre.slice(0,i)+pre.slice(i+1);}
+  return pre;
+}
+/* after notes change voice, a slur may have lost its other end: tidy the ones that no longer close */
+function balanceSlurs(ev){
+  const open=[];
+  ev.forEach(e=>{
+    for(let k=slurOpens(e.pre);k>0;k--)open.push(e);
+    if(e.sl){let keep=0;for(let k=0;k<e.sl;k++){if(open.length){open.pop();keep++;}}if(keep)e.sl=keep;else delete e.sl;}
+  });
+  open.forEach(e=>{e.pre=dropOneSlurOpen(e.pre);});
+}
+function moveSelToVoice(to){
+  const n=activeNote();if(!n)return false;
+  const P0=parsePiece(n.content);
+  if(P0.err){toast(`Pickup can’t edit this piece’s music yet (${P0.err})`,{kind:"danger",icon:IC.warn,dur:3200});sfx("error");return false;}
+  const from=P0.vc;if(to===from)return false;
+  const want=new Set(selSet().filter(i=>P0.ev[i]&&P0.ev[i].k!=="s"&&P0.ev[i].k!=="g"));
+  if(!want.size)return false;
+  let moved=0,blocked=0,landTicks=[];
+  const ok=editPiece(null,(P,ev,Pold)=>{
+    const V={};[1,2,3].forEach(k=>{V[k]=(Pold.voices[k]||[]).map(e=>({...e}));});
+    const src=V[from],dst=V[to];
+    /* each selected note, with any grace notes just before it, and where it sits in time */
+    const groups=[];let acc=0;
+    src.forEach((e,i)=>{const t0=acc;acc+=e.t;if(!want.has(i))return;
+      const g=[];let j=i-1;while(j>=0&&src[j].k==="g"&&!want.has(j)){g.unshift(j);j--;}
+      groups.push({idx:[...g,i],t0,t1:t0+e.t});});
+    const free=(t0,t1)=>{let a=0;for(const x of dst){const b=a+x.t;if(x.t>0&&a<t1&&b>t0&&x.k!=="r"&&x.k!=="s")return false;if(x.t===0&&x.k==="g"&&a>=t0&&a<t1)return false;a=b;}return true;};
+    const place=(t0,items)=>{
+      const t1=t0+items.reduce((a,e)=>a+e.t,0),out=[];let a=0,done=false;
+      for(const x of dst){const b=a+x.t;
+        if(b<=t0||a>=t1||x.t===0&&(a<t0||a>=t1)){if(!done&&a>=t1){out.push(...items);done=true;}out.push(x);a=b;continue;}
+        if(a<t0)out.push({...x,t:t0-a});
+        if(!done){out.push(...items);done=true;}
+        if(b>t1)out.push({...x,t:b-t1,pre:""});
+        a=b;}
+      if(!done){if(a<t0)out.push({k:"s",t:t0-a,pre:""});out.push(...items);}
+      dst.splice(0,dst.length,...out);
+    };
+    const leave=new Set();
+    groups.forEach(g=>{
+      if(!free(g.t0,g.t1)){blocked++;return;}
+      place(g.t0,g.idx.map(i=>({...src[i]})));
+      g.idx.forEach(i=>leave.add(i));moved++;landTicks.push(g.t0);
+    });
+    if(!moved)return null;
+    /* the notes leave silent space behind, so the rest of that voice keeps its timing */
+    const rest=[];src.forEach((e,i)=>{if(!leave.has(i)){rest.push(e);return;}if(e.t>0){const last=rest[rest.length-1];if(last&&last.k==="s"&&!last.pre)last.t+=e.t;else rest.push({k:"s",t:e.t,pre:""});}});
+    const tidy=list=>{while(list.length&&list[list.length-1].k==="s")list.pop();return list;};
+    V[from]=tidy(rest);
+    [from,to].forEach(k=>balanceSlurs(V[k]));
+    if(V[from].every(e=>e.k==="s"))V[from]=[];
+    return {voices:V};
+  });
+  if(!moved){
+    toast(blocked?`Voice ${to} already has notes there`:"Nothing to move",{kind:"danger",icon:IC.warn,dur:2400});sfx("error");return false;}
+  if(!ok)return false;
+  /* carry on in the voice the notes went to, with them still selected */
+  VC.cur=to;
+  document.querySelectorAll("#nbVoices [data-voice]").forEach(b=>{const on=+b.dataset.voice===to;b.classList.toggle("on",on);b.setAttribute("aria-checked",on);});
+  const P=parsePiece(activeNote().content);
+  if(!P.err){
+    const idx=[];let a=0;(P.voices[to]||[]).forEach((e,i)=>{if(e.k!=="g"&&e.k!=="s"&&landTicks.includes(a))idx.push(i);a+=e.t;});
+    renderScore(true);
+    if(idx.length)requestAnimationFrame(()=>selectEvent(idx[idx.length-1],idx));
+  }
+  toast(`Moved ${moved} note${moved===1?"":"s"} to voice ${to}`+(blocked?` · ${blocked} kept (voice ${to} has notes there)`:""),{icon:IC.music,dur:2600});
+  sfx("tick");
+  return true;
 }
 /* while notating with several voices, each voice is drawn in its own colour from the theme */
 const VOICE_COL={1:"var(--blue)",2:"var(--orange)",3:"var(--green)"};
@@ -6251,7 +6408,7 @@ function bindExtras(){
     const v=+b.dataset.mute,mu=muteSet();if(mu.has(v))mu.delete(v);else mu.add(v);
     syncMuteUI();mixChanged();sfx("toggle");
     toast(mu.has(v)?`Voice ${v} muted`:`Voice ${v} back on`,{icon:IC.spkOff,dur:1200});}));
-  document.querySelectorAll("#nbVoices [data-voice]").forEach(b=>b.addEventListener("click",()=>setVoice(+b.dataset.voice)));
+  document.querySelectorAll("#nbVoices [data-voice]").forEach(b=>b.addEventListener("click",()=>voicePress(+b.dataset.voice)));
   $("nbTup").addEventListener("click",()=>{
     const pop=$("popTup");if(curPop&&curPop.el===pop){closePop();return;}
     if(TUP.on){TUP.on=false;syncTupBtn();sfx("tap");return;}   /* pressed while filling: stop */
@@ -7189,6 +7346,7 @@ async function ensureLayers(perf){
 function setLoading(on,f){
   PB.loading=on;
   $("tpPlay").classList.toggle("loading",on);
+  {const nb=$("nbPlay");if(nb)nb.classList.toggle("loading",on);}
   if(on)$("tpInfo").innerHTML=`loading ${esc(PB.perf?instSummary(PB.perf):curInst().name.toLowerCase())} <b>${Math.round((f||0)*100)}%</b>`;
   else paintInfo();
 }
@@ -7379,6 +7537,7 @@ function syncPlayUI(){
   const b=$("tpPlay");
   b.innerHTML=PB.playing?IC.pause:IC.play;
   b.setAttribute("aria-label",PB.playing?"Pause":"Play");
+  const nb=$("nbPlay");if(nb){nb.innerHTML=b.innerHTML;nb.setAttribute("aria-label",PB.playing?"Pause":"Play");nb.classList.toggle("on",!!PB.playing);}
   $("tpLoop").classList.toggle("on",!!prefs.loop);
   paintInfo();
 }
@@ -7408,29 +7567,6 @@ function downloadBlob(name,blob){
 }
 function download(name,text,type){downloadBlob(name,new Blob([text],{type}));}
 const slug=s=>s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,"")||"tune";
-function exportAbc(id){
-  const n=byId(id);if(!n)return;
-  const name=slug(titleOf(n))+".abc";
-  download(name,n.content.endsWith("\n")?n.content:n.content+"\n","text/vnd.abc");
-  toast(`Exported ${name}`,{kind:"ok",icon:IC.abcfile,dur:2500});
-}
-/* several tunes → one tunebook, renumbering X: so every tune stays addressable */
-function tunebookOf(list){
-  let x=0;
-  return list.map(n=>{
-    let src=n.content.trim();
-    if(!/^X:/m.test(src))src="X:1\n"+src;
-    return src.replace(/^X:.*$/gm,()=>"X:"+(++x));
-  }).join("\n\n")+"\n";
-}
-function exportTunebook(ids){
-  const list=ids.map(byId).filter(n=>n&&n.content.trim());
-  if(!list.length){toast("No tunes to export",{kind:"danger",icon:IC.warn});return;}
-  const d=new Date().toISOString().slice(0,10);
-  const name=list.length===1?slug(titleOf(list[0]))+".abc":`pickup-tunebook-${list.length}-tunes-${d}.abc`;
-  download(name,tunebookOf(list),"text/vnd.abc");
-  toast(`Exported ${name}`,{kind:"ok",icon:IC.abcfile,dur:2500});
-}
 function currentPerfOrWarn(){
   if(!hasABC()){toast("The score engine didn’t load",{kind:"danger",icon:IC.warn});return null;}
   const perf=buildPerf();
@@ -7745,7 +7881,7 @@ function flushSave(){if(saveT){clearTimeout(saveT);saveT=null;persist();}}
 function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} tunes · ${folders.length} folders · ${kb} KB`;
-  $("setStats").textContent=`Pickup v2.2 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
+  $("setStats").textContent=`Pickup v2.3 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
 }
 function updateCounts(){
   const n=activeNote();
@@ -8244,11 +8380,10 @@ function buildNoteMenu(id){
 }
 function exportRows(id){
   return[
-    {ic:IC.abcfile,lab:"Export as .abc",k:"⌘⇧A",fn:()=>exportAbc(id)},
     {ic:IC.pdf,lab:"Export sheet music (PDF)",k:"⌘⇧P",fn:()=>exportPDF([id])},
     {ic:IC.midi,lab:"Export as .midi",k:"⌘⇧M",fn:()=>exportMidi()},
     {ic:IC.xml,lab:"Export as MusicXML",k:"⌘⇧X",fn:()=>exportMusicXML()},
-    {ic:IC.wave,lab:`Export ${curInst().name.toLowerCase()} audio (.wav)`,k:"⌘⇧U",fn:()=>exportWav()}
+    {ic:IC.wave,lab:"Export audio",k:"⌘⇧U",fn:()=>exportWav()}
   ];
 }
 function buildInstPop(){
@@ -8260,7 +8395,7 @@ function buildInstPop(){
 function buildExportPop(){
   const n=activeNote();if(!n)return;
   const rows=exportRows(n.id);
-  popExport.innerHTML=menuHTML("Export "+titleOf(n),rows)+`<div class="pop-foot">MIDI and WAV use the instrument and the tempo slider${tuneCountOf(n.content)>1?" and the tune picked beside the timeline":""}.</div>`;
+  popExport.innerHTML=menuHTML("Export "+titleOf(n),rows)+`<div class="pop-foot">MIDI and audio use the instrument and the tempo slider${tuneCountOf(n.content)>1?" and the tune picked beside the timeline":""}.</div>`;
   bindMenu(popExport,rows);
 }
 function syncSoundUI(){
@@ -8566,11 +8701,12 @@ ${row(K("Tab")+K("A"),"Write it flat (hold Tab)")}
 ${row(K("←")+K("→"),"Move the cursor")}
 ${row(K("⇧←")+K("⇧→"),"Piano octave down / up, or along the fretboard (⌘← ⌘→ too)")}
 ${row(K("X")+K("1"),"Voice 1, 2 or 3: hold X and press 1–3 (in Styling too)")}
+${row(K("X")+K("2"),"With notes selected: move them to voice 1, 2 or 3 (or tap that voice at the bottom)")}
 ${row(K("Return"),"Styling: Done")}
 ${row(K("⌘Z"),"Undo (⌘⇧Z redoes)")}
 ${row(K("S"),"Slur: then tap the note it starts on and the one it ends on")}
 ${row(K("←")+K("→"),"Outside Notate: select the note before / after")}
-${row(K("⇧←")+K("⇧→"),"Outside Notate: select more notes, one at a time (⇧ + tap adds a note)")}
+${row(K("⇧←")+K("⇧→"),"Outside Notate: select more notes, one at a time (⇧ + tap, or press and hold a note, adds it)")}
 ${row(K("⌃")+K("C"),"While notating: Control + A–G writes the note natural")}
 ${row(K("Tab"),"Tap on its own: chord on / off")}
 ${row(K("1")+"–"+K("7"),"Note length: semibreve, minim, crotchet … hemidemisemiquaver")}
@@ -8598,8 +8734,8 @@ function setIcons(){
     btnMenu:IC.menu,sbClose:IC.chevL,searchIco:IC.search,btnNewFolder:IC.folderPlus,btnNew:IC.plus,
     crumbBack:IC.chevL,selToggle:IC.checkSq,selCancel:IC.x,selDelIco:IC.trash,
     btnBackup:IC.dl,btnImport:IC.ul,btnSettings:IC.gear,btnMore:IC.dots,btnPdf:IC.pdf,btnInfo:IC.info,
-    emptyPlus:IC.plus,setUploadIco:IC.ul,setExportIco:IC.dl,setAbcIco:IC.abcfile,setPdfIco:IC.pdf,setResetIco:IC.undo,setResetAllIco:IC.undo,setViewResetIco:IC.undo,setOfflineIco:IC.cloud,ghNowIco:IC.ul,ghGuideIco:IC.plus,ghLegacyUpIco:IC.ul,ghLegacyDlIco:IC.dl,ghLegacyDelIco:IC.trash,
-    instIco:IC.music,tabIco:IC.tab,tuningIco:IC.fork,notateIco:IC.pen,nbDel:IC.bksp,scoreOptsIco:IC.sliders,measIco:IC.grip,addBarIco:IC.plus,delBarIco:IC.minus,mixIco:IC.sliders,tpPlay:IC.play,tpStop:IC.stop,tpLoop:IC.loop,tpExport:IC.dl,warnIco:IC.warn,infoClose:IC.x
+    emptyPlus:IC.plus,setUploadIco:IC.ul,setExportIco:IC.dl,setPdfIco:IC.pdf,setResetIco:IC.undo,setResetAllIco:IC.undo,setViewResetIco:IC.undo,setOfflineIco:IC.cloud,ghNowIco:IC.ul,ghGuideIco:IC.plus,ghLegacyUpIco:IC.ul,ghLegacyDlIco:IC.dl,ghLegacyDelIco:IC.trash,
+    instIco:IC.music,tabIco:IC.tab,tuningIco:IC.fork,notateIco:IC.pen,nbDel:IC.bksp,scoreOptsIco:IC.sliders,measIco:IC.grip,addBarIco:IC.plus,delBarIco:IC.minus,mixIco:IC.sliders,tpPlay:IC.play,nbPlay:IC.play,tpStop:IC.stop,tpLoop:IC.loop,tpExport:IC.dl,warnIco:IC.warn,infoClose:IC.x
   };
   for(const[id,svg]of Object.entries(map)){const el=$(id);if(el)el.innerHTML=svg;}
   segBtns.forEach(b=>{const s=b.querySelector(".sgi");if(s)s.innerHTML=b.dataset.mode==="score"?IC.music:IC.pen;});
@@ -8646,7 +8782,6 @@ function wire(){
   $("selCancel").addEventListener("click",()=>setSelectMode(false));
   $("selAll").addEventListener("click",()=>{scopeNotes().forEach(n=>ui.selection.add(n.id));renderList();});
   $("selMove").addEventListener("click",()=>{if(ui.selection.size)buildMovePop([...ui.selection],$("selMove"));});
-  $("selAbc").addEventListener("click",()=>{if(ui.selection.size)exportTunebook(scopeNotes().filter(n=>ui.selection.has(n.id)).map(n=>n.id));});
   $("selPDF").addEventListener("click",()=>{if(ui.selection.size)exportPDF(scopeNotes().filter(n=>ui.selection.has(n.id)).map(n=>n.id));});
   $("selDel").addEventListener("click",()=>{if(ui.selection.size){const ids=[...ui.selection];setSelectMode(false);removeNotes(ids);}});
   $("btnBackup").addEventListener("click",backupAll);
@@ -8741,6 +8876,7 @@ function wire(){
 
   /* transport */
   $("tpPlay").addEventListener("click",()=>play());
+  $("nbPlay").addEventListener("click",()=>{ensureAudio();play();});
   $("tpStop").addEventListener("click",()=>{stopPlayback();sfx("tap");});
   $("tpLoop").addEventListener("click",()=>{prefs.loop=!prefs.loop;syncPlayUI();markDirty();sfx("toggle");});
   $("tpExport").addEventListener("click",()=>{buildExportPop();openPop(popExport,$("tpExport"));});
@@ -8794,7 +8930,6 @@ function wire(){
   $("setOffline").addEventListener("click",()=>keepSoundsOffline());
   $("setUpload").addEventListener("click",()=>{closePop();$("fileInput").click();});
   $("setExport").addEventListener("click",()=>{closePop();backupAll();});
-  $("setExportAbc").addEventListener("click",()=>{closePop();exportTunebook(notes.slice().sort((a,b)=>b.updated-a.updated).map(n=>n.id));});
   $("setExportPDF").addEventListener("click",()=>{closePop();exportPDF(notes.slice().sort((a,b)=>b.updated-a.updated).map(n=>n.id));});
   const resetAll=()=>{
     const before=JSON.parse(JSON.stringify(prefs));
@@ -8897,7 +9032,7 @@ function wire(){
       if(!typing&&dlgWrap.hidden&&!popOpen){
         const dg=(e.code||"").match(/^Digit([1-7])$/);
         /* 1–7 note lengths; with Z held, rest lengths; Shift makes either dotted */
-        if(dg&&!mod&&!e.repeat&&KB.x){e.preventDefault();KB.xUsed=true;const v=+dg[1];if(v<=3){setVoice(v);toast(`Voice ${v}`,{icon:IC.music,dur:900});}return;}
+        if(dg&&!mod&&!e.repeat&&KB.x){e.preventDefault();KB.xUsed=true;const v=+dg[1];if(v<=3)voicePress(v,true);return;}
         if(dg&&!mod&&!e.repeat){e.preventDefault();if(curPop)closePop();lengthKey(+dg[1],e.shiftKey,KB.z);KB.zUsed=true;return;}
         if(e.code==="KeyX"&&!mod){e.preventDefault();if(!e.repeat){KB.x=true;KB.xUsed=false;}return;}
         if(e.shiftKey&&!mod&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();const d=e.key==="ArrowLeft"?-1:1;
@@ -8920,6 +9055,8 @@ function wire(){
       const t=e.target,typing=t&&t!==ta&&(t.isContentEditable||/^(TEXTAREA|SELECT)$/.test(t.tagName)||(t.tagName==="INPUT"&&!/^(range|checkbox|radio|button)$/.test(t.type)));
       if(!typing&&dlgWrap.hidden&&!curPop){
         if(e.code==="KeyX"){e.preventDefault();if(!e.repeat){KB.x=true;KB.xUsed=false;}return;}
+        /* X held + 1–3: move the selected notes to that voice */
+        {const dg=(e.code||"").match(/^Digit([1-3])$/);if(dg&&KB.x){e.preventDefault();KB.xUsed=true;if(!e.repeat)voicePress(+dg[1],true);return;}}
         const a=!e.repeat&&artForKey(e);if(a){e.preventDefault();if(a==="grace")pressGrace();else pressArt(a);return;}}
     }
     if(!mod)return;
@@ -8938,7 +9075,6 @@ function wire(){
     if(k==="enter"){e.preventDefault();play();return;}
     if(k==="."&&!e.shiftKey){e.preventDefault();stopPlayback();return;}
     if(e.shiftKey&&k==="p"){e.preventDefault();exportPDF([activeId]);return;}
-    if(e.shiftKey&&k==="a"){e.preventDefault();exportAbc(activeId);return;}
     if(e.shiftKey&&k==="m"){e.preventDefault();exportMidi();return;}
     if(e.shiftKey&&k==="x"){e.preventDefault();exportMusicXML();return;}
     if(e.shiftKey&&k==="u"){e.preventDefault();exportWav();return;}

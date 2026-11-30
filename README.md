@@ -1,4 +1,4 @@
-# Pickup · v2.2
+# Pickup · v2.3
 
 Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 36 themes (Neuro-Chroma Light and Dark among them), 24 typefaces (monospaced, sans serif, rounded and serif, Comfortaa among them), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
@@ -12,7 +12,7 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
 ## Notate
 **Play while notating** always starts at the cursor line. Pausing brings the playback straight back to that line, ready to play it again.
 
-**Notate** is at the bottom left of the screen whenever a piece is open (or press **⌘E**). The button stays pressed in, and a piano appears below it.
+**Notate** is at the bottom left of the screen whenever a piece is open (or press **⌘E**). It's a filled button: pressing it sinks it in and brings up the piano below, and pressing it again raises it back out.
 
 - **The piano** runs from C up to the next C. Each key plays its note and writes it at the cursor. The tall **‹** and **›** buttons on either side of the keys change the octave.
 - **Note length** (the first button above the keys) shows the length you've chosen; crotchet is the default. Its menu lists the semibreve, minim, crotchet, quaver, semiquaver, demisemiquaver and hemidemisemiquaver, each with its picture. **Make dotted** stays at the top of the menu while you scroll.
@@ -29,7 +29,7 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
   | **Tab** (tapped on its own) | Chord on / off |
   | **⌘Z** / **⌘⇧Z** | Undo / redo |
   | **Control** + **A**–**G** | Writes the note natural, whatever the key signature says |
-  | **X** (held) + **1**–**3** | Switches to voice 1, 2 or 3 |
+  | **X** (held) + **1**–**3** | Switches to voice 1, 2 or 3. With notes selected, moves them to that voice |
   | **R** | Inserts a rest |
   | **1**–**7** | Note length: semibreve, minim, crotchet, quaver, semiquaver, demisemiquaver, hemidemisemiquaver |
   | **Shift**+number | Dotted note length |
@@ -62,7 +62,12 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
   | **Q** | Grace note |
 - **⌫** deletes the note or rest before the cursor. Inside a tuplet, or just after one, it deletes one note at a time: a rest takes the deleted note's place and the cursor stays in the tuplet, ready for a new note. Only an empty tuplet is removed.
 - **Undo** (bottom right; **⌘Z**) takes back the last change to the piece, one step at a time. **⌘⇧Z** redoes it. Each piece keeps its own history while Pickup is open.
-- **Voice 1, 2, 3** choose which voice you're writing, all on the one staff. Switching voice keeps your place in the music. While notating, tapping above or below another voice's note starts the voice you're writing at that point, so a second voice can come in halfway through. Where voice 1 shares a measure with another voice, voice 1's stems always point up and the other voices' always point down. A measure with only voice 1 has normal stems, chosen by where the notes sit on the staff. Voices 2 and 3 always keep their stems down, even on their own. Slurs and ties in any voice can run from measure to measure and across line breaks. While notating, each voice's notes are drawn in its own colour from the theme. Outside Notate they're all the usual colour. Outside Notate, tapping a note in any voice selects it.
+- **Voice 1, 2, 3** sit at the bottom of the screen, next to Notate, whenever a piece is open. The voice you're in is the one lit up. They choose which voice you're writing, all on the one staff. Switching voice keeps your place in the music. While notating, tapping above or below another voice's note starts the voice you're writing at that point, so a second voice can come in halfway through. Where voice 1 shares a measure with another voice, voice 1's stems always point up and the other voices' always point down. A measure with only voice 1 has normal stems, chosen by where the notes sit on the staff. Voices 2 and 3 always keep their stems down, even on their own. Slurs and ties in any voice can run from measure to measure and across line breaks. While notating, each voice's notes are drawn in its own colour from the theme. Outside Notate they're all the usual colour. Outside Notate, tapping a note in any voice selects it.
+- **Moving notes to another voice.** Wrote something in the wrong voice? Select the notes (tap one; Shift-tap or press and hold to add more), then tap the voice they belong in, or hold **X** and press **1**–**3**.
+  - The notes keep their place in time, and the voice they left keeps its timing with silent space where they were.
+  - A note can't land on top of a note that's already in the other voice. Any that would are left where they are, and Pickup says how many.
+  - The moved notes stay selected, and the voice buttons switch to show where they went. **Undo** puts everything back.
+  - A slur that the move cuts in two is removed rather than left half-open.
 - **Tuplet** (next to Insert rest) asks for the kind (duplet, triplet, quadruplet, quintuplet, sextuplet or septuplet), then the note length (minim down to hemidemisemiquaver). The tuplet goes in as rests, and the notes you play next fill it. Press Tuplet again to stop early.
   - **The cursor can sit inside a tuplet.** Tap one of its notes, or move into it with ← →. The next note you play replaces the note after the cursor and gets the tuplet's own note value. The note and rest length buttons turn blue and show that value while you're there, and the status bar says which note of the tuplet you're on.
 
@@ -169,7 +174,7 @@ The tablature is six-string guitar tab for every sound. `%%instrument chorus-gui
 - **Score → Reset all settings** puts every setting back the way Pickup first came: theme, typeface, score, sound, spacing, PDF and notation. Your tunes and GitHub links are kept. The toast has **Undo**.
 
 ## Muting voices
-**Mute 1 2 3** in the player silences any voice in playback, and in .wav exports. Each button is underlined in its voice's colour.
+**Mute 1 2 3** in the player silences any voice in playback, and in audio exports. Each button is underlined in its voice's colour.
 
 ## Articulations
 **Grace note** is at the start of the bar. While notating, press it and the notes you play become grace notes before the next note. Outside Notate, tap a note and then Grace note to turn it into one. Tap a grace note and press it again to turn it back.
@@ -201,6 +206,8 @@ The bar under the player has staccato, staccatissimo, tenuto, accent, marcato an
 - The score bar has two rows of buttons.
 - Swipe the articulation bar sideways to see the rest of the articulations.
 - While you notate, the player and the score bar step aside so the music has more room.
+- **Play / pause** is at the bottom of the screen, next to the voice buttons, whether or not you're notating. **Undo** is there too, as an arrow.
+- **Press and hold** a note to add it to the selection (or take it out again). It's the touch version of Shift-tapping.
 
 ## Layout
 Pickup puts four measures on a line. When the number of measures doesn't divide by four, it shares them out as evenly as it can, with the longer lines first: 5 measures become 3 + 2, 7 become 4 + 3, and 9 become 3 + 3 + 3. Every line runs the full width of the page, the last one too.
