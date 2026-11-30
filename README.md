@@ -17,7 +17,7 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
 - **Rest length** works the same way for rests. **Insert rest** writes one at the cursor.
 - **Tap the staff** to move the cursor. The blinking line shows where the next note goes.
 - **⌫** deletes the note or rest before the cursor.
-- **Voice 1, 2, 3** choose which voice you're writing, all on the one staff. Voice 1's stems point up and voice 2's down. While notating, the other voices are drawn faintly. Outside Notate, tapping a note in any voice selects it.
+- **Voice 1, 2, 3** choose which voice you're writing, all on the one staff. Switching voice keeps your place in the music. While notating, tapping above or below another voice's note starts the voice you're writing at that point, so a second voice can come in halfway through. Voice 1's stems point up and voice 2's down. While notating, the other voices are drawn faintly. Outside Notate, tapping a note in any voice selects it.
 - **Tuplet** (next to Insert rest) asks for the kind (duplet, triplet, quadruplet, quintuplet, sextuplet or septuplet), then the note length (minim down to hemidemisemiquaver). The tuplet goes in as rests, and the notes you play next fill it. Press Tuplet again to stop early.
 
 ## Keyboard or fretboard
@@ -38,7 +38,16 @@ The bar under the top bar has **Score options**, **Add measure** and **Remove me
   - **Key signature**: a full panel of large key signature pictures, with a **Sharps / Flats** toggle at the top. Each side runs from none up to 14, so keys with double sharps or double flats are included.
   - **Time signature**: 4/4, 3/4, 2/4, 2/2, 6/8, 9/8, 12/8 and 5/4. For **Your own**, type the top number (1–20) and the bottom number (1, 2, 4, 8 or 16).
   - **Pickup**: a full list, from none to a length just under a full bar, each with its note picture.
-- **Changing the time signature partway through**: tap a bar line on the score. A popup offers the same time signatures, plus your own, from the next measure until the next change. If there's already a change at that bar line, it also offers to remove it.
+- **Swing**: a switch that plays quavers long–short.
+
+## Bar lines
+Tap a bar line on the score for its menu:
+
+- **Change time signature**: from the next measure until the next change.
+- **Change key signature**: pictures of every key signature, sharps or flats. The bar line becomes a double bar line.
+  - Turn on **Choose where in the measure** and a ▼ appears at each note in the measure after the bar line. Tap one to change the key at that note.
+  - If the measure already has a key change, the menu offers to remove it.
+- **Bar line style**: single, double, dotted, final, repeat start, repeat end, repeat both ways, and jazz repeat start and end (the winged repeats of jazz charts). The last bar line of the piece can be final, an end repeat and so on.
   - A new key keeps every note's pitch. A new time signature or pickup lays the bars out again.
 - **Add measure** and **Remove measure** work at the end of the piece. Removing a measure also removes anything written in it.
 - **Add/Remove Internal Measures** works anywhere in the piece:
