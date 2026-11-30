@@ -1,4 +1,4 @@
-# Pickup · v1.3
+# Pickup · v1.4
 
 Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 34 themes, nine typefaces (monospaced, sans serif and serif), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
@@ -26,6 +26,16 @@ The bar under the top bar has **Score options**, **Add measure** and **Remove me
   - **Pickup**: none, or a length from a semiquaver up to just under a full bar.
   - A new key keeps every note's pitch. A new time signature or pickup lays the bars out again.
 - **Add measure** and **Remove measure** work at the end of the piece. Removing a measure also removes anything written in it.
+- **Add/Remove Internal Measures** works anywhere in the piece:
+  1. Choose **Add** or **Remove**.
+  2. Type how many measures. To remove, also choose **Left** or **Right**.
+  3. Tap **Pick spot**. A ▼ appears above every bar line between measures.
+  4. Tap a ▼. New empty measures go in at that bar line, or that many measures are removed from its left or right side.
+
+  Notes written into an empty measure fill it up, so the music after it doesn't move.
+
+## Layout
+Pickup puts four measures on a line. When the number of measures doesn't divide by four, it shares them out as evenly as it can, with the longer lines first: 5 measures become 3 + 2, 7 become 4 + 3, and 9 become 3 + 3 + 3. Every line runs the full width of the page, the last one too.
 
 Pickup lays out the bars itself. A note that crosses a bar line is split and tied.
 

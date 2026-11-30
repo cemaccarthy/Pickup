@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v1.3
+  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v1.4
   ─────────────────────────────────────────────────────────────
   Built on the codeABC skeleton: the same themes, typefaces, settings, PDF export and GitHub sync
   (up to three repositories). One view only: the score, with tablature in the tuning you choose.
@@ -963,6 +963,36 @@ html.paper #score .tab-knock{fill:var(--paper,#fff);}
   .oct-to{display:none;}
   #btnInfo{display:none;}
 }
+
+/* ---------- Pickup: internal measures ---------- */
+#popMeas{width:300px;}
+.im-choose{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:4px 6px 2px;}
+.im-big{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:84px;border:1px solid var(--border);border-radius:12px;background:var(--panel);font-size:13px;font-weight:700;color:var(--text);}
+.im-big svg{width:24px;height:24px;color:var(--accent);}
+.im-big:hover{border-color:var(--accent);background:var(--sel);}
+#imN{height:40px;border:1px solid var(--border);border-radius:9px;background:var(--panel);padding:0 12px;font-size:16px;outline:none;width:100%;}
+#imN:focus{border-color:var(--accent);}
+.im-side{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px;}
+.im-side .so-chip{flex-direction:row;gap:6px;height:42px;font-family:inherit;font-size:12.5px;font-weight:700;}
+.im-side svg{width:15px;height:15px;}
+.im-pick{width:calc(100% - 12px);margin:6px 6px 4px;height:40px;}
+#score{position:relative;}
+.im-spot{position:absolute;z-index:5;width:30px;height:26px;margin-left:-15px;border:none;background:none;padding:0;cursor:pointer;animation:spotIn .22s ease both;}
+.im-spot::before{content:"";position:absolute;inset:0;background:var(--accent);clip-path:polygon(8% 10%,92% 10%,50% 92%);border-radius:4px;box-shadow:0 2px 6px rgba(0,0,0,.4);transition:transform .1s,filter .1s;}
+.im-spot::after{content:"";position:absolute;inset:-8px;}
+.im-spot:hover::before{filter:brightness(1.15);transform:translateY(2px);}
+.im-spot:active::before{transform:translateY(3px) scale(.92);}
+@keyframes spotIn{from{opacity:0;transform:translateY(-6px);}}
+#imBanner{display:none;}
+#app.picking #score svg{margin-top:26px;}
+#app.picking #imBanner{display:flex;position:sticky;top:0;z-index:6;align-items:center;justify-content:space-between;gap:10px;margin:0 auto 10px;max-width:640px;padding:8px 12px;border:1px solid var(--accent);border-radius:10px;background:var(--raised);font-size:12px;box-shadow:0 8px 24px rgba(0,0,0,.35);}
+#imBanner span{display:flex;align-items:center;gap:6px;}
+#imBanner svg{width:14px;height:14px;color:var(--accent);}
+#imBanner b{color:var(--accent);}
+@media (max-width:639.98px){
+  #btnAddBar .sbs,#btnDelBar .sbs{display:none;}
+  #btnAddBar,#btnDelBar{width:34px;padding:0;justify-content:center;}
+}
 /* ---------- Pickup: tuning ---------- */
 .ib.tuningbtn{width:auto;padding:0 10px 0 8px;gap:6px;font-size:10.5px;font-weight:700;letter-spacing:.8px;color:var(--accent);border-color:var(--border);background:var(--raised);}
 .ib.tuningbtn:hover{border-color:var(--accent);}
@@ -1036,7 +1066,7 @@ html.paper #score .tab-knock{fill:var(--paper,#fff);}
 <div id="app" data-mode="score" class="sb-closed">
   <aside id="sidebar" aria-label="Tunes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v1.3">v1.3</span></div>
+      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v1.4">v1.4</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1105,6 +1135,7 @@ html.paper #score .tab-knock{fill:var(--paper,#fff);}
       <button id="btnScoreOpts" class="sbar-btn" type="button" title="Title, composer, arranger, tempo, key, time signature and pickup"><span id="scoreOptsIco"></span><span class="sbl">Score options</span><span class="sbs">Score</span></button>
       <span id="scoreSum"></span>
       <span class="spacer"></span>
+      <button id="btnMeas" class="sbar-btn" type="button" title="Add or remove measures inside the piece"><span id="measIco"></span><span class="sbl">Add/Remove Internal Measures</span><span class="sbs">Internal</span></button>
       <button id="btnAddBar" class="sbar-btn" type="button" title="Add a measure at the end"><span id="addBarIco"></span><span class="sbl">Add measure</span><span class="sbs">Measure</span></button>
       <button id="btnDelBar" class="sbar-btn" type="button" title="Remove the last measure"><span id="delBarIco"></span><span class="sbl">Remove measure</span><span class="sbs">Measure</span></button>
     </div>
@@ -1186,6 +1217,7 @@ html.paper #score .tab-knock{fill:var(--paper,#fff);}
           <button id="tpExport" class="ib" type="button" aria-label="Export" title="Export .abc · PDF · .midi · .wav"></button>
         </div>
         <div id="scoreScroll">
+          <div id="imBanner"></div>
           <details id="scoreWarn" hidden><summary><span id="warnIco"></span><span id="warnSum">0 warnings</span></summary><ul id="warnList"></ul></details>
           <div id="score"></div>
         </div>
@@ -1344,7 +1376,7 @@ html.paper #score .tab-knock{fill:var(--paper,#fff);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all tunes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">Pickup v1.3 · tunes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">Pickup v1.4 · tunes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -1356,6 +1388,7 @@ html.paper #score .tab-knock{fill:var(--paper,#fff);}
 <div id="popTuning" class="pop" hidden></div>
 <div id="popLen" class="pop" hidden></div>
 <div id="popScore" class="pop" hidden></div>
+<div id="popMeas" class="pop" hidden></div>
 
 <div id="gate" hidden>
   <div id="gateTitle"></div>
@@ -1676,7 +1709,7 @@ function scopeNotes(){
    copy in IndexedDB so it opens instantly and works offline; changes are committed back in
    batches (one commit per pause), and edits made elsewhere are merged in on every sync. */
 const GH_KEY="pickup.github",GH_SESSION="pickup.session",LEGACY_KEY="pickup.legacy";
-const APP_VERSION="v1.3";
+const APP_VERSION="v1.4";
 let ghCfg=(()=>{try{return{auto:true,delay:4,...JSON.parse(localStorage.getItem(GH_KEY)||"{}")};}catch(e){return{auto:true,delay:4};}})();
 const GH={db:null,linked:false,base:{},dirs:[],files:{},head:null,tree:null,pendingAssets:[],assets:new Map(),
   syncing:false,again:false,timer:null,online:true,error:"",lastSync:0,saveT:null};
@@ -2664,6 +2697,7 @@ function renderScore(force){
   buildHighlightEvents();
   paintPosition(curPos(),true);
   if(NT.on)notateAfterRender();
+  if(IM.on)drawSpots();
 }
 function showWarnings(ws){
   const box=$("scoreWarn");
@@ -3760,51 +3794,69 @@ function parsePiece(src){
       pre="";preS=-1;i+=m[0].length;continue;}
     if(m=at(/([zx])(\d*\/*\d*)/y)){
       const l=parseLen(m[2]),t=l*unit;if(!l||t!==Math.round(t))return {err:"length"};
+      /* z is a rest; x is empty space (an empty measure inside the piece) */
+      const last=ev[ev.length-1];
       if(m[1]==="z")ev.push({k:"r",t,pre,r:[[preS>=0?preS:i,i+m[0].length]]});
+      else if(last&&last.k==="s")last.t+=t;
+      else ev.push({k:"s",t,pre:"",r:[[i,i+m[0].length]]});
       pre="";preS=-1;i+=m[0].length;continue;}
     return {err:`“${body.slice(i,i+12).split("\n")[0]}”`};
   }
+  while(ev.length&&ev[ev.length-1].k==="s")ev.pop();   /* space at the end is padding, written again each time */
   ev.forEach(e=>e.r=e.r.map(([a,b])=>[a+bodyStart,b+bodyStart]));
   return {head,body,tail,ev,unit,bar,beat,kacc,bodyStart,pickup,measures,M:mn+"/"+md,mn,md,ks};
 }
 /* ---- write the music back: bars from the time signature, four bars a line ---- */
 const SPLITS=[192,128,96,64,48,32,24,16,12,8,6,4,3,2,1];
 function splitTicks(t){const out=[];while(t>0){const v=SPLITS.find(x=>x<=t);out.push(v);t-=v;}return out;}
+/* how many measures go on each line: four where they divide evenly, otherwise as even as possible,
+   longer lines first (5 → 3 + 2, 7 → 4 + 3, 9 → 3 + 3 + 3) */
+function lineSizes(n){
+  const lines=Math.max(1,Math.ceil(n/4)),base=Math.floor(n/lines),extra=n%lines;
+  return Array.from({length:lines},(_,i)=>base+(i<extra?1:0));
+}
 function writeBody(P,ev){
   const {unit,bar,beat,kacc,pickup}=P;
-  let out="",pos=0,bars=0,state={},prevShort=false,prevBeat=-1;
+  const done=[];let cur="",pos=0,state={},prevShort=false,prevBeat=-1;
   /* the first bar is short when the piece starts with a pickup */
-  const cap=()=>bars===0&&pickup?pickup:bar,lead=()=>bars===0&&pickup?bar-pickup:0;
-  const endBar=(last)=>{out+=last?" |]":" |";bars++;pos=0;state={};prevShort=false;out+=bars%4===0?"\n":" ";};
-  const accText=e=>{const key=e.letter+e.oct,cur=state[key]!=null?state[key]:kacc[e.letter];
-    if(e.alt===cur)return"";state[key]=e.alt;return e.alt===0?"=":e.alt>0?"^".repeat(e.alt):"_".repeat(-e.alt);};
-  ev.forEach((e,ei)=>{
+  const cap=()=>done.length===0&&pickup?pickup:bar,lead=()=>done.length===0&&pickup?bar-pickup:0;
+  const endBar=()=>{done.push(cur.trim());cur="";pos=0;state={};prevShort=false;};
+  const accText=e=>{const key=e.letter+e.oct,c=state[key]!=null?state[key]:kacc[e.letter];
+    if(e.alt===c)return"";state[key]=e.alt;return e.alt===0?"=":e.alt>0?"^".repeat(e.alt):"_".repeat(-e.alt);};
+  ev.forEach(e=>{
     let rem=e.t,first=true;
     while(rem>0){
       const take=Math.min(rem,cap()-pos);
-      const parts=splitTicks(take);
+      const parts=e.k==="s"?[take]:splitTicks(take);
       parts.forEach((t,pi)=>{
-        const short=e.k!=="r"&&t<32,bt=Math.floor((pos+lead())/beat);
-        out+=(short&&prevShort&&bt===prevBeat&&pos>0)?"":(pos>0||!out.endsWith(" ")&&out?" ":"");
-        if(first&&e.pre)out+=e.pre;
+        const short=(e.k==="n"||e.k==="c")&&t<32,bt=Math.floor((pos+lead())/beat);
+        cur+=(short&&prevShort&&bt===prevBeat&&pos>0)?"":" ";
+        if(first&&e.pre)cur+=e.pre;
         const L=lenText(t,unit);
-        if(e.k==="n")out+=accText(e)+pitchText(e)+L;
-        else if(e.k==="c")out+="["+e.inner+"]"+L;
-        else out+="z"+L;
+        if(e.k==="n")cur+=accText(e)+pitchText(e)+L;
+        else if(e.k==="c")cur+="["+e.inner+"]"+L;
+        else if(e.k==="s")cur+="x"+L;
+        else cur+="z"+L;
         const more=pi<parts.length-1||rem-take>0;
-        if(e.k!=="r"&&(more||(e.tie&&rem-take<=0&&pi===parts.length-1)))out+="-";
+        if((e.k==="n"||e.k==="c")&&(more||(e.tie&&rem-take<=0&&pi===parts.length-1)))cur+="-";
         prevShort=short;prevBeat=bt;pos+=t;first=false;
       });
       rem-=take;
-      if(pos>=cap())endBar(false);
+      if(pos>=cap())endBar();
     }
   });
-  if(pos>0){out+=" x"+lenText(cap()-pos,unit);endBar(false);}
-  while(bars<(P.measures||4)){out+=(out&&!/\s$/.test(out)?" ":"")+"x"+lenText(cap(),unit);endBar(false);}
-  out=out.replace(/\s+$/,"").replace(/\|$/,"|]");
-  out=out.replace(/^ +/gm,"");
-  return out+"\n";
+  if(pos>0){cur+=" x"+lenText(cap()-pos,unit);endBar();}
+  while(done.length<(P.measures||4)){cur="x"+lenText(cap(),unit);endBar();}
+  /* lay the measures out in lines, each stretched end to end */
+  let out="",i=0;
+  lineSizes(done.length).forEach((sz,li,arr)=>{
+    const row=done.slice(i,i+sz);i+=sz;
+    out+=row.join(" | ")+(li===arr.length-1?" |]":" |")+"\n";
+  });
+  return out;
 }
+/* every line runs the full width, the last one too */
+function stretchHead(head){return /^%%stretchlast\b/m.test(head)?head:setHeaderLine(head+"K:\n",/^%%stretchlast\b/,"%%stretchlast true").replace(/K:\n$/,"");}
 /* how many measures the music fills, and how many the piece shows */
 function musicBars(P,ev){
   const total=ev.reduce((a,e)=>a+e.t,0);if(!total)return 0;
@@ -3820,7 +3872,7 @@ function notatePiece(){
 }
 function commitMusic(P,ev,cur){
   const n=activeNote();
-  const text=P.head+writeBody(P,ev)+(P.tail?"\n"+P.tail.replace(/^\n+/,""):"");
+  const text=stretchHead(P.head)+writeBody(P,ev)+(P.tail?"\n"+P.tail.replace(/^\n+/,""):"");
   NT.cur=cur;
   if(text!==n.content){ta.value=text;emit();}
   renderScore(true);
@@ -3829,6 +3881,9 @@ function insertEvent(e){
   const P=notatePiece();if(!P)return;
   const cur=clamp(NT.cur,0,P.ev.length);
   const ev=P.ev.slice();ev.splice(cur,0,e);
+  /* written into an empty measure: the note takes the place of the space after it */
+  const nx=ev[cur+1];
+  if(nx&&nx.k==="s"){if(nx.t>e.t)ev[cur+1]={...nx,t:nx.t-e.t};else ev.splice(cur+1,1);}
   commitMusic(P,ev,cur+1);
 }
 function pianoKey(semi){
@@ -3890,7 +3945,8 @@ function drawCaret(P){
   const els=scoreElements(P);NT.map=els;
   let svg=null,x=0;
   if(NT.cur>0){
-    const mine=els.filter(e=>e.ev===NT.cur-1);const last=mine[mine.length-1];
+    const before=els.filter(e=>e.ev<=NT.cur-1);const last=before[before.length-1];
+    const mine=last?els.filter(e=>e.ev===last.ev):[];
     if(last){svg=last.svg;x=last.x2+4;last.nodes.forEach(nd=>nd.classList.add("pk-sel"));}
   }else if(els.length){svg=els[0].svg;x=els[0].x1-5;}
   if(!svg){svg=[...scoreEl.querySelectorAll("svg")].find(s=>s.querySelector("path"))||null;if(!svg)return;
@@ -3903,7 +3959,7 @@ function drawCaret(P){
   $("stPos").textContent=`notating · ${NT.cur} of ${P.ev.length}`;
 }
 function onScoreTap(e){
-  if(!NT.on)return;
+  if(!NT.on||IM.on)return;
   const n=activeNote();if(!n)return;const P=parsePiece(n.content);if(P.err)return;
   const svgs=[...scoreEl.querySelectorAll("svg")];
   let svg=e.target.closest&&e.target.closest("svg");
@@ -4018,7 +4074,7 @@ function editPiece(changeHead,changeEv,cur){
   const P=parsePiece(text);
   if(!P.err&&!P0.err){
     const ev=changeEv?changeEv(P,P0.ev.slice()):P0.ev;if(!ev)return false;
-    text=P.head+writeBody(P,ev)+(P.tail?"\n"+P.tail.replace(/^\n+/,""):"");
+    text=stretchHead(P.head)+writeBody(P,ev)+(P.tail?"\n"+P.tail.replace(/^\n+/,""):"");
     if(cur!=null)NT.cur=cur;NT.cur=clamp(NT.cur,0,ev.length);
   }else if(changeEv||(!P0.err&&P.err)){if(P.err&&!changeEv)return false;toast(`Pickup can’t edit this piece’s music yet (${P.err})`,{kind:"danger",icon:IC.warn,dur:3200});return false;}
   if(text!==n.content){ta.value=text;emit();}
@@ -4145,6 +4201,120 @@ function bindScoreBar(){
   $("btnAddBar").addEventListener("click",addMeasure);
   $("btnDelBar").addEventListener("click",removeMeasure);
   $("popScore").addEventListener("scroll",closeDD,{passive:true});
+}
+
+/* ============================== INTERNAL MEASURES (Pickup) ==============================
+   Add/Remove Internal Measures: choose add or remove, how many, and (to remove) which side; then
+   Pick spot shows a ▼ above every bar line between measures. Tapping one adds empty measures
+   there, or removes that many measures to its left or right, with whatever is written in them. */
+const IM={on:false,mode:"add",n:1,side:"left",view:"choose"};
+function boundaryTick(P,m){return P.pickup?(m===0?0:P.pickup+(m-1)*P.bar):m*P.bar;}
+/* split an event list at a moment in time, so something can go in exactly there */
+function splitAt(ev,tick){
+  const out=[];let at=0,idx=-1;
+  for(const e of ev){
+    if(idx<0&&at===tick)idx=out.length;
+    if(idx<0&&at<tick&&at+e.t>tick){
+      const a=tick-at;out.push({...e,t:a,tie:e.k==="n"||e.k==="c"?true:e.tie});idx=out.length;
+      out.push({...e,t:e.t-a,pre:""});
+    }else out.push(e);
+    at+=e.t;
+  }
+  if(idx<0)idx=at>=tick?out.length:-1;
+  return {ev:out,idx,total:at};
+}
+function cutRange(ev,a,b){
+  const out=[];let at=0;
+  for(const e of ev){
+    const s=at,en=at+e.t;at=en;
+    if(en<=a||s>=b){out.push(e);continue;}
+    const keep=(s<a?a-s:0)+(en>b?en-b:0);
+    if(keep>0)out.push({...e,t:keep,tie:en>b?e.tie:false});
+  }
+  return out;
+}
+function internalMeasures(m){
+  const n=activeNote();if(!n)return;const P=parsePiece(n.content);
+  if(P.err){toast(`Pickup can’t edit this piece’s music yet (${P.err})`,{kind:"danger",icon:IC.warn,dur:3200});return;}
+  const shown=shownBars(P,P.ev),k=IM.n;
+  if(IM.mode==="add"){
+    const tick=boundaryTick(P,m);
+    const sp=splitAt(P.ev,tick);let ev=sp.ev;
+    if(sp.idx>=0)ev.splice(sp.idx,0,{k:"s",t:k*P.bar,pre:"",r:[]});
+    editPiece(t=>setHeaderLine(t,/^%%measures\b/,"%%measures "+(shown+k)),()=>ev);
+    toast(`Added ${k} measure${k===1?"":"s"} after measure ${m}`,{kind:"ok",icon:IC.plus,dur:1800});sfx("create");
+  }else{
+    let first,last;
+    if(IM.side==="left"){last=m;first=Math.max(1,m-k+1);}else{first=m+1;last=Math.min(shown,m+k);}
+    const cnt=last-first+1;
+    if(cnt<1||shown-cnt<1){toast("There aren’t enough measures there",{kind:"danger",icon:IC.warn,dur:2000});sfx("error");return;}
+    const ev=cutRange(P.ev,boundaryTick(P,first-1),boundaryTick(P,last));
+    editPiece(t=>setHeaderLine(t,/^%%measures\b/,"%%measures "+(shown-cnt)),()=>ev,Math.min(NT.cur,ev.length));
+    toast(`Removed measure${cnt===1?"":"s"} ${first}${cnt>1?"–"+last:""}`,{kind:"ok",icon:IC.minus,dur:1800});sfx("delete");
+  }
+}
+function renderMeasPop(){
+  const pop=$("popMeas");
+  if(IM.view==="choose"){
+    pop.innerHTML=`<div class="pop-title">INTERNAL MEASURES</div>
+      <div class="im-choose"><button class="im-big" type="button" data-im="add">${IC.plus}<span>Add</span></button><button class="im-big" type="button" data-im="remove">${IC.minus}<span>Remove</span></button></div>
+      <div class="pop-foot">Add or remove measures anywhere in the piece, not only at the end.</div>`;
+  }else{
+    const add=IM.mode==="add";
+    pop.innerHTML=`<div class="tn-head"><button class="tn-back" type="button" data-im="back">${IC.chevL}<span>Internal measures</span></button></div>
+      <div class="pop-title">${add?"ADD MEASURES":"REMOVE MEASURES"}</div>
+      <label class="so-f"><span>How many measures?</span><input id="imN" type="number" inputmode="numeric" min="1" max="64" value="${IM.n}"></label>
+      ${add?"":`<div class="so-row col"><span class="so-lab">Remove them from the</span>
+        <div class="im-side"><button type="button" class="so-chip${IM.side==="left"?" on":""}" data-side="left">${IC.chevL}<span>Left</span></button><button type="button" class="so-chip${IM.side==="right"?" on":""}" data-side="right"><span>Right</span>${IC.chevR}</button></div></div>`}
+      <div class="pop-foot">${add?"New empty measures go in at the bar line you pick.":"The measures on that side of the bar line you pick are removed, with any notes in them."}</div>
+      <button class="primary im-pick" type="button" data-im="pick">Pick spot</button>`;
+    const inp=$("imN");inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();startPickSpot();}});
+    setTimeout(()=>{try{inp.focus();inp.select();}catch(_){}},60);
+  }
+}
+function startPickSpot(){
+  const v=Math.round(+$("imN").value);
+  if(!(v>=1&&v<=64)){toast("Type a number of measures from 1 to 64",{kind:"danger",icon:IC.warn,dur:2200});sfx("error");return;}
+  IM.n=v;IM.on=true;closePop();
+  app.classList.add("picking");
+  $("imBanner").innerHTML=`<span>${IC.chevR}Tap a <b>▼</b> to ${IM.mode==="add"?`add ${v} measure${v>1?"s":""}`:`remove ${v} measure${v>1?"s":""} to its ${IM.side}`}</span><button type="button" class="mini" id="imCancel">Cancel</button>`;
+  $("imCancel").addEventListener("click",stopPickSpot);
+  drawSpots();sfx("tick");
+}
+function stopPickSpot(){IM.on=false;app.classList.remove("picking");scoreEl.querySelectorAll(".im-spot").forEach(x=>x.remove());}
+/* a ▼ above every bar line between two measures */
+function drawSpots(){
+  scoreEl.querySelectorAll(".im-spot").forEach(x=>x.remove());
+  if(!IM.on)return;
+  const vis=scoreVis[0];if(!vis||!vis.lines)return;
+  const bars=[];
+  vis.lines.forEach(l=>(l.staff||[]).slice(0,1).forEach(st=>(st.voices||[]).slice(0,1).forEach(vo=>vo.forEach(e=>{
+    if(e.el_type==="bar"&&e.abselem&&e.abselem.elemset&&e.abselem.elemset[0])bars.push(e.abselem.elemset[0]);}))));
+  const box=scoreEl.getBoundingClientRect();
+  bars.slice(0,-1).forEach((node,i)=>{
+    const r=node.getBoundingClientRect();
+    const b=document.createElement("button");
+    b.type="button";b.className="im-spot";b.setAttribute("aria-label",`Bar line after measure ${i+1}`);b.title=`After measure ${i+1}`;
+    b.style.left=(r.left+r.width/2-box.left)+"px";b.style.top=(r.top-box.top-30)+"px";
+    b.addEventListener("click",ev=>{ev.stopPropagation();stopPickSpot();internalMeasures(i+1);});
+    scoreEl.appendChild(b);
+  });
+}
+function bindMeasures(){
+  $("btnMeas").addEventListener("click",()=>{
+    const pop=$("popMeas");if(curPop&&curPop.el===pop){closePop();return;}
+    if(IM.on)stopPickSpot();
+    IM.view="choose";renderMeasPop();openPop(pop,$("btnMeas"),"left");
+  });
+  $("popMeas").addEventListener("click",e=>{
+    const t=e.target.closest("[data-im],[data-side]");if(!t)return;
+    if(t.dataset.side){IM.side=t.dataset.side;IM.n=Math.round(+$("imN").value)||IM.n;renderMeasPop();sfx("tick");return;}
+    const v=t.dataset.im;
+    if(v==="add"||v==="remove"){IM.mode=v;IM.view="count";renderMeasPop();sfx("tick");}
+    else if(v==="back"){IM.view="choose";renderMeasPop();sfx("tick");}
+    else if(v==="pick")startPickSpot();
+  });
+  window.addEventListener("resize",()=>{if(IM.on)requestAnimationFrame(drawSpots);});
 }
 /* ============================== TUNINGS (Pickup) ==============================
    The Tuning button sets how the six strings are tuned. The open piece keeps it as a
@@ -5483,7 +5653,7 @@ function flushSave(){if(saveT){clearTimeout(saveT);saveT=null;persist();}}
 function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} tunes · ${folders.length} folders · ${kb} KB`;
-  $("setStats").textContent=`Pickup v1.3 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
+  $("setStats").textContent=`Pickup v1.4 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
 }
 function updateCounts(){
   const n=activeNote();
@@ -6282,7 +6452,7 @@ function setIcons(){
     crumbBack:IC.chevL,selToggle:IC.checkSq,selCancel:IC.x,selDelIco:IC.trash,
     btnBackup:IC.dl,btnImport:IC.ul,btnSettings:IC.gear,btnMore:IC.dots,btnPdf:IC.pdf,btnInfo:IC.info,
     emptyPlus:IC.plus,setUploadIco:IC.ul,setExportIco:IC.dl,setAbcIco:IC.abcfile,setPdfIco:IC.pdf,setResetIco:IC.undo,setOfflineIco:IC.cloud,ghNowIco:IC.ul,ghGuideIco:IC.plus,ghLegacyUpIco:IC.ul,ghLegacyDlIco:IC.dl,ghLegacyDelIco:IC.trash,
-    instIco:IC.music,tabIco:IC.tab,tuningIco:IC.fork,notateIco:IC.pen,nbDel:IC.bksp,scoreOptsIco:IC.sliders,addBarIco:IC.plus,delBarIco:IC.minus,mixIco:IC.sliders,tpPlay:IC.play,tpStop:IC.stop,tpLoop:IC.loop,tpExport:IC.dl,warnIco:IC.warn,infoClose:IC.x
+    instIco:IC.music,tabIco:IC.tab,tuningIco:IC.fork,notateIco:IC.pen,nbDel:IC.bksp,scoreOptsIco:IC.sliders,measIco:IC.grip,addBarIco:IC.plus,delBarIco:IC.minus,mixIco:IC.sliders,tpPlay:IC.play,tpStop:IC.stop,tpLoop:IC.loop,tpExport:IC.dl,warnIco:IC.warn,infoClose:IC.x
   };
   for(const[id,svg]of Object.entries(map)){const el=$(id);if(el)el.innerHTML=svg;}
   segBtns.forEach(b=>{const s=b.querySelector(".sgi");if(s)s.innerHTML=b.dataset.mode==="score"?IC.music:IC.pen;});
@@ -6371,6 +6541,7 @@ function wire(){
   bindTuningPop();
   bindNotation();
   bindScoreBar();
+  bindMeasures();
   $("btnInst").addEventListener("click",()=>{ensureAudio();buildInstPop();openPop(popInst,$("btnInst"));});
   $("btnMix").addEventListener("click",()=>{ensureAudio();if(curPop&&curPop.el===popMix){closePop();return;}buildMixPop();openPop(popMix,$("btnMix"));});
   $("setInst").innerHTML=INSTR.filter(i=>!i.hidden).map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join("");
@@ -6523,6 +6694,7 @@ function wire(){
       if(!dlgWrap.hidden){closeDlg();return;}
       if(curPop){closePop();return;}
       if(PB.playing){pause();return;}
+      if(IM.on){stopPickSpot();return;}
       if(NT.on){setNotate(false);return;}
       if(ui.selectMode){setSelectMode(false);return;}
       if(!mqWide.matches&&ui.sbOpen)setSidebar(false);
