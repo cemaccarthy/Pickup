@@ -104,7 +104,22 @@ The palette button, just left of Add/Remove Internal Measures in the score bar, 
 2. Tap a quaver (or shorter note).
 3. Choose a direction: **Left**, **Right** or **Both**. Pickup joins or splits that note's beam on that side.
 
-**Voice** (bottom left) chooses whose notes you're tapping. **Done** (bottom right) brings everything back.
+**Voice** (bottom left) chooses whose notes you're tapping; holding **X** and pressing **1**–**3** does the same. **Done** (bottom right), or **Return**, brings everything back.
+
+## Dynamics, hairpins, slurs and ties
+**Dynamics**, **Slur** and **Tie** sit next to Grace note at the start of the articulation bar.
+
+- **Dynamics** opens a menu of **ppp pp p mp mf f ff fff**.
+  - Outside Notate, tap a note, then a dynamic. Choose the same one again to take it off.
+  - While notating, the dynamic goes on the next note you write. If you've tapped an earlier note, it goes on that note.
+- **Hairpins**: the Dynamics menu also has **Crescendo** (<) and **Diminuendo** (>). Press one, tap the note it starts on, then the note it ends on. **Cancel** or Esc stops.
+- **Slur** works the same way: press it, tap the first note, then the last.
+- **Moving one**: tap a hairpin or a slur on the score. Its menu has **‹ ›** for the **Start** and **‹ ›** for the **End**, each moving one note at a time, plus **Remove**.
+- **Tie**:
+  - While notating, it ties the note before the cursor to a new note of the same pitch, in the chosen length. Press it again straight away to take the tie off.
+  - Outside Notate, tap a note, then Tie, to tie it to the next note. That note must have the same pitch. Press Tie again to untie.
+- **Playback**: dynamics set the loudness, hairpins swell and fade, and slurred notes are connected.
+- In the music: `!mf!` and the other dynamics, `!<(!` … `!<)!` and `!>(!` … `!>)!` for hairpins, `(` … `)` for slurs, and `-` for a tie. Pickup marks the second tied note with `!pt!` so that two tied notes stay as written. abcjs never sees that mark.
 
 ## Muting voices
 **Mute 1 2 3** in the player silences any voice in playback, and in .wav exports. Each button is underlined in its voice's colour.

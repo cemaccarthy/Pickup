@@ -1069,6 +1069,29 @@ html.paper #score .tab-knock{fill:var(--paper,#fff);}
 .nb-pill.tup{border-style:dashed;}
 .nb-pill.tup.on{border-style:solid;background:var(--accent);color:var(--on-accent);}
 #popTup{width:300px;}
+#popDyn{width:300px;}
+.dyn-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:6px;}
+.dyn-b{height:44px;border:1px solid var(--border);border-radius:10px;background:var(--raised);color:var(--text);font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;font-size:19px;cursor:pointer;}
+.dyn-b:hover{border-color:var(--accent);}
+.dyn-b.on{background:var(--accent);border-color:var(--accent);color:var(--on-accent);}
+.dyn-hp{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.dyn-hp button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:58px;border:1px solid var(--border);border-radius:10px;background:var(--raised);color:var(--text);font-size:11px;font-weight:700;cursor:pointer;}
+.dyn-hp button:hover{border-color:var(--accent);}
+.hp-ico{width:48px;height:16px;}
+.pop-title .hp-ico{width:36px;height:12px;vertical-align:middle;margin-left:6px;color:var(--accent);}
+#popSpan{width:260px;}
+.sp-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;}
+.sp-lab{font-size:13px;font-weight:700;}
+.sp-mv{display:flex;gap:6px;}
+.sp-mv button{width:46px;height:38px;border:1px solid var(--border);border-radius:9px;background:var(--raised);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.sp-mv button:hover{border-color:var(--accent);color:var(--accent);}
+.sp-mv svg{width:16px;height:16px;}
+.sp-foot{display:flex;gap:8px;margin-top:12px;}
+.sp-foot>*{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;}
+.sp-foot svg{width:14px;height:14px;}
+.sp-del{height:38px;border:1px solid var(--border);border-radius:10px;background:var(--raised);color:var(--text);font:inherit;font-size:12px;font-weight:700;cursor:pointer;}
+.sp-del:hover{border-color:var(--danger,#e66);color:var(--danger,#e66);}
+.sp-foot .primary{height:38px;}
 .tup-n{width:22px;height:22px;border-radius:6px;background:var(--panel);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-style:italic;font-weight:700;color:var(--accent);flex:none;}
 #popBar{width:330px;}
 #score .pk-dim{opacity:.32;}
@@ -1636,6 +1659,8 @@ input.so-num:focus{border-color:var(--accent);}
 <div id="popScore" class="pop" hidden></div>
 <div id="popMeas" class="pop" hidden></div>
 <div id="popTup" class="pop" hidden></div>
+<div id="popDyn" class="pop" hidden></div>
+<div id="popSpan" class="pop" hidden></div>
 <div id="popBar" class="pop" hidden></div>
 
 <div id="gate" hidden>
@@ -3512,7 +3537,7 @@ function syncInstUI(){
    annotations under the staff; a position map turns every character position abcjs reports
    back into a position in your own text. */
 const SWING_MARK="%\u200b";   /* marks a %%swing line once abcjs no longer sees it */
-const PED_RX=/!pv[123]!|!(?:beam|split)-[lr]!|!caesura!|\+caesura\+|!-!|!ped(-up)?!|\+ped(-up)?\+|!pizz!|\+pizz\+|!arco!|\+arco\+|^%%instrument\b[^\n]*/gim;
+const PED_RX=/!pv[123]!|!pt!|!(?:beam|split)-[lr]!|!caesura!|\+caesura\+|!-!|!ped(-up)?!|\+ped(-up)?\+|!pizz!|\+pizz\+|!arco!|\+arco\+|^%%instrument\b[^\n]*/gim;
 let prepCache={src:null,res:null};
 function prepAbc(src){
   if(prepCache.src===src)return prepCache.res;
@@ -3521,7 +3546,7 @@ function prepAbc(src){
   while(m=PED_RX.exec(src)){
     out+=src.slice(last,m.index);
     let rep,kind,up=false;const t=m[0].toLowerCase();
-    if(/^!(pv[123]|(beam|split)-[lr])!$/.test(t)){rep="";kind="mark";}
+    if(/^!(pv[123]|pt|(beam|split)-[lr])!$/.test(t)){rep="";kind="mark";}
     else if(t==="!-!"){rep="!tenuto!";kind="ten";}
     else if(/caesura/.test(t)){rep='"^//"';kind="caes";}   /* abcjs has no caesura: engraved as // above the staff */
     else if(t.startsWith("%%")){
@@ -4123,7 +4148,7 @@ function parsePiece(src){
       voices[vc].push({k:"t",p:tup.p,q:tup.q,v:tup.items[0].t,items:tup.items,t,pre:tup.pre,r:[[tup.s,e.r[0][1]]]});tup=null;return;}
     const ev=voices[vc],last=ev[ev.length-1];
     /* a note tied to the same note is one note that was split at a bar line */
-    if(e.k==="n"&&last&&last.k==="n"&&last.tie&&!e.pre&&last.letter===e.letter&&last.oct===e.oct&&last.alt===e.alt){last.t+=e.t;last.tie=e.tie;last.r.push(e.r[0]);}
+    if(e.k==="n"&&last&&last.k==="n"&&last.tie&&!e.pre&&last.letter===e.letter&&last.oct===e.oct&&last.alt===e.alt){last.t+=e.t;last.tie=e.tie;if(e.sl)last.sl=(last.sl||0)+e.sl;last.r.push(e.r[0]);}
     else if(e.k==="s"&&last&&last.k==="s")last.t+=e.t;
     else ev.push(e);
   };
@@ -4145,7 +4170,9 @@ function parsePiece(src){
       padTo(vc,measStart);
       if(ns.length)voices[vc].push({k:"g",notes:ns,t:0,pre:"",r:[[i,i+m[0].length]]});
       i+=m[0].length;continue;}
-    if(m=at(/"[^"]*"|![^!\n]*!|\./y)){if(preS<0)preS=i;pre+=m[0].replace(TXT_ARTS,'"^$2"');i+=m[0].length;continue;}
+    if(m=at(/"[^"]*"|![^!\n]*!|\.|\((?!\d)/y)){if(preS<0)preS=i;pre+=m[0].replace(TXT_ARTS,'"^$2"');i+=m[0].length;continue;}
+    /* a slur's end written apart from its note: it belongs to the note before */
+    if(m=at(/\)/y)){const ev=tup&&tup.items.length?tup.items:voices[vc],last=ev[ev.length-1];if(last)last.sl=(last.sl||0)+1;i+=1;continue;}
     if(m=at(/(?::\|\|:|:\|:|::|:\|\]|\|\]|\|\||\[\||:?\|:?)/y)){
       state={};
       /* a bar line's style is kept with the bar line: after measure k it is bar line k+1; a start
@@ -4162,17 +4189,17 @@ function parsePiece(src){
       }
       i+=m[0].length;continue;}
     let e=null;
-    if(m=at(/\[([\^_=A-Ga-g,'\d\/]+)\](\d*\/*\d*)(-?)/y)){
+    if(m=at(/\[([\^_=A-Ga-g,'\d\/]+)\](\d*\/*\d*)([-)]*)/y)){
       const l=parseLen(m[2]),t=l*unit;if(!l||t!==Math.round(t))return {err:"length"};
       const notes=[...m[1].matchAll(/(\^{1,2}|_{1,2}|=)?([A-Ga-g])([,']*)\d*\/*\d*/g)].map(x=>noteOf(x[1],x[2],x[3],state));
-      e={k:"c",notes,t,pre,tie:!!m[3]};}
-    else if(m=at(/(\^{1,2}|_{1,2}|=)?([A-Ga-g])([,']*)(\d*\/*\d*)(-?)/y)){
+      e={k:"c",notes,t,pre,tie:m[3].includes("-")};{const n=m[3].split(")").length-1;if(n)e.sl=n;}}
+    else if(m=at(/(\^{1,2}|_{1,2}|=)?([A-Ga-g])([,']*)(\d*\/*\d*)([-)]*)/y)){
       const l=parseLen(m[4]),t=l*unit;if(!l||t!==Math.round(t))return {err:"length"};
-      e={k:"n",...noteOf(m[1],m[2],m[3],state),t,pre,tie:!!m[5]};}
-    else if(m=at(/([zx])(\d*\/*\d*)/y)){
+      e={k:"n",...noteOf(m[1],m[2],m[3],state),t,pre,tie:m[5].includes("-")};{const n=m[5].split(")").length-1;if(n)e.sl=n;}}
+    else if(m=at(/([zx])(\d*\/*\d*)(\)*)/y)){
       const l=parseLen(m[2]),t=l*unit;if(!l||t!==Math.round(t))return {err:"length"};
       /* z is a rest; x is empty space (an empty measure inside the piece) */
-      e=m[1]==="z"?{k:"r",t,pre}:{k:"s",t,pre:""};}
+      e=m[1]==="z"?{k:"r",t,pre}:{k:"s",t,pre:""};if(m[1]==="z"&&m[3])e.sl=m[3].length;}
     if(e){e.r=[[preS>=0?preS:i,i+m[0].length]];const bad=put(e);if(bad)return {err:bad};pre="";preS=-1;i+=m[0].length;continue;}
     return {err:`“${body.slice(i,i+12).split("\n")[0]}”`};
   }
@@ -4242,7 +4269,8 @@ function writeVoice(P,ev,vnum,mchg,kchg,N,ovl){
       if(pos>0&&pos+e.t>cap())pad();
       keyCheck();
       cur+=" "+preOf(e.pre)+grace+`(${e.p}:${e.q}:${e.items.length}`;grace="";
-      e.items.forEach((x,xi)=>{cur+=(xi>0&&!(x.t<32&&e.items[xi-1].t<32&&x.k!=="r"&&e.items[xi-1].k!=="r")?" ":"")+preOf(x.pre)+item(x,x.t);});
+      e.items.forEach((x,xi)=>{cur+=(xi>0&&!(x.t<32&&e.items[xi-1].t<32&&x.k!=="r"&&e.items[xi-1].k!=="r")?" ":"")+preOf(x.pre)+item(x,x.t)+")".repeat(x.sl||0);});
+      cur+=")".repeat(e.sl||0);
       pos+=e.t;prevShort=false;
       while(pos>=cap()){const over=pos-cap();endBar();pos=over;}
       return;}
@@ -4261,6 +4289,7 @@ function writeVoice(P,ev,vnum,mchg,kchg,N,ovl){
         cur+=item(e,t);
         const more=pi<parts.length-1||rem-take>0;
         if((e.k==="n"||e.k==="c")&&(more||(e.tie&&rem-take<=0&&pi===parts.length-1)))cur+="-";
+        if(e.sl&&!more)cur+=")".repeat(e.sl);
         prevShort=short;prevBeat=bt;pos+=t;
         prevJR=pi===parts.length-1&&rem-take<=0&&/!beam-r!/.test(e.pre||"");prevSR=pi===parts.length-1&&rem-take<=0&&/!split-r!/.test(e.pre||"");
         if(!(pi===parts.length-1&&rem-take<=0))prevJR=prevSR=false;
@@ -4281,7 +4310,8 @@ const BAR_NAMES={single:"Single",double:"Double",dotted:"Dotted",final:"Final",r
 const presentVoices=V=>[1,2,3].filter(v=>v===1||(V[v]&&V[v].length));
 function writeBody(P,x,ex){
   ex=ex||{};
-  const V=Array.isArray(x)?{...P.voices,[P.vc]:x}:(x||P.voices),mchg=tidyMeters(P,ex.mchg||P.mchg),kchg=ex.kchg||P.kchg||{},bst=ex.bstyle||P.bstyle||{};
+  const V0=Array.isArray(x)?{...P.voices,[P.vc]:x}:(x||P.voices),mchg=tidyMeters(P,ex.mchg||P.mchg),kchg=ex.kchg||P.kchg||{},bst=ex.bstyle||P.bstyle||{};
+  const V={};for(const v in V0)V[v]=V0[v]?tidySpans(V0[v]):V0[v];
   const vs=presentVoices(V),multi=vs.length>1;
   let meas=vs.map(v=>writeVoice(P,V[v]||[],v,mchg,kchg,0));
   const N=Math.max(P.measures||4,...meas.map(a=>a.length));
@@ -4388,7 +4418,7 @@ function enterSpelled(P,{letter,oct,alt},midi){
     if(!notes.some(q=>pitchMidi(q)===pitchMidi({letter,oct,alt})))notes.push({letter,oct,alt});
     notes.sort((a,b)=>pitchMidi(a)-pitchMidi(b));
     auditionNotes(notes.map(q=>({pitch:pitchMidi(q)})));
-    const ev=P.ev.slice();ev[cur-1]={k:"c",notes,t:prev.t,pre:prev.pre,tie:false,r:[]};
+    const ev=P.ev.slice();ev[cur-1]={k:"c",notes,t:prev.t,pre:prev.pre,tie:false,r:[]};if(prev.sl)ev[cur-1].sl=prev.sl;
     commitMusic(P,ev,cur);return;
   }
   auditionNotes([{pitch:midi}]);
@@ -4411,7 +4441,7 @@ document.addEventListener("keyup",e=>{
   if(e.key==="Tab"){if(KB.tab&&!KB.tabUsed&&NT.on){setChord(!NT.chord);sfx("toggle");toast(NT.chord?"Chord on":"Chord off",{icon:IC.music,dur:900});}KB.tab=false;}
   if(e.code==="KeyZ")KB.z=false;
   /* X tapped on its own is palm mute; held with 1–3 it chooses the voice */
-  if(e.code==="KeyX"){if(KB.x&&!KB.xUsed&&(NT.on||SEL.ev>=0)){const a=ARTICS.find(x=>x.id==="pm");if(a)pressArt(a);}KB.x=false;}
+  if(e.code==="KeyX"){if(KB.x&&!KB.xUsed&&!STY.on&&(NT.on||SEL.ev>=0)){const a=ARTICS.find(x=>x.id==="pm");if(a)pressArt(a);}KB.x=false;}
 });
 window.addEventListener("blur",()=>{KB.tab=false;KB.z=false;KB.x=false;});
 /* the arrow keys move the cursor note by note; on an earlier note, new notes build a chord */
@@ -4564,6 +4594,7 @@ function drawCaret(P){
 }
 function onScoreTap(e){
   if(IM.on)return;
+  if(SP.on){spanPickTap(e);return;}
   if(!NT.on){selectTap(e);return;}
   const n=activeNote();if(!n)return;const P=parsePiece(n.content);if(P.err)return;
   const svgs=[...scoreEl.querySelectorAll("svg")];
@@ -4571,6 +4602,7 @@ function onScoreTap(e){
   if(!svg||!scoreEl.contains(svg)){let best=null,bd=Infinity;svgs.forEach(s=>{const b=s.getBoundingClientRect();const d=e.clientY<b.top?b.top-e.clientY:e.clientY>b.bottom?e.clientY-b.bottom:0;if(d<bd){bd=d;best=s;}});svg=best;}
   if(!svg)return;
   if(barTap(e,svg,P))return;
+  if(spanTap(e,svg,P))return;
   const els=scoreElements(P,P.vc);
   const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
   const ctm=svg.getScreenCTM();if(!ctm)return;const lp=pt.matrixTransform(ctm.inverse());
@@ -4603,7 +4635,8 @@ function onScoreTap(e){
 function setNotate(on){
   NT.on=!!on&&!!activeNote();
   app.classList.toggle("notating",NT.on);
-  ART.down.clear();NT.picked=false;SEL.ev=-1;GR.on=false;TUP.on=false;if(typeof syncTupBtn==="function")syncTupBtn();
+  ART.down.clear();NT.picked=false;SEL.ev=-1;GR.on=false;TUP.on=false;DYN.pend=null;if(typeof syncTupBtn==="function")syncTupBtn();
+  if(SP.on)stopSpanPick();
   if(typeof setChord==="function")setChord(false);
   const b=$("btnNotate");b.classList.toggle("on",NT.on);b.setAttribute("aria-pressed",NT.on);
   if(NT.on){
@@ -5046,7 +5079,7 @@ function artForKey(e){
   return ARTICS.find(a=>a.code===e.code&&!!a.shift===!!e.shiftKey)||null;
 }
 const ART={down:new Set()};const SEL={ev:-1};
-const preToks=pre=>String(pre||"").match(/"[^"]*"|![^!\n]*!|\./g)||[];
+const preToks=pre=>String(pre||"").match(/"[^"]*"|![^!\n]*!|\.|\(/g)||[];
 const artsOf=e=>{const t=preToks(e&&e.pre);return ARTICS.filter(a=>t.includes(a.tok)).map(a=>a.id);};
 function withArt(pre,a,on){
   let t=preToks(pre).filter(x=>x!==a.tok);
@@ -5060,8 +5093,14 @@ function artGlyph(a){
   return `<span class="art-t">${esc(a.t)}</span>`;
 }
 function buildArtBar(){
-  $("artbar").innerHTML=`<button type="button" class="art art-grace" data-grace aria-pressed="false" title="Grace note (Q)" aria-label="Grace note"><span class="art-g">${lenSVG("note",16,false).replace('class="lenglyph"','class="lenglyph grace"')}</span><span class="art-n">Grace note</span></button><span class="art-sep"></span>`+ARTICS.map(a=>`<button type="button" class="art" data-art="${a.id}" aria-pressed="false" title="${a.name} (${a.k})" aria-label="${a.name}"><span class="art-g">${artGlyph(a)}</span><span class="art-n">${a.name}</span></button>`).join("");
-  $("artbar").addEventListener("click",e=>{if(e.target.closest("[data-grace]")){pressGrace();return;}const b=e.target.closest("[data-art]");if(b)pressArt(ARTICS.find(a=>a.id===b.dataset.art));});
+  $("artbar").innerHTML=`<button type="button" class="art art-grace" data-grace aria-pressed="false" title="Grace note (Q)" aria-label="Grace note"><span class="art-g">${lenSVG("note",16,false).replace('class="lenglyph"','class="lenglyph grace"')}</span><span class="art-n">Grace note</span></button>`+
+    `<button type="button" class="art art-dyn" data-dyn aria-pressed="false" title="Dynamics: ppp to fff, crescendo and diminuendo" aria-label="Dynamics"><span class="art-g"><span class="art-t" id="dynT">mf</span></span><span class="art-n">Dynamics</span></button>`+
+    `<button type="button" class="art" data-slur aria-pressed="false" title="Slur: tap the note it starts on, then the one it ends on" aria-label="Slur"><span class="art-g">${SLUR_SVG}</span><span class="art-n">Slur</span></button>`+
+    `<button type="button" class="art" data-tie aria-pressed="false" title="Tie: joins a note to the next note of the same pitch" aria-label="Tie"><span class="art-g">${TIE_SVG}</span><span class="art-n">Tie</span></button><span class="art-sep"></span>`+ARTICS.map(a=>`<button type="button" class="art" data-art="${a.id}" aria-pressed="false" title="${a.name} (${a.k})" aria-label="${a.name}"><span class="art-g">${artGlyph(a)}</span><span class="art-n">${a.name}</span></button>`).join("");
+  $("artbar").addEventListener("click",e=>{if(e.target.closest("[data-grace]")){pressGrace();return;}
+    {const d=e.target.closest("[data-dyn]");if(d){openDynPop(d);return;}}
+    if(e.target.closest("[data-slur]")){startSpanPick("slur");return;}
+    if(e.target.closest("[data-tie]")){pressTie();return;}const b=e.target.closest("[data-art]");if(b)pressArt(ARTICS.find(a=>a.id===b.dataset.art));});
 }
 function syncArtBar(){
   let on=new Set();
@@ -5072,6 +5111,11 @@ function syncArtBar(){
   {const g=$("artbar").querySelector("[data-grace]");if(g){let on=NT.on?GR.on:false;
     if(!NT.on&&SEL.ev>=0){const n=activeNote();const P=n&&parsePiece(n.content);on=!!(P&&!P.err&&P.ev[SEL.ev]&&P.ev[SEL.ev].k==="g");}
     g.classList.toggle("on",on);g.setAttribute("aria-pressed",on);}}
+  {const b=$("artbar").querySelector("[data-dyn]");if(b){let d=NT.on?DYN.pend:null,tie=false;
+    if(!NT.on&&SEL.ev>=0){const n=activeNote();const P=n&&parsePiece(n.content);const x=P&&!P.err&&P.ev[SEL.ev];if(x){d=dynOf(x);tie=!!x.tie;}}
+    b.classList.toggle("on",!!d);b.setAttribute("aria-pressed",!!d);$("dynT").textContent=d||"mf";
+    const t=$("artbar").querySelector("[data-tie]");t.classList.toggle("on",tie);t.setAttribute("aria-pressed",tie);
+    const sl=$("artbar").querySelector("[data-slur]");sl.classList.toggle("on",SP.on&&SP.kind==="slur");}}
 }
 /* put an articulation on (or take it off) one note, by its place in the music */
 function setArtOn(idx,a,on){
@@ -5096,12 +5140,15 @@ function pressArt(a){
   if(setArtOn(SEL.ev,a,!has)){syncArtBar();sfx(has?"tap":"tick");}
 }
 /* the articulations pressed while notating, for a new note or rest */
-function downPre(isRest){return ARTICS.filter(a=>ART.down.has(a.id)&&(!isRest||a.rest)).map(a=>a.tok).join("");}
+function downPre(isRest){
+  let d="";if(DYN.pend){d="!"+DYN.pend+"!";if(!DYN.clr){DYN.clr=true;queueMicrotask(()=>{DYN.pend=null;DYN.clr=false;syncArtBar();});}}
+  return d+ARTICS.filter(a=>ART.down.has(a.id)&&(!isRest||a.rest)).map(a=>a.tok).join("");}
 /* outside Notate: the note under (or right beside) a tap is selected; a tap elsewhere clears it */
 function selectTap(e){
   const n=activeNote();if(!n)return;const P=parsePiece(n.content);if(P.err)return;
   const svg=e.target.closest&&e.target.closest("svg");if(!svg||!scoreEl.contains(svg)){selectEvent(-1);return;}
   if(barTap(e,svg,P))return;
+  if(!STY.on&&spanTap(e,svg,P))return;
   const ctm=svg.getScreenCTM();if(!ctm)return;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const lp=pt.matrixTransform(ctm.inverse());
   const here=scoreElements(P,STY.on?VC.cur:null).filter(x=>x.svg===svg);
   /* the nearest note in any voice; vertically too, so a voice's own note wins */
@@ -5288,6 +5335,236 @@ function pressGrace(){
     ev.splice(SEL.ev,1,...repl);}
   else{toast("Only a single note can become a grace note",{icon:IC.warn,dur:2000});sfx("error");return;}
   editPiece(null,()=>ev);sfx("tick");
+}
+/* ============================== DYNAMICS, HAIRPINS, SLURS AND TIES ==============================
+   Dynamics (ppp to fff) are marks on a note, like articulations. A hairpin (crescendo < or
+   diminuendo >) and a slur each run from one note to another: press the button, tap the note it
+   starts on, then the one it ends on. Tap a hairpin or a slur on the score to move either end or
+   remove it. In the music: !<(! … !<)! and !>(! … !>)! for hairpins, ( … ) for slurs, - for a tie
+   (with !pt! on the second note, so two tied notes stay as written). */
+const DYNS=["ppp","pp","p","mp","mf","f","ff","fff"];
+const DYN={pend:null,clr:false};
+const HP_TOK={cresc:["!<(!","!<)!"],dim:["!>(!","!>)!"]};
+const SPAN_NAME={cresc:"Crescendo",dim:"Diminuendo",slur:"Slur"};
+const TIE_TOK="!pt!";
+const HP_SVG={cresc:`<svg viewBox="0 0 48 16" class="hp-ico"><path d="M46 2.5 L2 8 L46 13.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+  dim:`<svg viewBox="0 0 48 16" class="hp-ico"><path d="M2 2.5 L46 8 L2 13.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
+const SLUR_SVG=`<svg viewBox="0 0 40 22" width="30" height="17" fill="currentColor"><ellipse cx="7" cy="17" rx="4.4" ry="3.1" transform="rotate(-20 7 17)"/><ellipse cx="33" cy="17" rx="4.4" ry="3.1" transform="rotate(-20 33 17)"/><path d="M5 10 Q20 -2 35 10 Q20 2.5 5 10Z"/></svg>`;
+const TIE_SVG=`<svg viewBox="0 0 40 22" width="30" height="17" fill="currentColor"><ellipse cx="8" cy="8" rx="4.4" ry="3.1" transform="rotate(-20 8 8)"/><ellipse cx="32" cy="8" rx="4.4" ry="3.1" transform="rotate(-20 32 8)"/><path d="M9 14 Q20 21 31 14 Q20 18 9 14Z"/></svg>`;
+const dynOf=e=>{const t=preToks(e&&e.pre);return DYNS.find(d=>t.includes("!"+d+"!"))||null;};
+function withDyn(pre,d){const t=preToks(pre).filter(x=>!DYNS.some(y=>x==="!"+y+"!"));if(d)t.unshift("!"+d+"!");return t.join("");}
+const removeTok=(pre,tok)=>{const t=preToks(pre);const i=t.indexOf(tok);if(i>=0)t.splice(i,1);return t.join("");};
+/* change one voice's notes (any voice, not only the one being written) */
+function editVoice(v,fn){return editPiece(null,(P,e0,P0)=>{const ev=(P0.voices[v]||[]).slice();const r=fn(ev);return r?{voices:{...P0.voices,[v]:r}}:null;});}
+function reselect(idx){if(idx>=0)requestAnimationFrame(()=>{selectEvent(idx);});}
+
+/* ---- dynamics ---- */
+function renderDynPop(){
+  let cur=NT.on?DYN.pend:null;
+  if(!NT.on&&SEL.ev>=0){const P=parsePiece(activeNote().content);if(!P.err&&P.ev[SEL.ev])cur=dynOf(P.ev[SEL.ev]);}
+  $("popDyn").innerHTML=`<div class="pop-title">DYNAMICS</div>
+    <div class="dyn-grid">${DYNS.map(d=>`<button type="button" class="dyn-b${d===cur?" on":""}" data-d="${d}" aria-pressed="${d===cur}">${d}</button>`).join("")}</div>
+    <div class="pop-title">HAIRPINS</div>
+    <div class="dyn-hp"><button type="button" data-hp="cresc" title="Crescendo: getting louder">${HP_SVG.cresc}<span>Crescendo</span></button><button type="button" data-hp="dim" title="Diminuendo: getting softer">${HP_SVG.dim}<span>Diminuendo</span></button></div>
+    <div class="pop-foot">${NT.on?"A dynamic goes on the next note you write, or on the note you tapped.":"A dynamic goes on the note you tapped; press it again to take it off."} For a hairpin, tap the note it starts on, then the one it ends on.</div>`;
+}
+function openDynPop(anchor){
+  if(!activeNote())return;
+  const pop=$("popDyn");if(curPop&&curPop.el===pop){closePop();return;}
+  renderDynPop();openPop(pop,anchor,"left");refitPop(pop);sfx("tap");
+}
+function setDynOn(v,idx,d){
+  return editVoice(v,ev=>{const e=ev[idx];if(!e||e.k==="s"||e.k==="g")return null;ev[idx]={...e,pre:withDyn(e.pre,d)};return ev;});
+}
+function pressDyn(d){
+  if(!activeNote())return;closePop();
+  if(NT.on){
+    /* after tapping an earlier note, the dynamic goes on that note */
+    if(NT.picked&&NT.cur>0){const P=parsePiece(activeNote().content);const x=!P.err&&P.ev[NT.cur-1];if(x&&setDynOn(VC.cur,NT.cur-1,dynOf(x)===d?null:d)){sfx("tick");return;}}
+    DYN.pend=DYN.pend===d?null:d;syncArtBar();sfx("toggle");
+    toast(DYN.pend?`${d} goes on the next note you write`:"No dynamic",{icon:IC.music,dur:1400});return;
+  }
+  if(SEL.ev<0){toast("Tap a note on the score first, or turn on Notate",{icon:IC.info,dur:2200});sfx("error");return;}
+  const P=parsePiece(activeNote().content);if(P.err||!P.ev[SEL.ev])return;
+  const has=dynOf(P.ev[SEL.ev])===d,keep=SEL.ev;
+  if(setDynOn(VC.cur,keep,has?null:d)){reselect(keep);sfx(has?"tap":"tick");}
+}
+
+/* ---- hairpins and slurs: from one note to another ---- */
+/* every hairpin and slur in a voice, as {kind, s, e}: the events it starts and ends on */
+function spansOf(ev){
+  const out=[],open={cresc:[],dim:[],slur:[]};
+  ev.forEach((e,i)=>{
+    const t=preToks(e.pre);
+    for(const k of ["cresc","dim"]){if(t.includes(HP_TOK[k][1])&&open[k].length)out.push({kind:k,s:open[k].pop(),e:i});if(t.includes(HP_TOK[k][0]))open[k].push(i);}
+    t.forEach(x=>{if(x==="(")open.slur.push(i);});
+    for(let j=0;j<(e.sl||0);j++)if(open.slur.length)out.push({kind:"slur",s:open.slur.pop(),e:i});
+  });
+  return out;
+}
+/* a start or end without its other half is dropped */
+function tidySpans(ev){
+  if(!ev.some(e=>e.sl||/[(<>]/.test(e.pre||"")))return ev;
+  const st={},en={};spansOf(ev).forEach(x=>{st[x.s+x.kind]=(st[x.s+x.kind]||0)+1;en[x.e+x.kind]=(en[x.e+x.kind]||0)+1;});
+  return ev.map((e,i)=>{
+    if(e.k==="s"||e.k==="g")return e;
+    let t=preToks(e.pre),changed=false;
+    const keepN=(tok,n)=>{t=t.filter(x=>{if(x!==tok)return true;if(n>0){n--;return true;}changed=true;return false;});};
+    keepN("(",st[i+"slur"]||0);
+    for(const k of ["cresc","dim"]){keepN(HP_TOK[k][0],st[i+k]||0);keepN(HP_TOK[k][1],en[i+k]||0);}
+    const sl=en[i+"slur"]||0;
+    if(!changed&&(e.sl||0)===sl)return e;
+    const o={...e,pre:t.join("")};if(sl)o.sl=sl;else delete o.sl;return o;
+  });
+}
+const spanOk=(kind,e)=>!!e&&(e.k==="n"||e.k==="c"||(kind!=="slur"&&(e.k==="r"||e.k==="t")));
+function spanStart(e,kind,on){
+  const tok=kind==="slur"?"(":HP_TOK[kind][0];
+  return {...e,pre:on?(kind==="slur"?tok+(e.pre||""):(e.pre||"")+tok):removeTok(e.pre,tok)};
+}
+function spanEnd(e,kind,on){
+  if(kind==="slur"){const o={...e},n=Math.max(0,(e.sl||0)+(on?1:-1));if(n)o.sl=n;else delete o.sl;return o;}
+  const tok=HP_TOK[kind][1];return {...e,pre:on?(e.pre||"")+tok:removeTok(e.pre,tok)};
+}
+const SP={on:false,kind:null,start:-1,voice:0};
+function spanBanner(){
+  const nm=SPAN_NAME[SP.kind].toLowerCase();
+  $("imBanner").innerHTML=`<span>${IC.chevR}Tap the note where the ${nm} <b>${SP.start<0?"starts":"ends"}</b></span><button type="button" class="mini" id="imCancel">Cancel</button>`;
+  $("imCancel").addEventListener("click",()=>{stopSpanPick();sfx("tap");});
+}
+function startSpanPick(kind){
+  const n=activeNote();if(!n)return;const P=parsePiece(n.content);
+  if(P.err){toast(`Pickup can’t edit this piece’s music yet (${P.err})`,{kind:"danger",icon:IC.warn,dur:3000});return;}
+  closePop();if(IM.on)stopPickSpot();
+  if(SP.on&&SP.kind===kind){stopSpanPick();sfx("tap");return;}
+  SP.on=true;SP.kind=kind;SP.start=-1;SP.voice=0;
+  if(!NT.on)selectEvent(-1);
+  app.classList.add("picking");spanBanner();syncArtBar();sfx("tick");
+}
+function stopSpanPick(){
+  SP.on=false;app.classList.remove("picking");
+  scoreEl.querySelectorAll(".pk-sel").forEach(x=>x.classList.remove("pk-sel"));
+  if(!NT.on)SEL.ev=-1;syncArtBar();
+}
+/* the note under a tap (or right beside it) */
+function noteAtTap(e,P,only){
+  const svg=e.target.closest&&e.target.closest("svg");if(!svg||!scoreEl.contains(svg))return null;
+  const ctm=svg.getScreenCTM();if(!ctm)return null;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const lp=pt.matrixTransform(ctm.inverse());
+  const here=scoreElements(P,only||null).filter(x=>x.svg===svg);if(!here.length)return null;
+  const dist=x=>(lp.x<x.x1?x.x1-lp.x:lp.x>x.x2?lp.x-x.x2:0);
+  const best=here.reduce((a,b)=>dist(b)<dist(a)||(dist(b)===dist(a)&&yDist(b,lp,svg)<yDist(a,lp,svg))?b:a);
+  return dist(best)<=14?best:null;
+}
+function spanPickTap(e){
+  const n=activeNote();if(!n)return;const P=parsePiece(n.content);if(P.err)return;
+  const hit=noteAtTap(e,P,SP.start>=0?SP.voice:null);
+  if(!hit){sfx("error");return;}
+  const x=(P.voices[hit.voice]||[])[hit.ev];
+  if(!spanOk(SP.kind,x)){toast(SP.kind==="slur"?"A slur goes from note to note":"Tap a note or a rest",{icon:IC.info,dur:1600});sfx("error");return;}
+  if(SP.start<0){SP.start=hit.ev;SP.voice=hit.voice;hit.nodes.forEach(nd=>nd.classList.add("pk-sel"));spanBanner();sfx("tick");return;}
+  let a=SP.start,b=hit.ev;
+  if(a===b){toast("Tap a different note for the end",{icon:IC.info,dur:1600});sfx("error");return;}
+  if(b<a)[a,b]=[b,a];
+  const kind=SP.kind,v=SP.voice;stopSpanPick();
+  editVoice(v,ev=>{ev[a]=spanStart(ev[a],kind,true);ev[b]=spanEnd(ev[b],kind,true);return ev;});
+  sfx("tick");toast(`${SPAN_NAME[kind]} added: tap it to move either end`,{kind:"ok",icon:IC.check,dur:1800});
+}
+/* a tap on a hairpin or a slur opens its menu */
+function spanTap(e,svg,P){
+  const paths=[...svg.querySelectorAll("path.abcjs-dynamics, path.abcjs-legato")];if(!paths.length)return false;
+  const pt=svg.createSVGPoint();
+  const hitPath=paths.find(pa=>{
+    if(!pa.classList.contains("abcjs-legato")){const r=pa.getBoundingClientRect();return r.width>8&&e.clientX>=r.left-4&&e.clientX<=r.right+4&&e.clientY>=r.top-9&&e.clientY<=r.bottom+9;}
+    const m=pa.getScreenCTM();if(!m)return false;const inv=m.inverse();
+    /* a slur is a thin crescent: anything within a finger's width of it counts */
+    for(let k=0;k<=32;k++){const dy=(k%2?1:-1)*Math.ceil(k/2)*0.5;pt.x=e.clientX;pt.y=e.clientY+dy;const q=pt.matrixTransform(inv);try{if(pa.isPointInFill(q))return true;}catch(_){return false;}}
+    return false;});
+  if(!hitPath)return false;
+  const slur=hitPath.classList.contains("abcjs-legato"),pb=boxIn(svg,[hitPath]);if(!pb)return false;
+  const els=scoreElements(P).filter(x=>x.svg===svg);
+  let best=null,bd=Infinity;
+  [1,2,3].forEach(v=>spansOf(P.voices[v]||[]).forEach(sp=>{
+    if((sp.kind==="slur")!==slur)return;
+    const s=els.find(x=>x.voice===v&&x.ev===sp.s),en=els.filter(x=>x.voice===v&&x.ev===sp.e).pop();
+    if(!s&&!en)return;
+    const d=(s?Math.abs(s.x1-pb.x1):30)+(en?Math.min(Math.abs(en.x2-pb.x2),Math.abs(en.x1-pb.x2)):30);
+    if(d<bd){bd=d;best={...sp,voice:v};}
+  }));
+  if(!best)return false;
+  /* the menu opens under the whole line, so the hairpin or slur stays in sight as it moves */
+  {const r=hitPath.getBoundingClientRect(),sr=svg.getBoundingClientRect();openSpanPop(best,{left:r.left,right:r.right,top:sr.top,bottom:sr.bottom});}
+  return true;
+}
+const SPN={sp:null};
+function markSpan(){
+  scoreEl.querySelectorAll(".pk-sel").forEach(x=>x.classList.remove("pk-sel"));
+  const sp=SPN.sp,n=activeNote();if(!sp||!n||!curPop||curPop.el!==$("popSpan"))return;const P=parsePiece(n.content);if(P.err)return;
+  scoreElements(P,sp.voice).filter(x=>x.ev===sp.s||x.ev===sp.e).forEach(x=>x.nodes.forEach(nd=>nd.classList.add("pk-sel")));
+}
+function openSpanPop(sp,anchor){
+  SPN.sp=sp;closePop();if(!NT.on)SEL.ev=-1;renderSpanPop();openPop($("popSpan"),anchor,"left");refitPop($("popSpan"));markSpan();sfx("tap");
+}
+function renderSpanPop(){
+  const sp=SPN.sp;if(!sp)return;
+  const mv=(w,d,t)=>`<button type="button" data-mv="${w}${d}" title="${t}" aria-label="${t}">${d<0?IC.chevL:IC.chevR}</button>`;
+  $("popSpan").innerHTML=`<div class="pop-title">${SPAN_NAME[sp.kind].toUpperCase()}${sp.kind==="slur"?"":" "+HP_SVG[sp.kind]}</div>
+    <div class="sp-row"><span class="sp-lab">Start</span><span class="sp-mv">${mv("s",-1,"Start one note earlier")}${mv("s",1,"Start one note later")}</span></div>
+    <div class="sp-row"><span class="sp-lab">End</span><span class="sp-mv">${mv("e",-1,"End one note earlier")}${mv("e",1,"End one note later")}</span></div>
+    <div class="sp-foot"><button type="button" class="sp-del" data-sp="del">${IC.trash}<span>Remove</span></button><button type="button" class="primary" data-sp="done">Done</button></div>`;
+}
+function moveSpan(which,dir){
+  const sp=SPN.sp,n=activeNote();if(!sp||!n)return;const P=parsePiece(n.content);if(P.err)return;
+  const ev=(P.voices[sp.voice]||[]).slice();
+  let i=which==="s"?sp.s:sp.e;do{i+=dir;}while(i>=0&&i<ev.length&&!spanOk(sp.kind,ev[i]));
+  if(i<0||i>=ev.length){toast(dir<0?"There’s no note before it":"There’s no note after it",{icon:IC.info,dur:1400});sfx("error");return;}
+  if((which==="s"&&i>=sp.e)||(which==="e"&&i<=sp.s)){toast("The start has to stay before the end",{icon:IC.info,dur:1600});sfx("error");return;}
+  if(which==="s"){ev[sp.s]=spanStart(ev[sp.s],sp.kind,false);ev[i]=spanStart(ev[i],sp.kind,true);sp.s=i;}
+  else{ev[sp.e]=spanEnd(ev[sp.e],sp.kind,false);ev[i]=spanEnd(ev[i],sp.kind,true);sp.e=i;}
+  editVoice(sp.voice,()=>ev);requestAnimationFrame(markSpan);sfx("tick");
+}
+function removeSpan(){
+  const sp=SPN.sp;if(!sp)return;
+  editVoice(sp.voice,ev=>{ev[sp.s]=spanStart(ev[sp.s],sp.kind,false);ev[sp.e]=spanEnd(ev[sp.e],sp.kind,false);return ev;});
+  SPN.sp=null;closePop();sfx("tap");toast(`${SPAN_NAME[sp.kind]} removed`,{icon:IC.trash,dur:1200});
+}
+
+/* ---- ties ---- */
+const pitchSig=e=>e&&e.k==="n"?String(pitchMidi(e)):e&&e.k==="c"?e.notes.map(pitchMidi).sort((a,b)=>a-b).join(","):null;
+const samePitch=(a,b)=>pitchSig(a)!=null&&pitchSig(a)===pitchSig(b);
+function untie(ev,i){ev[i]={...ev[i],tie:false};const nx=ev[i+1];if(nx&&nx.pre)ev[i+1]={...nx,pre:removeTok(nx.pre,TIE_TOK)};}
+function pressTie(){
+  const n=activeNote();if(!n)return;const P=parsePiece(n.content);if(P.err)return;
+  if(NT.on){
+    /* while notating: the note before the cursor is tied to a new note of the same pitch, in the chosen length */
+    const cur=clamp(NT.cur,0,P.ev.length),prev=P.ev[cur-1];
+    if(!prev||(prev.k!=="n"&&prev.k!=="c")){toast("Write a note first: Tie joins it to a new note of the same pitch",{icon:IC.info,dur:2200});sfx("error");return;}
+    const ev=P.ev.slice();
+    if(prev.tie&&samePitch(prev,ev[cur])){untie(ev,cur-1);commitMusic(P,ev,cur);sfx("tap");toast("Tie off",{icon:IC.music,dur:900});return;}
+    ev[cur-1]={...prev,tie:true};
+    const ne=prev.k==="n"?{k:"n",letter:prev.letter,oct:prev.oct,alt:prev.alt}:{k:"c",notes:prev.notes.slice()};
+    Object.assign(ne,{t:lenTicks(prefs.noteLen,prefs.noteDot),pre:TIE_TOK,tie:false,r:[]});
+    ev.splice(cur,0,ne);
+    const nx=ev[cur+1];if(nx&&nx.k==="s"){if(nx.t>ne.t)ev[cur+1]={...nx,t:nx.t-ne.t};else ev.splice(cur+1,1);}
+    NT.picked=false;auditionNotes((ne.k==="n"?[ne]:ne.notes).map(q=>({pitch:pitchMidi(q)})));
+    commitMusic(P,ev,cur+1);sfx("tick");return;
+  }
+  if(SEL.ev<0){toast("Tap a note on the score first, or turn on Notate",{icon:IC.info,dur:2200});sfx("error");return;}
+  const ev=P.ev.slice(),e=ev[SEL.ev],keep=SEL.ev;
+  if(!e||(e.k!=="n"&&e.k!=="c")){toast("A tie joins two notes",{icon:IC.warn,dur:1600});sfx("error");return;}
+  if(e.tie)untie(ev,keep);
+  else{const nx=ev[keep+1];
+    if(!samePitch(e,nx)){toast("A tie joins a note to the next note of the same pitch",{icon:IC.info,dur:2200});sfx("error");return;}
+    ev[keep]={...e,tie:true};ev[keep+1]={...nx,pre:TIE_TOK+(nx.pre||"")};}
+  if(editPiece(null,()=>ev)){reselect(keep);sfx(e.tie?"tap":"tick");}
+}
+function bindDynamics(){
+  $("popDyn").addEventListener("click",e=>{
+    const d=e.target.closest("[data-d]");if(d){pressDyn(d.dataset.d);return;}
+    const h=e.target.closest("[data-hp]");if(h)startSpanPick(h.dataset.hp);});
+  $("popSpan").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.dataset.mv){moveSpan(b.dataset.mv[0],b.dataset.mv[1]==="-"?-1:1);return;}
+    if(b.dataset.sp==="del"){removeSpan();return;}
+    if(b.dataset.sp==="done"){closePop();markSpan();}});
 }
 /* ---- a time signature change at a bar line ---- */
 function barTap(e,svg,P){
@@ -5504,13 +5781,14 @@ function bindMenus(){
   b.addEventListener("click",()=>{const on=!app.classList.contains("menus-open");app.classList.toggle("menus-open",on);b.setAttribute("aria-expanded",on);
     b.title=on?"Hide the menus":"Show the menus";sfx("toggle");});
 }
+function styVoice(v){VC.cur=v;SEL.ev=-1;selectEvent(-1);renderStyleBar();sfx("toggle");}
 function bindStyling(){
   $("btnStyle").innerHTML=IC.palette;
   $("btnStyle").addEventListener("click",()=>setStyling(!STY.on));
   $("styDone").addEventListener("click",()=>setStyling(false));
   $("styMode").addEventListener("click",e=>{const b=e.target.closest("[data-bm]");if(!b)return;STY.mode=b.dataset.bm;renderStyleBar();sfx("toggle");});
   $("styDirs").addEventListener("click",e=>{const b=e.target.closest("[data-bdir]");if(b)applyBeam(b.dataset.bdir);});
-  document.querySelectorAll("#styVoices [data-voice]").forEach(b=>b.addEventListener("click",()=>{VC.cur=+b.dataset.voice;SEL.ev=-1;selectEvent(-1);renderStyleBar();sfx("toggle");}));
+  document.querySelectorAll("#styVoices [data-voice]").forEach(b=>b.addEventListener("click",()=>styVoice(+b.dataset.voice)));
 }
 /* ============================== TUNINGS (Pickup) ==============================
    The Tuning button sets how the six strings are tuned. The open piece keeps it as a
@@ -7679,7 +7957,8 @@ ${row(K("⇧")+K("A"),"Write it sharp")}
 ${row(K("Tab")+K("A"),"Write it flat (hold Tab)")}
 ${row(K("←")+K("→"),"Move the cursor")}
 ${row(K("⇧←")+K("⇧→"),"Piano octave down / up, or along the fretboard (⌘← ⌘→ too)")}
-${row(K("X")+K("1"),"Voice 1, 2 or 3: hold X and press 1–3")}
+${row(K("X")+K("1"),"Voice 1, 2 or 3: hold X and press 1–3 (in Styling too)")}
+${row(K("Return"),"Styling: Done")}
 ${row(K("Tab"),"Tap on its own: chord on / off")}
 ${row(K("1")+"–"+K("7"),"Note length: semibreve, minim, crotchet … hemidemisemiquaver")}
 ${row(K("⇧")+K("1"),"Dotted note length")}
@@ -7797,7 +8076,7 @@ function wire(){
   bindNotation();
   bindScoreBar();
   bindMeasures();
-  buildArtBar();syncArtBar();
+  buildArtBar();bindDynamics();syncArtBar();
   bindFretboard();
   bindExtras();
   bindStyling();bindMenus();
@@ -7954,6 +8233,7 @@ function wire(){
       if(curPop){closePop();return;}
       if(PB.playing){pause();return;}
       if(IM.on){stopPickSpot();return;}
+      if(SP.on){stopSpanPick();return;}
       if(STY.on){setStyling(false);return;}
       if(NT.on){setNotate(false);return;}
       if(ui.selectMode){setSelectMode(false);return;}
@@ -7967,6 +8247,16 @@ function wire(){
         e.preventDefault();
         if(!e.repeat){ensureAudio();play();}
         return;
+      }
+    }
+    /* Styling: X held with 1–3 chooses the voice, Return is Done */
+    if(STY.on&&!mod&&!e.altKey&&dlgWrap.hidden&&infoWrap.hidden&&!curPop){
+      const t=e.target,typing=t&&t!==ta&&(t.isContentEditable||/^(TEXTAREA|SELECT)$/.test(t.tagName)||(t.tagName==="INPUT"&&!/^(range|checkbox|radio|button)$/.test(t.type)));
+      if(!typing){
+        if(e.key==="Enter"){e.preventDefault();if(!e.repeat)setStyling(false);return;}
+        if(e.code==="KeyX"){e.preventDefault();if(!e.repeat){KB.x=true;KB.xUsed=false;}return;}
+        const dg=(e.code||"").match(/^Digit([1-3])$/);
+        if(dg&&KB.x){e.preventDefault();KB.xUsed=true;if(!e.repeat){styVoice(+dg[1]);toast(`Voice ${dg[1]}`,{icon:IC.music,dur:900});}return;}
       }
     }
     /* while notating: letters write notes, numbers choose lengths, R a rest, ⌫ deletes, ← → move the
