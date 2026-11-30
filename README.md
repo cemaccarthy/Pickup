@@ -27,10 +27,32 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
   | **R** | Inserts a rest |
   | **1**–**7** | Note length: semibreve, minim, crotchet, quaver, semiquaver, demisemiquaver, hemidemisemiquaver |
   | **Shift**+number | Dotted note length |
-  | **⌘**+number | Rest length |
-  | **⌘ Shift**+number | Dotted rest length |
+  | **Z** (held) + number | Rest length |
+  | **Z** (held) + **Shift**+number | Dotted rest length |
   | **←** / **→** | Move the cursor (they step over empty space and grace notes) |
   | **⌘←** / **⌘→** | Piano octave down / up |
+
+  Articulations have keys too. They work while notating, or outside Notate with a note selected:
+
+  | Key | Articulation |
+  | --- | --- |
+  | **.** | Staccato |
+  | **W** | Staccatissimo |
+  | **T** | Tenuto |
+  | **>** | Accent |
+  | **M** | Marcato |
+  | **U** | Fermata |
+  | **[** | Downstroke |
+  | **]** | Upstroke |
+  | **H** | Hammer-on |
+  | **P** | Pull-off |
+  | **S** | Slide |
+  | **N** | Bend |
+  | **V** | Vibrato |
+  | **O** | Harmonic |
+  | **X** | Palm mute |
+  | **L** | Let ring |
+  | **Q** | Grace note |
 - **⌫** deletes the note or rest before the cursor.
 - **Voice 1, 2, 3** choose which voice you're writing, all on the one staff. Switching voice keeps your place in the music. While notating, tapping above or below another voice's note starts the voice you're writing at that point, so a second voice can come in halfway through. Voice 1's stems point up and voice 2's down. While notating, each voice's notes are drawn in its own colour from the theme. Outside Notate they're all the usual colour. Outside Notate, tapping a note in any voice selects it.
 - **Tuplet** (next to Insert rest) asks for the kind (duplet, triplet, quadruplet, quintuplet, sextuplet or septuplet), then the note length (minim down to hemidemisemiquaver). The tuplet goes in as rests, and the notes you play next fill it. Press Tuplet again to stop early.
