@@ -1,4 +1,4 @@
-# Pickup · v2.5
+# Pickup · v2.6
 
 Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 36 themes (Neuro-Chroma Light and Dark among them), 24 typefaces (monospaced, sans serif, rounded and serif, Comfortaa among them), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
@@ -74,7 +74,7 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
 ## Keyboard or fretboard
 - **Keyboard range**: while notating with the keyboard, a pair of short lines beside the cursor marks the lowest and highest notes the keyboard can write in its current octave, joined by a light bar in the theme's colour. They move when the octave changes.
 - **Fretboard fingerings**: a note played on the fretboard keeps the string you played it on, and the tab shows that exact fret instead of the usual fingering. This works for chords too. Change the tuning and the tab falls back to the usual fingering; change back and your fingering returns.
-- **Note names**: every fret on the fretboard shows its note.
+- **Note names**: every fret on the fretboard shows its note, large, on a see-through tag.
 
 **The octave dial**, in the middle of the notation bar, shows which of the keyboard's five octaves you're writing in. Octave 1 is at the left and 5 at the right, with the range (for example C4–C5) underneath. Tap its left half to go down an octave, its right half to go up. Every octave change on the keyboard sounds a big, quick tick, like a very large clock. The dial and the tick are for the keyboard only; the fretboard moves along the neck as before.
 
@@ -187,6 +187,7 @@ The bar under the player has staccato, staccatissimo, tenuto, accent, marcato an
 
 - **While notating**, a pressed articulation stays down and goes on every note you enter. Leaving Notate lets them all up. Tapping an earlier note also lets them up, and anything you press after that goes on that note.
 - **Outside Notate**, tap a note on the score, then tap an articulation to add it. Tap it again to take it off.
+- **Tuplets**: each note of a tuplet is its own note. Tap one, move to it with ← →, or include it in a Shift selection, and articulations and dynamics go on that note alone.
 - **Selecting notes outside Notate**:
   - **←** and **→** select the note before or after; playback moves there too.
   - Hold **Shift** and tap notes to select several, in the same voice. Shift-tapping a selected note takes it out.

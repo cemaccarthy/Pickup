@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v2.5
+  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v2.6
   ─────────────────────────────────────────────────────────────
   Built on the codeABC skeleton: the same themes, typefaces, settings, PDF export and GitHub sync
   (up to three repositories). One view only: the score, with tablature in the tuning you choose.
@@ -1027,7 +1027,8 @@ html.paper #score .tab-knock{fill:var(--paper,#fff);}
 .len-row.here .len-pic,.len-row.here .mlab{color:var(--accent);font-weight:700;}
 .pk-caret{fill:var(--accent);animation:pkBlink 1.05s steps(1) infinite;}
 .pk-range{pointer-events:none;}
-.fb-nm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;font-size:10px;font-weight:700;line-height:1;padding:2px 4px;border-radius:7px;background:var(--panel);color:var(--muted);pointer-events:none;letter-spacing:-.2px;}
+.fb-nm{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;font-size:14px;font-weight:700;line-height:1;padding:3px 6px;border-radius:8px;background:color-mix(in srgb,var(--panel) 72%,transparent);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);color:var(--text);pointer-events:none;letter-spacing:-.2px;box-shadow:0 1px 3px rgba(0,0,0,.25);}
+@media (max-width:639.98px){.fb-nm{font-size:12.5px;padding:2px 5px;}}
 .fb-cell:hover .fb-nm,.fb-cell.hit .fb-nm{color:var(--accent);}
 .pk-range-line{fill:var(--accent);}
 .pk-range-bar{fill:var(--accent);opacity:.2;}
@@ -1517,7 +1518,7 @@ input.so-num:focus{border-color:var(--accent);}
 <div id="app" data-mode="score" class="sb-closed">
   <aside id="sidebar" aria-label="Tunes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v2.5">v2.5</span></div>
+      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v2.6">v2.6</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1868,7 +1869,7 @@ input.so-num:focus{border-color:var(--accent);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all tunes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">Pickup v2.5 · tunes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">Pickup v2.6 · tunes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -2232,7 +2233,7 @@ function scopeNotes(){
    copy in IndexedDB so it opens instantly and works offline; changes are committed back in
    batches (one commit per pause), and edits made elsewhere are merged in on every sync. */
 const GH_KEY="pickup.github",GH_SESSION="pickup.session",LEGACY_KEY="pickup.legacy";
-const APP_VERSION="v2.5";
+const APP_VERSION="v2.6";
 let ghCfg=(()=>{try{return{auto:true,delay:4,...JSON.parse(localStorage.getItem(GH_KEY)||"{}")};}catch(e){return{auto:true,delay:4};}})();
 const GH={db:null,linked:false,base:{},dirs:[],files:{},head:null,tree:null,pendingAssets:[],assets:new Map(),
   syncing:false,again:false,timer:null,online:true,error:"",lastSync:0,saveT:null};
@@ -4034,6 +4035,9 @@ function prepAbc(src){
     for(const k of marks){if(i<k.p)break;if(i<k.p+k.lp)return k.o;d+=k.lo-k.lp;}
     return i+d;
   };
+  /* marks written in front of a tuplet's "(3" (older files) are moved just after it, onto its first note:
+     abcjs ignores them in front. Only the order changes, never the length. */
+  out=out.replace(/((?:"[^"\n]*"|![^!\n]*!|\.)+)(\(\d(?::\d?)?(?::\d)?)/g,"$2$1");
   /* each tune's subtitle goes in as a second T: line under its title (a mark keeps every position true) */
   {const heads=[];const rx=/^X:/gm;let mm;while(mm=rx.exec(out))heads.push(mm.index);if(!heads.length)heads.push(0);
     const ins=[];heads.forEach((h,ti)=>{const end=ti+1<heads.length?heads[ti+1]:out.length,seg=out.slice(h,end);
@@ -4818,8 +4822,8 @@ function writeVoice(P,ev,vnum,mchg,kchg,N,ovl){
       /* a tuplet stays in one bar: if it doesn't fit, the rest of the bar is left empty */
       if(pos>0&&pos+e.t>cap())pad();
       keyCheck();
-      cur+=" "+preOf(e.pre)+grace+`(${e.p}:${e.q}:${e.items.length}`;grace="";
-      e.items.forEach((x,xi)=>{cur+=(xi>0&&!(x.t<32&&e.items[xi-1].t<32&&x.k!=="r"&&e.items[xi-1].k!=="r")?" ":"")+preOf(x.pre)+item(x,x.t)+")".repeat(x.sl||0);});
+      cur+=" "+grace+`(${e.p}:${e.q}:${e.items.length}`;grace="";
+      e.items.forEach((x,xi)=>{cur+=(xi>0&&!(x.t<32&&e.items[xi-1].t<32&&x.k!=="r"&&e.items[xi-1].k!=="r")?" ":"")+(xi===0?preOf(e.pre):"")+preOf(x.pre)+item(x,x.t)+")".repeat(x.sl||0);});
       cur+=")".repeat(e.sl||0);
       pos+=e.t;prevShort=false;
       while(pos>=cap()){const over=pos-cap();endBar();pos=over;}
@@ -5736,6 +5740,14 @@ const ART={down:new Set()};const SEL={ev:-1,set:[],anchor:-1};
 const HOLD={t:null,x:0,y:0,target:null,swallow:false};
 /* the selected notes: the one tapped last, plus any added with Shift (all in the voice being edited) */
 const selSet=()=>SEL.ev<0?[]:(SEL.set&&SEL.set.includes(SEL.ev)?SEL.set:[SEL.ev]);
+/* a selected note's key: the event's index, or for the j-th note of a tuplet, index + (j+1)/100 */
+const uKey=(ev,it)=>it==null?ev:ev+(it+1)/100;
+const uEv=k=>Math.floor(k+1e-6);
+const uIt=k=>{const f=Math.round((k-uEv(k))*100);return f?f-1:null;};
+function uGet(evs,k){if(k==null||k<0)return null;const e=evs[uEv(k)];if(!e)return null;const it=uIt(k);return it==null?e:(e.k==="t"?e.items[it]||null:null);}
+function uPut(evs,k,x){const i=uEv(k),it=uIt(k);if(it==null){evs[i]=x;return;}const t=evs[i];if(!t||t.k!=="t")return;const items=t.items.slice();items[it]=x;evs[i]={...t,items};}
+/* every note that can be selected, in order: a tuplet's notes one by one */
+function unitsOf(evs){const u=[];evs.forEach((e,i)=>{if(e.k==="s")return;if(e.k==="t")e.items.forEach((x,j)=>u.push(uKey(i,j)));else u.push(i);});return u;}
 const preToks=pre=>String(pre||"").match(/"[^"]*"|![^!\n]*!|\.|\(/g)||[];
 const artsOf=e=>{const t=preToks(e&&e.pre);return ARTICS.filter(a=>t.includes(a.tok)).map(a=>a.id);};
 function withArt(pre,a,on){
@@ -5763,25 +5775,27 @@ function syncArtBar(){
   let on=new Set();
   if(NT.on)on=ART.down;
   else if(SEL.ev>=0){const n=activeNote();const P=n&&parsePiece(n.content);
-    if(P&&!P.err&&P.ev[SEL.ev]){const xs=selSet().map(i=>P.ev[i]).filter(x=>x&&x.k!=="s"&&x.k!=="g");
-      on=new Set(artsOf(xs[0]||P.ev[SEL.ev]));xs.slice(1).forEach(x=>{const h=new Set(artsOf(x));on.forEach(id=>{if(!h.has(id))on.delete(id);});});}}
+    if(P&&!P.err&&uGet(P.ev,SEL.ev)){const xs=selSet().map(i=>uGet(P.ev,i)).filter(x=>x&&x.k!=="s"&&x.k!=="g");
+      on=new Set(artsOf(xs[0]||uGet(P.ev,SEL.ev)));xs.slice(1).forEach(x=>{const h=new Set(artsOf(x));on.forEach(id=>{if(!h.has(id))on.delete(id);});});}}
   $("artbar").querySelectorAll("[data-art]").forEach(b=>{const v=on.has(b.dataset.art);b.classList.toggle("on",v);b.setAttribute("aria-pressed",v);});
   $("artbar").classList.toggle("sticky",NT.on);
   {const g=$("artbar").querySelector("[data-grace]");if(g){let on=NT.on?GR.on:false;
     if(!NT.on&&SEL.ev>=0){const n=activeNote();const P=n&&parsePiece(n.content);on=!!(P&&!P.err&&P.ev[SEL.ev]&&P.ev[SEL.ev].k==="g");}
     g.classList.toggle("on",on);g.setAttribute("aria-pressed",on);}}
   {const b=$("artbar").querySelector("[data-dyn]");if(b){let d=NT.on?DYN.pend:null,tie=false;
-    if(!NT.on&&SEL.ev>=0){const n=activeNote();const P=n&&parsePiece(n.content);const x=P&&!P.err&&P.ev[SEL.ev];if(x){d=dynOf(x);tie=!!x.tie;}}
+    if(!NT.on&&SEL.ev>=0){const n=activeNote();const P=n&&parsePiece(n.content);const x=P&&!P.err&&uGet(P.ev,SEL.ev);if(x){d=dynOf(x);tie=!!x.tie;}}
     b.classList.toggle("on",!!d);b.setAttribute("aria-pressed",!!d);$("dynT").textContent=d||"mf";
     const t=$("artbar").querySelector("[data-tie]");t.classList.toggle("on",tie);t.setAttribute("aria-pressed",tie);
     const sl=$("artbar").querySelector("[data-slur]");sl.classList.toggle("on",SP.on&&SP.kind==="slur");}}
 }
 /* put an articulation on (or take it off) one note, by its place in the music */
 function setArtOn(idx,a,on){
-  const n=activeNote();if(!n)return false;const P=parsePiece(n.content);if(P.err||!P.ev[idx])return false;
-  const e=P.ev[idx];if(e.k==="s")return false;
+  const n=activeNote();if(!n)return false;const P=parsePiece(n.content);if(P.err)return false;
+  /* a whole tuplet: its first note */
+  if(uIt(idx)==null&&P.ev[idx]&&P.ev[idx].k==="t")idx=uKey(idx,0);
+  const e=uGet(P.ev,idx);if(!e||e.k==="s")return false;
   if(e.k==="r"&&!a.rest&&on){toast(`${a.name} goes on notes, not rests`,{icon:IC.warn,dur:1800});return false;}
-  const ev=P.ev.slice();ev[idx]={...e,pre:withArt(e.pre,a,on)};
+  const ev=P.ev.slice();uPut(ev,idx,{...e,pre:withArt(e.pre,a,on)});
   editPiece(null,()=>ev);return true;
 }
 function pressArt(a){
@@ -5794,17 +5808,17 @@ function pressArt(a){
     syncArtBar();sfx("toggle");return;
   }
   if(SEL.ev<0){toast("Tap a note on the score first, or turn on Notate",{icon:IC.info,dur:2200});sfx("error");return;}
-  const n=activeNote(),P=parsePiece(n.content);if(P.err||!P.ev[SEL.ev])return;
+  const n=activeNote(),P=parsePiece(n.content);if(P.err||!uGet(P.ev,SEL.ev))return;
   /* several notes selected: on all of them, or (when they all have it) off all of them */
   if(selSet().length>1){
-    const idxs=selSet().filter(i=>{const x=P.ev[i];return x&&x.k!=="s"&&x.k!=="g"&&(x.k!=="r"||a.rest);});
+    const idxs=selSet().filter(i=>{const x=uGet(P.ev,i);return x&&x.k!=="s"&&x.k!=="g"&&x.k!=="t"&&(x.k!=="r"||a.rest);});
     if(!idxs.length){toast(`${a.name} goes on notes, not rests`,{icon:IC.warn,dur:1800});sfx("error");return;}
-    const all=idxs.every(i=>artsOf(P.ev[i]).includes(a.id)),ev=P.ev.slice();
-    idxs.forEach(i=>{ev[i]={...ev[i],pre:withArt(ev[i].pre,a,!all)};});
+    const all=idxs.every(i=>artsOf(uGet(P.ev,i)).includes(a.id)),ev=P.ev.slice();
+    idxs.forEach(i=>{const x=uGet(ev,i);uPut(ev,i,{...x,pre:withArt(x.pre,a,!all)});});
     if(editPiece(null,()=>ev)){reselect(SEL.ev);sfx(all?"tap":"tick");toast(`${a.name} ${all?"taken off":"added to"} ${idxs.length} notes`,{icon:IC.music,dur:1200});}
     return;}
-  const has=artsOf(P.ev[SEL.ev]).includes(a.id);
-  if(setArtOn(SEL.ev,a,!has)){syncArtBar();sfx(has?"tap":"tick");}
+  const has=artsOf(uGet(P.ev,SEL.ev)).includes(a.id);
+  if(setArtOn(SEL.ev,a,!has)){reselect(SEL.ev);syncArtBar();sfx(has?"tap":"tick");}
 }
 /* the articulations pressed while notating, for a new note or rest */
 function downPre(isRest){
@@ -5822,12 +5836,13 @@ function selectTap(e){
   const dist=x=>(lp.x<x.x1?x.x1-lp.x:lp.x>x.x2?lp.x-x.x2:0);
   const best=here.length?here.reduce((a,b)=>dist(b)<dist(a)||(dist(b)===dist(a)&&yDist(b,lp,svg)<yDist(a,lp,svg))?b:a):null;
   if(best&&dist(best)<=14){
+    const key=STY.on?best.ev:uKey(best.ev,best.it);
     if(e.shiftKey&&!STY.on&&SEL.ev>=0&&best.voice===VC.cur){
-      const set=selSet().slice(),k=set.indexOf(best.ev);
+      const set=selSet().slice(),k=set.indexOf(key);
       if(k>=0&&set.length>1){set.splice(k,1);selectEvent(set[set.length-1],set);}
-      else{if(k<0)set.push(best.ev);selectEvent(best.ev,set);}
+      else{if(k<0)set.push(key);selectEvent(key,set);}
       sfx("tick");return;}
-    if(best.voice!==VC.cur)setVoice(best.voice,true);selectEvent(best.ev);}
+    if(best.voice!==VC.cur)setVoice(best.voice,true);selectEvent(key);}
   else if(!e.shiftKey)selectEvent(-1);
   if(STY.on)renderStyleBar();
 }
@@ -5838,7 +5853,7 @@ function selectEvent(idx,set){
   scoreEl.querySelectorAll(".pk-sel").forEach(x=>x.classList.remove("pk-sel"));
   if(idx<0)return;const n=activeNote();const P=parsePiece(n.content);if(P.err)return;
   const on=new Set(SEL.set);
-  scoreElements(P,P.vc).filter(x=>on.has(x.ev)).forEach(x=>x.nodes.forEach(nd=>nd.classList.add("pk-sel")));
+  scoreElements(P,P.vc).filter(x=>on.has(x.ev)||(x.it!=null&&on.has(uKey(x.ev,x.it)))).forEach(x=>x.nodes.forEach(nd=>nd.classList.add("pk-sel")));
 }
 /* when a note on the score is reached: playback starts there */
 function evTime(P,v,idx){
@@ -5853,19 +5868,22 @@ function evTime(P,v,idx){
    first selected, one note at a time (and shrink it again coming back) */
 function selStep(d,extend){
   const n=activeNote();if(!n)return;const P=parsePiece(n.content);if(P.err)return;
-  const ok=i=>!!P.ev[i]&&P.ev[i].k!=="s";
-  const idxs=P.ev.map((e,i)=>i).filter(ok);if(!idxs.length){sfx("error");return;}
-  if(SEL.ev<0||!ok(SEL.ev)){const i=d>0?idxs[0]:idxs[idxs.length-1];selectEvent(i);selFeedback(P,i);return;}
-  let i=SEL.ev;do{i+=d;}while(i>=0&&i<P.ev.length&&!ok(i));
-  if(i<0||i>=P.ev.length){sfx("error");return;}
-  if(extend){const a=SEL.anchor>=0&&ok(SEL.anchor)?SEL.anchor:SEL.ev,lo=Math.min(a,i),hi=Math.max(a,i);
+  /* in Styling, beams belong to whole events; elsewhere every note counts, a tuplet's one by one */
+  const idxs=STY.on?P.ev.map((e,i)=>i).filter(i=>P.ev[i].k!=="s"):unitsOf(P.ev);if(!idxs.length){sfx("error");return;}
+  const at=idxs.indexOf(SEL.ev);
+  if(SEL.ev<0||at<0){const i=d>0?idxs[0]:idxs[idxs.length-1];selectEvent(i);selFeedback(P,i);return;}
+  const j=at+d;if(j<0||j>=idxs.length){sfx("error");return;}
+  const i=idxs[j];
+  if(extend){const a=SEL.anchor>=0&&idxs.includes(SEL.anchor)?SEL.anchor:SEL.ev,lo=Math.min(a,i),hi=Math.max(a,i);
     SEL.anchor=a;selectEvent(i,idxs.filter(k=>k>=lo&&k<=hi));}
   else selectEvent(i);
   selFeedback(P,i);
 }
 function selFeedback(P,i){
-  const e=P.ev[i];
-  if(!PB.playing){const t=evTime(P,P.vc,i);if(t!=null)seekTo(t);
+  const e=uGet(P.ev,i)||P.ev[uEv(i)];if(!e)return;
+  if(!PB.playing){let t=null;
+    if(uIt(i)!=null&&e.r&&e.r.length){if(!PB.events.length)buildHighlightEvents();const pe=PB.events.find(x=>e.r.some(([a,b])=>x.sc>=a&&x.sc<b));if(pe)t=pe.t;}
+    if(t==null)t=evTime(P,P.vc,uEv(i));if(t!=null)seekTo(t);
     const ps=e.k==="n"?[e]:e.k==="c"?e.notes:[];if(ps.length)auditionNotes(ps.map(q=>({pitch:pitchMidi(q)})));}
   {const nd=scoreEl.querySelector(".pk-sel");if(nd&&nd.scrollIntoView)nd.scrollIntoView({block:"nearest",inline:"nearest"});}
   if(STY.on)renderStyleBar();
@@ -6204,7 +6222,7 @@ function renderDynPop(){
     return;
   }
   let cur=NT.on?DYN.pend:null;
-  if(!NT.on&&SEL.ev>=0){const P=parsePiece(activeNote().content);if(!P.err&&P.ev[SEL.ev])cur=dynOf(P.ev[SEL.ev]);}
+  if(!NT.on&&SEL.ev>=0){const P=parsePiece(activeNote().content);if(!P.err&&uGet(P.ev,SEL.ev))cur=dynOf(uGet(P.ev,SEL.ev));}
   $("popDyn").innerHTML=`<div class="pop-title">DYNAMICS</div>
     <div class="dyn-grid">${DYNS.map(d=>`<button type="button" class="dyn-b${d===cur?" on":""}" data-d="${d}" aria-pressed="${d===cur}">${d}</button>`).join("")}</div>
     <div class="pop-title">HAIRPINS</div>
@@ -6217,7 +6235,8 @@ function openDynPop(anchor){
   DYN.target=null;renderDynPop();openPop(pop,anchor,"left");refitPop(pop);sfx("tap");
 }
 function setDynOn(v,idx,d){
-  return editVoice(v,ev=>{const e=ev[idx];if(!e||e.k==="s"||e.k==="g")return null;ev[idx]={...e,pre:withDyn(e.pre,d)};return ev;});
+  return editVoice(v,ev=>{if(uIt(idx)==null&&ev[idx]&&ev[idx].k==="t")idx=uKey(idx,0);
+    const e=uGet(ev,idx);if(!e||e.k==="s"||e.k==="g")return null;uPut(ev,idx,{...e,pre:withDyn(e.pre,d)});return ev;});
 }
 function pressDyn(d){
   if(!activeNote())return;
@@ -6231,14 +6250,14 @@ function pressDyn(d){
     toast(DYN.pend?`${d} goes on the next note you write`:"No dynamic",{icon:IC.music,dur:1400});return;
   }
   if(SEL.ev<0){toast("Tap a note on the score first, or turn on Notate",{icon:IC.info,dur:2200});sfx("error");return;}
-  const P=parsePiece(activeNote().content);if(P.err||!P.ev[SEL.ev])return;
+  const P=parsePiece(activeNote().content);if(P.err||!uGet(P.ev,SEL.ev))return;
   if(selSet().length>1){
-    const idxs=selSet().filter(i=>{const x=P.ev[i];return x&&x.k!=="s"&&x.k!=="g";});
-    const all=idxs.every(i=>dynOf(P.ev[i])===d),ev=P.ev.slice();
-    idxs.forEach(i=>{ev[i]={...ev[i],pre:withDyn(ev[i].pre,all?null:d)};});
+    const idxs=selSet().filter(i=>{const x=uGet(P.ev,i);return x&&x.k!=="s"&&x.k!=="g"&&x.k!=="t";});
+    const all=idxs.every(i=>dynOf(uGet(P.ev,i))===d),ev=P.ev.slice();
+    idxs.forEach(i=>{const x=uGet(ev,i);uPut(ev,i,{...x,pre:withDyn(x.pre,all?null:d)});});
     if(editPiece(null,()=>ev)){reselect(SEL.ev);sfx(all?"tap":"tick");}
     return;}
-  const has=dynOf(P.ev[SEL.ev])===d,keep=SEL.ev;
+  const has=dynOf(uGet(P.ev,SEL.ev))===d,keep=SEL.ev;
   if(setDynOn(VC.cur,keep,has?null:d)){reselect(keep);sfx(has?"tap":"tick");}
 }
 
@@ -6247,7 +6266,8 @@ function pressDyn(d){
 function spansOf(ev){
   const out=[],open={cresc:[],dim:[],slur:[]};
   ev.forEach((e,i)=>{
-    const t=preToks(e.pre);
+    const t=e.k==="t"?preToks(e.pre).concat(...e.items.map(x=>preToks(x.pre))):preToks(e.pre);
+    if(e.k==="t")e={sl:(e.sl||0)+e.items.reduce((a,x)=>a+(x.sl||0),0)};
     for(const k of ["cresc","dim"]){if(t.includes(HP_TOK[k][1])&&open[k].length)out.push({kind:k,s:open[k].pop(),e:i});if(t.includes(HP_TOK[k][0]))open[k].push(i);}
     t.forEach(x=>{if(x==="(")open.slur.push(i);});
     for(let j=0;j<(e.sl||0);j++)if(open.slur.length)out.push({kind:"slur",s:open.slur.pop(),e:i});
@@ -6259,7 +6279,7 @@ function tidySpans(ev){
   if(!ev.some(e=>e.sl||/[(<>]/.test(e.pre||"")))return ev;
   const st={},en={};spansOf(ev).forEach(x=>{st[x.s+x.kind]=(st[x.s+x.kind]||0)+1;en[x.e+x.kind]=(en[x.e+x.kind]||0)+1;});
   return ev.map((e,i)=>{
-    if(e.k==="s"||e.k==="g")return e;
+    if(e.k==="s"||e.k==="g"||e.k==="t")return e;
     let t=preToks(e.pre),changed=false;
     const keepN=(tok,n)=>{t=t.filter(x=>{if(x!==tok)return true;if(n>0){n--;return true;}changed=true;return false;});};
     keepN("(",st[i+"slur"]||0);
@@ -8085,7 +8105,7 @@ function flushSave(){if(saveT){clearTimeout(saveT);saveT=null;persist();}}
 function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} tunes · ${folders.length} folders · ${kb} KB`;
-  $("setStats").textContent=`Pickup v2.5 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
+  $("setStats").textContent=`Pickup v2.6 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
 }
 function updateCounts(){
   const n=activeNote();
@@ -8282,6 +8302,7 @@ function newNote(){
       const n={id:uid(),file,content:NEW_TUNE(fileStem(file)),created:now(),updated:now(),pinned:false,order:minOrder()-1,folderId:fid};
       notes.unshift(n);
       ui.query="";searchEl.value="";
+      if(VC.cur!==1)setVoice(1,true);
       openNote(n.id,{silent:true});
       sfx("create");
     }});
