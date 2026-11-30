@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v2.0
+  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v2.1
   ─────────────────────────────────────────────────────────────
   Built on the codeABC skeleton: the same themes, typefaces, settings, PDF export and GitHub sync
   (up to three repositories). One view only: the score, with tablature in the tuning you choose.
@@ -1126,6 +1126,9 @@ html[data-theme^="neuro-"] #score .abc-sel .abcjs-notehead[data-pc],html[data-th
 .nb-pill.tup.on{border-style:solid;background:var(--accent);color:var(--on-accent);}
 #popTup{width:300px;}
 #popDyn{width:300px;}
+/* text sizes are set by x-height, not em: typefaces with small lower-case letters are scaled up to match */
+body,body *{font-size-adjust:.6 !important;}
+#score,#score *,#piano *,#fbNeck *,.dyn-b,.art-t,.oct-dial svg *{font-size-adjust:none !important;}
 .oct-dial{flex:none;display:inline-flex;align-items:center;gap:6px;height:46px;padding:0 10px;border:1px solid var(--border);border-radius:23px;background:var(--raised);color:var(--text);cursor:pointer;font:inherit;}
 .oct-dial:hover{border-color:var(--accent);}
 .od-end{font-size:12px;font-weight:700;color:var(--muted);width:8px;text-align:center;}
@@ -1400,7 +1403,7 @@ input.so-num:focus{border-color:var(--accent);}
 <div id="app" data-mode="score" class="sb-closed">
   <aside id="sidebar" aria-label="Tunes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v2.0">v2.0</span></div>
+      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v2.1">v2.1</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1754,7 +1757,7 @@ input.so-num:focus{border-color:var(--accent);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all tunes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">Pickup v2.0 · tunes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">Pickup v2.1 · tunes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -2110,7 +2113,7 @@ function scopeNotes(){
    copy in IndexedDB so it opens instantly and works offline; changes are committed back in
    batches (one commit per pause), and edits made elsewhere are merged in on every sync. */
 const GH_KEY="pickup.github",GH_SESSION="pickup.session",LEGACY_KEY="pickup.legacy";
-const APP_VERSION="v2.0";
+const APP_VERSION="v2.1";
 let ghCfg=(()=>{try{return{auto:true,delay:4,...JSON.parse(localStorage.getItem(GH_KEY)||"{}")};}catch(e){return{auto:true,delay:4};}})();
 const GH={db:null,linked:false,base:{},dirs:[],files:{},head:null,tree:null,pendingAssets:[],assets:new Map(),
   syncing:false,again:false,timer:null,online:true,error:"",lastSync:0,saveT:null};
@@ -7026,9 +7029,13 @@ async function play(){
   if(!(await ensureLayers(perf)))return;
   if(PB.playing)return;
   if(!PB.chain)PB.chain=buildChain(AC);else setChainLevels(PB.chain);
-  /* notating: play from the cursor, or from the note just tapped (a pause and play again resumes) */
-  if(NT.on&&NT.fresh){NT.fresh=false;const n=activeNote(),P=n&&parsePiece(n.content);
-    if(P&&!P.err){const t=NT.tapEv?evTime(P,NT.tapEv.v,NT.tapEv.ev):evTime(P,P.vc,clamp(NT.cur,0,P.ev.length));PB.pos=t!=null?t:0;}}
+  /* notating: always play from the cursor line, and a pause comes back to it */
+  PB.ntStart=null;
+  if(NT.on){const n=activeNote(),P=n&&parsePiece(n.content);
+    if(P&&!P.err){const g=TUP.on&&P.ev[TUP.idx];let t=null;
+      if(g&&g.k==="t"){const it=g.items[Math.min(TUP.fill,g.items.length-1)];if(it&&it.r&&it.r.length){if(!PB.events.length)buildHighlightEvents();const pe=PB.events.find(x=>it.r.some(([a,b])=>x.sc>=a&&x.sc<b));if(pe)t=pe.t;}}
+      if(t==null)t=evTime(P,P.vc,clamp(NT.cur,0,P.ev.length));
+      PB.pos=t!=null?t:0;PB.ntStart=PB.pos;}}
   if(PB.pos>=perf.total-.01)PB.pos=0;
   buildHighlightEvents();
   let lead=.09;
@@ -7083,6 +7090,8 @@ function silence(fast){
 function pause(){
   if(!PB.playing)return;
   PB.pos=Math.min(curPos(),PB.perf?PB.perf.total:0);
+  /* notating: back to the line it started from */
+  if(NT.on&&PB.ntStart!=null){PB.pos=PB.ntStart;clearLit();}
   PB.playing=false;clearInterval(PB.timer);silence();
   syncPlayUI();paintPosition(PB.pos,true);
 }
@@ -7148,6 +7157,8 @@ function paintPosition(pos,force){
   if(i===PB.evIdx&&!force)return;
   PB.evIdx=i;
   if(!PB.playing&&pos===0){clearLit();markPlayLine(-1);return;}
+  /* a selected note marks the place itself: the playback highlight (every voice sounding then) stays off */
+  if(!PB.playing&&!NT.on&&SEL.ev>=0){clearLit();return;}
   const ev=PB.events[i];
   if(!ev)return;
   clearLit();
@@ -7555,7 +7566,7 @@ function flushSave(){if(saveT){clearTimeout(saveT);saveT=null;persist();}}
 function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} tunes · ${folders.length} folders · ${kb} KB`;
-  $("setStats").textContent=`Pickup v2.0 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
+  $("setStats").textContent=`Pickup v2.1 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
 }
 function updateCounts(){
   const n=activeNote();

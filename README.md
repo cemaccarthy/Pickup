@@ -1,4 +1,4 @@
-# Pickup · v2.0
+# Pickup · v2.1
 
 Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 36 themes (Neuro-Chroma Light and Dark among them), 24 typefaces (monospaced, sans serif, rounded and serif, Comfortaa among them), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
@@ -10,7 +10,7 @@ This is a testing version. You can link repositories, make and organise pieces, 
 Pickup has no separate Write and Score pages. Each piece opens as its score, with tablature when **TAB** is on.
 
 ## Notate
-**Play while notating** starts at the cursor line. If you've just tapped a note, it starts from that note instead. Pausing and pressing Play again carries on from where it stopped.
+**Play while notating** always starts at the cursor line. Pausing brings the playback straight back to that line, ready to play it again.
 
 **Notate** is at the bottom left of the screen whenever a piece is open (or press **⌘E**). The button stays pressed in, and a piano appears below it.
 
@@ -152,6 +152,7 @@ The tablature stays six-string guitar tab whichever sound you pick. `%%instrumen
 ## Settings: View and reset
 - **View → Between systems** spaces each staff-and-tab system from the next.
 - **View → Staff to tab** sets the distance between a staff and its own tablature.
+- Text throughout Pickup is sized by each typeface's x-height, so typefaces with small lower-case letters (Comfortaa, Quicksand, the serifs) read as large as the rest.
 - Both sliders go from 50% to 200% in steps of 5%. They apply on screen and in PDFs. **Back to 100%** resets them.
 - **Score → Reset all settings** puts every setting back the way Pickup first came: theme, typeface, score, sound, spacing, PDF and notation. Your tunes and GitHub links are kept. The toast has **Undo**.
 
