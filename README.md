@@ -1,4 +1,4 @@
-# Pickup · v1.6
+# Pickup · v1.7
 
 Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 34 themes, nine typefaces (monospaced, sans serif and serif), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
@@ -54,7 +54,7 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
   | **L** | Let ring |
   | **Q** | Grace note |
 - **⌫** deletes the note or rest before the cursor.
-- **Voice 1, 2, 3** choose which voice you're writing, all on the one staff. Switching voice keeps your place in the music. While notating, tapping above or below another voice's note starts the voice you're writing at that point, so a second voice can come in halfway through. Voice 1's stems point up and voice 2's down. While notating, each voice's notes are drawn in its own colour from the theme. Outside Notate they're all the usual colour. Outside Notate, tapping a note in any voice selects it.
+- **Voice 1, 2, 3** choose which voice you're writing, all on the one staff. Switching voice keeps your place in the music. While notating, tapping above or below another voice's note starts the voice you're writing at that point, so a second voice can come in halfway through. Stems point up for voice 1 and down for the others only in measures where two or more voices play; a measure with one voice has normal stems. While notating, each voice's notes are drawn in its own colour from the theme. Outside Notate they're all the usual colour. Outside Notate, tapping a note in any voice selects it.
 - **Tuplet** (next to Insert rest) asks for the kind (duplet, triplet, quadruplet, quintuplet, sextuplet or septuplet), then the note length (minim down to hemidemisemiquaver). The tuplet goes in as rests, and the notes you play next fill it. Press Tuplet again to stop early.
 
 ## Keyboard or fretboard
@@ -95,6 +95,15 @@ Tap a bar line on the score for its menu:
 
   Notes written into an empty measure fill it up, so the music after it doesn't move.
 
+## Styling: beams
+The palette button in the top bar opens the styling screen. Only the score, the list of pieces and the title stay on screen.
+
+1. Choose **Join beams** or **Split beams**.
+2. Tap a quaver (or shorter note).
+3. Choose a direction: **Left**, **Right** or **Both**. Pickup joins or splits that note's beam on that side.
+
+**Voice** (bottom left) chooses whose notes you're tapping. **Done** (bottom right) brings everything back.
+
 ## Muting voices
 **Mute 1 2 3** in the player silences any voice in playback, and in .wav exports. Each button is underlined in its voice's colour.
 
@@ -117,6 +126,7 @@ The bar under the player has staccato, staccatissimo, tenuto, accent, marcato an
 - In voice 2, the guitar markings (H, P, P.M. and so on) go below the staff.
 
 ## On iPhone
+- The menus fold away: only the title row shows until you tap the **⌄** button at its right, which brings the other menus down (and tapping it again folds them away).
 - Every button shows its full name.
 - The top bar has two rows: the title, then **Tuning**, **Guitar** and **TAB**.
 - The score bar has two rows of buttons.

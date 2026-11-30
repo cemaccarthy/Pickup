@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v1.6
+  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v1.7
   ─────────────────────────────────────────────────────────────
   Built on the codeABC skeleton: the same themes, typefaces, settings, PDF export and GitHub sync
   (up to three repositories). One view only: the score, with tablature in the tuning you choose.
@@ -1020,10 +1020,40 @@ html.paper #score .tab-knock{fill:var(--paper,#fff);}
   #app.notating .nb-tools{grid-template-areas:"notate notate ins tup del" "note rest chord voice voice" "mode mode mode mode mode";}
   #app.notating #nbChord{grid-area:chord;justify-self:start;height:40px;}
 }
+
+/* ---------- Pickup v1.7: styling screen ---------- */
+#stylebar,#stylefoot{display:none;}
+#app.styling #topbar>*:not(#btnMenu):not(.tblock):not(#btnStyle){display:none !important;}
+#app.styling #btnStyle{display:none !important;}
+#app.styling #scorebar,#app.styling #transport,#app.styling #artbar,#app.styling #notebar,#app.styling #statusbar,#app.styling #formatbar{display:none !important;}
+#app.styling #stylebar{display:flex;flex-direction:column;gap:8px;padding:8px 14px 10px;border-bottom:1px solid var(--border);background:var(--panel);animation:nbIn .2s ease;}
+#app.styling #stylefoot{display:flex;align-items:center;gap:10px;padding:8px 12px calc(8px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--panel);}
+#stylebar .pop-title{padding:0;}
+.sty-mode{display:grid;grid-template-columns:1fr 1fr;gap:4px;max-width:420px;background:var(--raised);border:1px solid var(--border);border-radius:11px;padding:3px;}
+.sty-mode button{height:34px;border-radius:8px;font-size:12px;font-weight:700;color:var(--muted);}
+.sty-mode button.on{background:var(--accent);color:var(--on-accent);}
+.sty-dirs{display:flex;gap:8px;flex-wrap:wrap;}
+.sty-dir{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:78px;padding:6px 10px;border:1px solid var(--border);border-radius:10px;background:var(--raised);color:var(--text);font-size:10.5px;}
+.sty-dir:hover{border-color:var(--accent);}
+.sty-dir:active{transform:scale(.96);background:var(--sel);}
+.sty-dir svg{height:30px;width:auto;}
+.sty-hint{font-size:11px;color:var(--muted);}
+#styDone{height:38px;padding:0 22px;}
+#stylefoot #styVoices{order:0;} #stylefoot .spacer{order:1;flex:1;} #stylefoot #styDone{order:2;}
+#btnMenus{display:none;}
+@media (max-width:639.98px){
+  /* iPhone: only the title row shows; the chevron brings the other menus down */
+  #btnMenus{display:flex;order:5;}
+  #btnMenus svg{transition:transform .2s;}
+  #app.menus-open #btnMenus svg{transform:rotate(180deg);}
+  #btnStyle{order:3;}
+  #app:not(.menus-open) #btnTuning,#app:not(.menus-open) #btnInst,#app:not(.menus-open) #btnTab{display:none !important;}
+  #app:not(.menus-open) #topbar::after{display:none;}
+  #app:not(.menus-open) #scorebar,#app:not(.menus-open) #transport,#app:not(.menus-open) #artbar{display:none !important;}
+  #app.menus-open.notating #artbar{display:flex !important;}
+  .sty-dir{min-width:0;flex:1;}
+}
 /* ---------- Pickup: voice colours, mute ---------- */
-#score.vcol .abcjs-v0:is(.abcjs-note,.abcjs-beam-elem,.abcjs-slur,.abcjs-tie,.abcjs-triplet){color:var(--vc0);}
-#score.vcol .abcjs-v1:is(.abcjs-note,.abcjs-beam-elem,.abcjs-slur,.abcjs-tie,.abcjs-triplet){color:var(--vc1);}
-#score.vcol .abcjs-v2:is(.abcjs-note,.abcjs-beam-elem,.abcjs-slur,.abcjs-tie,.abcjs-triplet){color:var(--vc2);}
 #app.notating .nb-voices button{position:relative;}
 #app.notating .nb-voices button::after{content:"";position:absolute;left:50%;bottom:3px;width:12px;height:3px;margin-left:-6px;border-radius:2px;background:var(--vdot,transparent);}
 .tp-mute{display:inline-flex;align-items:center;gap:3px;margin-left:auto;}
@@ -1253,7 +1283,7 @@ input.so-num:focus{border-color:var(--accent);}
 <div id="app" data-mode="score" class="sb-closed">
   <aside id="sidebar" aria-label="Tunes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v1.6">v1.6</span></div>
+      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v1.7">v1.7</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1313,10 +1343,19 @@ input.so-num:focus{border-color:var(--accent);}
       <button id="btnMix" class="ib mixbtn" type="button" aria-label="Voices: volume, mute and solo" title="Voices — volume, mute and solo for each voice"><span id="mixIco"></span><span>VOICES</span></button>
       <button id="btnInfo" class="ib" aria-label="Keyboard shortcuts" title="Keyboard shortcuts (⌘I)"></button>
       <button id="btnPdf" class="ib" aria-label="Export sheet music as PDF" title="Export sheet music as PDF (⌘⇧P)"></button>
+      <button id="btnStyle" class="ib" type="button" aria-label="Styling" title="Styling: join or split beams"></button>
       <button id="btnSettings" class="ib" aria-label="Settings" title="Settings"></button>
+      <button id="btnMenus" class="ib" type="button" aria-label="Show the menus" aria-expanded="false" title="Show the menus"></button>
       <button id="btnSound" class="ib" data-sfx aria-label="Toggle interface sounds" title="Interface sounds on/off"></button>
       <button id="btnMore" class="ib" aria-label="Tune actions" title="Tune actions"></button>
     </header>
+
+    <div id="stylebar" aria-label="Styling">
+      <div class="pop-title">BEAMS</div>
+      <div id="styMode" class="sty-mode" role="radiogroup"><button type="button" role="radio" data-bm="join" class="on">Join beams</button><button type="button" role="radio" data-bm="split">Split beams</button></div>
+      <div id="styDirs" class="sty-dirs"></div>
+      <div id="styHint" class="sty-hint"></div>
+    </div>
 
     <div id="scorebar" aria-label="Score">
       <button id="btnScoreOpts" class="sbar-btn" type="button" title="Title, composer, arranger, tempo, key, time signature and pickup"><span id="scoreOptsIco"></span><span class="sbl">Score options</span><span class="sbs">Score</span></button>
@@ -1457,6 +1496,12 @@ input.so-num:focus{border-color:var(--accent);}
       </div>
     </div>
 
+    <div id="stylefoot">
+      <div class="nb-voices" id="styVoices" role="radiogroup" aria-label="Voice to style"><span>Voice</span><button type="button" role="radio" data-voice="1">1</button><button type="button" role="radio" data-voice="2">2</button><button type="button" role="radio" data-voice="3">3</button></div>
+      <span class="spacer"></span>
+      <button id="styDone" class="primary" type="button">Done</button>
+    </div>
+
     <footer id="statusbar">
       <span class="st-left">
         <span id="saveDot"></span><span id="saveText">saved</span>
@@ -1576,7 +1621,7 @@ input.so-num:focus{border-color:var(--accent);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all tunes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">Pickup v1.6 · tunes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">Pickup v1.7 · tunes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -1651,6 +1696,8 @@ const fmtTime=s=>{s=Math.max(0,s||0);const m=Math.floor(s/60),r=Math.floor(s%60)
 const I=(p,extra="")=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${extra}>${p}</svg>`;
 const IC={
   minus:I('<path d="M5 12h14"/>'),
+  palette:I('<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="14.5" cy="7" r="1.2" fill="currentColor"/><circle cx="17" cy="10.5" r="1.2" fill="currentColor"/>'),
+  chevD:I('<path d="m6 9 6 6 6-6"/>'),
   bksp:I('<path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m12 9 6 6M18 9l-6 6"/>'),
   chevR:I('<path d="m10 6 6 6-6 6"/>'),
   star:'<svg viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3.6l2.55 5.2 5.75.84-4.16 4.05.98 5.72L12 16.7l-5.12 2.7.98-5.72L3.7 9.64l5.75-.84z"/></svg>',
@@ -1911,7 +1958,7 @@ function scopeNotes(){
    copy in IndexedDB so it opens instantly and works offline; changes are committed back in
    batches (one commit per pause), and edits made elsewhere are merged in on every sync. */
 const GH_KEY="pickup.github",GH_SESSION="pickup.session",LEGACY_KEY="pickup.legacy";
-const APP_VERSION="v1.6";
+const APP_VERSION="v1.7";
 let ghCfg=(()=>{try{return{auto:true,delay:4,...JSON.parse(localStorage.getItem(GH_KEY)||"{}")};}catch(e){return{auto:true,delay:4};}})();
 const GH={db:null,linked:false,base:{},dirs:[],files:{},head:null,tree:null,pendingAssets:[],assets:new Map(),
   syncing:false,again:false,timer:null,online:true,error:"",lastSync:0,saveT:null};
@@ -3464,7 +3511,7 @@ function syncInstUI(){
    annotations under the staff; a position map turns every character position abcjs reports
    back into a position in your own text. */
 const SWING_MARK="%\u200b";   /* marks a %%swing line once abcjs no longer sees it */
-const PED_RX=/!caesura!|\+caesura\+|!-!|!ped(-up)?!|\+ped(-up)?\+|!pizz!|\+pizz\+|!arco!|\+arco\+|^%%instrument\b[^\n]*/gim;
+const PED_RX=/!pv[123]!|!(?:beam|split)-[lr]!|!caesura!|\+caesura\+|!-!|!ped(-up)?!|\+ped(-up)?\+|!pizz!|\+pizz\+|!arco!|\+arco\+|^%%instrument\b[^\n]*/gim;
 let prepCache={src:null,res:null};
 function prepAbc(src){
   if(prepCache.src===src)return prepCache.res;
@@ -3473,7 +3520,8 @@ function prepAbc(src){
   while(m=PED_RX.exec(src)){
     out+=src.slice(last,m.index);
     let rep,kind,up=false;const t=m[0].toLowerCase();
-    if(t==="!-!"){rep="!tenuto!";kind="ten";}
+    if(/^!(pv[123]|(beam|split)-[lr])!$/.test(t)){rep="";kind="mark";}
+    else if(t==="!-!"){rep="!tenuto!";kind="ten";}
     else if(/caesura/.test(t)){rep='"^//"';kind="caes";}   /* abcjs has no caesura: engraved as // above the staff */
     else if(t.startsWith("%%")){
       /* %%instrument violin → the standard %%MIDI program 40, so abcjs gives that voice the program */
@@ -3799,8 +3847,11 @@ function layoutSystems(root,screen){
       const want=Math.max(ml[4]+gap*2.5,low+gap*1.6);
       const dy=+(want-tabTop).toFixed(2);
       if(Math.abs(dy)<.5)continue;
+      /* overlay voices (&) are engraved after the tab staff: their notes, stems and beams stay with the music */
+      const isMusic=c=>c.matches&&c.matches(".abcjs-note:not(.abcjs-tabNumber),.abcjs-rest,.abcjs-beam-elem,.abcjs-slur,.abcjs-tie,.abcjs-triplet,.abcjs-decoration,.abcjs-annotation,.abcjs-ledger");
       for(let j=i;j<end;j++){
         const c=kids[j],b=c.getBBox();
+        if(isMusic(c))continue;
         if(b.y>=mid-.5)c.setAttribute("transform",((c.getAttribute("transform")||"")+` translate(0 ${dy})`).trim());
         else if(b.y+b.height>mid)moveBelow(c,mid,dy);
       }
@@ -4046,6 +4097,15 @@ function parsePiece(src){
   /* each voice reads its notes in the key it has reached */
   const vk={1:{kacc,kaccA},2:{kacc,kaccA},3:{kacc,kaccA}};
   const vTick=v=>voices[v].reduce((a,e)=>a+e.t,0);
+  /* Pickup writes extra voices as overlays (&) inside each measure, so abcjs only turns stems up
+     and down where two voices really play; files from before (V: lines) are still read */
+  const ovl=!/\[V:\s*\d/.test(body)&&!/^V:\s*\d/m.test(body);
+  let meas=0,measStart=0,inMain=true,mainV=1,curKey={kacc,kaccA};
+  const mchgLocal=()=>{let cur=[mn,md];Object.keys(mchg).map(Number).sort((a,b)=>a-b).forEach(k=>{if(k<=meas)cur=mchg[k];});return cur;};
+  const capLocal=()=>pickup&&meas===0?pickup:128*mchgLocal()[0]/mchgLocal()[1];
+  /* a voice that joins in a later measure: empty space up to where the measure starts */
+  const padTo=(v,T)=>{if(!ovl)return;const c=vTick(v);if(c<T){const ev=voices[v],last=ev[ev.length-1];if(last&&last.k==="s")last.t+=T-c;else ev.push({k:"s",t:T-c,pre:"",r:[[i,i]]});}};
+  const segVoice=v=>{vc=v;vk[vc]={...curKey};state={};padTo(vc,measStart);};
   const BAR_STYLE={"||":"double","|]":"final","[|":"double","|:":"rstart",":|":"rend","::":"rboth",":|:":"rboth",":||:":"rboth",":|]":"rend"};
   let vc=1,i=0,pre="",preS=-1,state={},tup=null,m;
   const at=(rx)=>{rx.lastIndex=i;const r=rx.exec(body);return r&&r.index===i?r:null;};
@@ -4055,6 +4115,7 @@ function parsePiece(src){
     return {letter,oct,alt};};
   /* a note, rest or chord: into the tuplet being read, or onto the voice */
   const put=e=>{
+    padTo(vc,measStart);
     if(tup){tup.items.push(e);if(tup.items.length<tup.r)return;
       const w=tup.items.reduce((a,x)=>a+x.t,0),t=w*tup.q/tup.p;
       if(t!==Math.round(t))return "tuplet";
@@ -4071,11 +4132,16 @@ function parsePiece(src){
     if(m=at(/%[^\n]*/y)){i+=m[0].length;continue;}
     if(m=at(/\[V:\s*(\d+)[^\]]*\]/y)){vc=+m[1];if(!voices[vc])return {err:"voice "+vc};state={};i+=m[0].length;continue;}
     if(lineStart&&(m=at(/V:\s*(\d+)[^\n]*/y))){vc=+m[1];if(!voices[vc])return {err:"voice "+vc};state={};i+=m[0].length;continue;}
-    if(m=at(/\[M:\s*(\d+)\s*\/\s*(\d+)\s*\]/y)){if(vc===1)mchg[bars[1]]=[+m[1],+m[2]];i+=m[0].length;continue;}
-    if(m=at(/\[K:([^\]]*)\]/y)){const n=keySharps(m[1]);vk[vc]={kacc:keyAccs(n),kaccA:keyAccsAbcjs(n)};state={};if(vc===1)kchg[vTick(1)]=n;i+=m[0].length;continue;}
-    if(m=at(/\((\d)(?::(\d)?)?(?::(\d))?/y)){const p=+m[1];tup={p,q:+m[2]||TUP_Q[p]||2,r:+m[3]||p,items:[],pre,s:preS>=0?preS:i};pre="";preS=-1;i+=m[0].length;continue;}
+    if(ovl&&(m=at(/!pv([123])!/y))){if(inMain)mainV=+m[1];segVoice(+m[1]);i+=m[0].length;continue;}
+    if(ovl&&(m=at(/&/y))){inMain=false;segVoice(Math.min(3,vc+1));i+=m[0].length;continue;}
+    if(m=at(/\[M:\s*(\d+)\s*\/\s*(\d+)\s*\]/y)){if(ovl?inMain:vc===1)mchg[ovl?meas:bars[1]]=[+m[1],+m[2]];i+=m[0].length;continue;}
+    if(m=at(/\[K:([^\]]*)\]/y)){const n=keySharps(m[1]);vk[vc]={kacc:keyAccs(n),kaccA:keyAccsAbcjs(n)};state={};
+      if(ovl){if(inMain){padTo(vc,measStart);kchg[vTick(vc)]=n;curKey={...vk[vc]};}}else if(vc===1)kchg[vTick(1)]=n;
+      i+=m[0].length;continue;}
+    if(m=at(/\((\d)(?::(\d)?)?(?::(\d))?/y)){padTo(vc,measStart);const p=+m[1];tup={p,q:+m[2]||TUP_Q[p]||2,r:+m[3]||p,items:[],pre,s:preS>=0?preS:i};pre="";preS=-1;i+=m[0].length;continue;}
     if(m=at(/\{([^}]*)\}/y)){
       const ns=[...m[1].matchAll(/(\^{1,2}|_{1,2}|=)?([A-Ga-g])([,']*)/g)].map(x=>noteOf(x[1],x[2],x[3],null));
+      padTo(vc,measStart);
       if(ns.length)voices[vc].push({k:"g",notes:ns,t:0,pre:"",r:[[i,i+m[0].length]]});
       i+=m[0].length;continue;}
     if(m=at(/"[^"]*"|![^!\n]*!|\./y)){if(preS<0)preS=i;pre+=m[0].replace(TXT_ARTS,'"^$2"');i+=m[0].length;continue;}
@@ -4083,9 +4149,16 @@ function parsePiece(src){
       state={};
       /* a bar line's style is kept with the bar line: after measure k it is bar line k+1; a start
          repeat before any music is bar line 0 */
-      const atStart=!voices[vc].length&&bars[vc]===0&&m[0]==="|:";
-      if(vc===1){const st=BAR_STYLE[m[0]];if(st)bstyle[atStart?0:bars[1]+1]=st;}
-      if(!atStart)bars[vc]++;
+      if(ovl){
+        const atStart=meas===0&&![1,2,3].some(v=>voices[v].length)&&m[0]==="|:";
+        {const st=BAR_STYLE[m[0]];if(st)bstyle[atStart?0:meas+1]=st;}
+        if(!atStart){padTo(vc,measStart+capLocal());measStart+=capLocal();meas++;bars[1]=meas;}
+        inMain=true;mainV=1;vc=1;vk[1]={...curKey};
+      }else{
+        const atStart=!voices[vc].length&&bars[vc]===0&&m[0]==="|:";
+        if(vc===1){const st=BAR_STYLE[m[0]];if(st)bstyle[atStart?0:bars[1]+1]=st;}
+        if(!atStart)bars[vc]++;
+      }
       i+=m[0].length;continue;}
     let e=null;
     if(m=at(/\[([\^_=A-Ga-g,'\d\/]+)\](\d*\/*\d*)(-?)/y)){
@@ -4141,18 +4214,19 @@ function lineSizes(n){
   const lines=Math.max(1,Math.ceil(n/4)),base=Math.floor(n/lines),extra=n%lines;
   return Array.from({length:lines},(_,i)=>base+(i<extra?1:0));
 }
-function writeVoice(P,ev,vnum,mchg,kchg,N){
+function writeVoice(P,ev,vnum,mchg,kchg,N,ovl){
   const {unit}=P;let kacc=P.kacc,kaccA=P.kaccA||kacc;
-  const done=[];let cur="",pos=0,state={},stateA={},prevShort=false,prevBeat=-1,grace="";
+  const done=[];let cur="",pos=0,state={},stateA={},prevShort=false,prevBeat=-1,grace="",prevJR=false,prevSR=false;
   /* key changes, in time order: each is written (and used for accidentals) when the music reaches it */
   const keys=Object.keys(kchg||{}).map(Number).sort((a,b)=>a-b).map(t=>({t,n:kchg[t]}));let ki=0;
   const now=()=>boundaryTick(P,done.length,mchg)+pos;
-  const keyCheck=()=>{const T=now();while(ki<keys.length&&keys[ki].t<=T){const n=keys[ki].n;cur+=` [K:${keyField(n)}]`;kacc=keyAccs(n);kaccA=keyAccsAbcjs(n);state={};stateA={};prevShort=false;ki++;}};
+  /* in an overlay (&) abcjs keeps the piece's first key, so there accidentals are written against that */
+  const keyCheck=()=>{const T=now();while(ki<keys.length&&keys[ki].t<=T){const n=keys[ki].n;cur+=` [K:${keyField(n)}]`;kacc=keyAccs(n);if(!ovl)kaccA=keyAccsAbcjs(n);state={};stateA={};prevShort=false;ki++;}};
   /* empty space up to the end of the bar, broken where a key changes */
   const pad=()=>{while(pos<cap()){keyCheck();const T=now(),end=T+cap()-pos;const nx=ki<keys.length&&keys[ki].t<end?keys[ki].t:end;cur+=" x"+lenText(nx-T,unit);pos+=nx-T;}endBar();};
   const cap=()=>capAt(P,done.length,mchg),beat=()=>beatAt(P,done.length,mchg);
   const lead=()=>done.length===0&&P.pickup?capAt(P,1,mchg)-P.pickup:0;
-  const endBar=()=>{done.push(cur.trim());cur="";pos=0;state={};stateA={};prevShort=false;};
+  const endBar=()=>{done.push(cur.trim());cur="";pos=0;state={};stateA={};prevShort=false;prevJR=false;prevSR=false;};
   /* an accidental is written when the reader needs one (key and bar so far) or abcjs does */
   const accText=e=>{const key=e.letter+e.oct,c=state[key]!=null?state[key]:kacc[e.letter],cA=stateA[key]!=null?stateA[key]:kaccA[e.letter];
     if(e.alt===c&&e.alt===cA)return"";state[key]=e.alt;stateA[key]=e.alt;return e.alt===0?"=":e.alt>0?"^".repeat(e.alt):"_".repeat(-e.alt);};
@@ -4178,12 +4252,18 @@ function writeVoice(P,ev,vnum,mchg,kchg,N){
       parts.forEach((t,pi)=>{
         const short=(e.k==="n"||e.k==="c")&&t<32,bt=Math.floor((pos+lead())/beat());
         {const before=cur.length;keyCheck();if(cur.length!==before)prevShort=false;}
-        cur+=(short&&prevShort&&bt===prevBeat&&pos>0&&!grace)?"":" ";
+        /* beams follow the beat, unless a note says to join or split them */
+        const jL=first&&(/!beam-l!/.test(e.pre||"")||prevJR),sL=first&&(/!split-l!/.test(e.pre||"")||prevSR);
+        const join=short&&prevShort&&pos>0&&!grace&&!sL&&(jL||bt===prevBeat);
+        cur+=join?"":" ";
         if(first){cur+=preOf(e.pre)+grace;grace="";}
         cur+=item(e,t);
         const more=pi<parts.length-1||rem-take>0;
         if((e.k==="n"||e.k==="c")&&(more||(e.tie&&rem-take<=0&&pi===parts.length-1)))cur+="-";
-        prevShort=short;prevBeat=bt;pos+=t;first=false;
+        prevShort=short;prevBeat=bt;pos+=t;
+        prevJR=pi===parts.length-1&&rem-take<=0&&/!beam-r!/.test(e.pre||"");prevSR=pi===parts.length-1&&rem-take<=0&&/!split-r!/.test(e.pre||"");
+        if(!(pi===parts.length-1&&rem-take<=0))prevJR=prevSR=false;
+        first=false;
       });
       rem-=take;
       if(pos>=cap())endBar();
@@ -4205,15 +4285,27 @@ function writeBody(P,x,ex){
   let meas=vs.map(v=>writeVoice(P,V[v]||[],v,mchg,kchg,0));
   const N=Math.max(P.measures||4,...meas.map(a=>a.length));
   meas=vs.map(v=>writeVoice(P,V[v]||[],v,mchg,kchg,N));
+  const measOv=multi?vs.map(v=>writeVoice(P,V[v]||[],v,mchg,kchg,N,true)):meas;
   const tok=b=>b>=N?BAR_TOK[bst.end||"final"]||"|]":BAR_TOK[bst[b]||"single"]||"|";
   /* a new time signature opens its measure, in every voice */
   meas.forEach(a=>Object.keys(mchg).forEach(k=>{const i=+k;if(i<a.length)a[i]=`[M:${mchg[k][0]}/${mchg[k][1]}] `+a[i];}));
+  /* each measure: the voice(s) with music in it; voice 1 carries it unless only another voice plays,
+     and the others join as overlays (&), so stems point up and down only where voices share a measure */
+  const hasMusic=t=>/[A-Ga-gz\[{(]/.test(String(t).replace(/\[[KM]:[^\]]*\]/g,"").replace(/![^!]*!/g,"").replace(/"[^"]*"/g,"").replace(/x[\d\/]*/g,""));
+  const strip=t=>String(t).replace(/\[[KM]:[^\]]*\]\s*/g,"").trim();
+  const measure=j=>{
+    if(!multi)return meas[0][j];
+    const withMusic=vs.filter((v,vi)=>hasMusic(meas[vi][j]));
+    const main=withMusic.includes(1)||withMusic.length!==1?1:withMusic[0];
+    let t=main===1?meas[0][j]:`!pv${main}! `+meas[vs.indexOf(main)][j];
+    withMusic.filter(v=>v!==main).forEach(v=>{t+=` & !pv${v}! `+strip(measOv[vs.indexOf(v)][j]);});
+    return t;
+  };
   let out="",i=0;
   lineSizes(N).forEach(sz=>{
-    vs.forEach((v,vi)=>{
-      let row=(multi?`[V:${v}] `:"")+(i===0&&(bst[0]==="rstart"||bst[0]==="jstart")?"|: ":"");
-      for(let j=i;j<i+sz;j++)row+=meas[vi][j]+" "+tok(j+1)+(j<i+sz-1?" ":"");
-      out+=row+"\n";});
+    let row=i===0&&(bst[0]==="rstart"||bst[0]==="jstart")?"|: ":"";
+    for(let j=i;j<i+sz;j++)row+=measure(j)+" "+tok(j+1)+(j<i+sz-1?" ":"");
+    out+=row+"\n";
     i+=sz;
   });
   return out;
@@ -4228,11 +4320,7 @@ function composePiece(P,x,ex){
   /* the bar line styles abcjs can't draw itself */
   {const extra=Object.keys(bst).filter(k=>/^(dotted|jstart|jend)$/.test(bst[k])).map(k=>`${k}:${bst[k]}`);
     head=setHeaderLine(head+"K:\n",/^%%barlines\b/,extra.length?"%%barlines "+extra.join(" "):null).replace(/K:\n$/,"");}
-  if(vs.length>1){
-    const L=head.split("\n"),k=L.findIndex(l=>/^K:/.test(l));
-    L.splice(k<0?L.length:k,0,`%%score (${vs.join(" ")})`,...vs.map(v=>`V:${v} stem=${VOICE_STEMS[v]}`));
-    head=L.join("\n");
-  }
+
   return head+writeBody(P,V,ex)+(P.tail?"\n"+P.tail.replace(/^\n+/,""):"");
 }
 /* how many measures the music fills, and how many the piece shows */
@@ -4349,13 +4437,13 @@ function boxIn(svg,nodes){
 function scoreElements(P,only){
   const n=activeNote(),vis=scoreVis[0];if(!n||!vis||!vis.lines)return[];
   const map=prepAbc(n.content).toOrig,seen=new Set(),out=[],vs=presentVoices(P.voices);
-  vis.lines.forEach(l=>(l.staff||[]).slice(0,1).forEach(st=>(st.voices||[]).forEach((vo,vi)=>{const vnum=vs[vi]||1;if(only&&vnum!==only)return;const EV=P.voices[vnum]||[];vo.forEach(e=>{
+  const find=sc=>{for(const v of [1,2,3]){const EV=P.voices[v]||[];const i=EV.findIndex(x=>x.r.some(([a,b])=>sc>=a&&sc<b));if(i>=0)return [v,i];}
+    /* abcjs can start an element a character or two early (at the space after a bar line) */
+    let best=null,bd=16;for(const v of [1,2,3])(P.voices[v]||[]).forEach((x,i)=>x.r.forEach(([a])=>{if(a>=sc&&a-sc<bd){bd=a-sc;best=[v,i];}}));return best;};
+  vis.lines.forEach(l=>(l.staff||[]).slice(0,1).forEach(st=>(st.voices||[]).forEach((vo,vi)=>{vo.forEach(e=>{
     if(e.el_type!=="note"||!e.abselem||!e.abselem.elemset||!e.abselem.elemset.length)return;
     const sc=map(e.startChar);if(seen.has(sc))return;seen.add(sc);
-    /* abcjs can start an element a character or two early (at the space after a bar line) */
-    let evi=EV.findIndex(x=>x.r.some(([a,b])=>sc>=a&&sc<b));
-    if(evi<0)evi=EV.findIndex(x=>x.r.some(([a])=>a>=sc&&a-sc<=3));
-    if(evi<0)return;
+    const hit=find(sc);if(!hit)return;const [vnum,evi]=hit;if(only&&vnum!==only)return;
     const nodes=e.abselem.elemset.filter(Boolean),svg=nodes[0].ownerSVGElement;if(!svg)return;
     /* the notehead, stem and accidental, not text above it (an articulation's word can be wide) */
     const core=nodes.filter(nd=>!/abcjs-annotation|abcjs-decoration/.test(nd.getAttribute("class")||""));
@@ -4374,21 +4462,27 @@ function scoreBars(P,vis){
   out.forEach((x,i)=>{x.b=i+off;x.last=i===out.length-1;});
   return out;
 }
-/* abcjs's bar lines through staff and tab stop a string short: carry each down to the last string */
+/* abcjs ends its bar lines in the tab a little short (and the system's first line a little long):
+   move every bar line's end onto the centre of the bottom string, and the tab's own bar lines'
+   tops onto the top string */
 function fixTabBars(root){
   root.querySelectorAll("svg").forEach(svg=>{
     const lines=[];svg.querySelectorAll("path").forEach(pa=>{try{const b=pa.getBBox();if(b.width>120&&b.height<2)lines.push(b.y+b.height/2);}catch(_){}});
     if(lines.length<11)return;lines.sort((a,c)=>a-c);
-    const bottom=lines[lines.length-1],tabTop=lines[lines.length-6],top=lines[0];
-    svg.querySelectorAll("path,rect").forEach(pa=>{
-      if(pa.classList&&pa.classList.contains("pk-barext"))return;
-      let b;try{b=pa.getBBox();}catch(_){return;}
-      const end=b.y+b.height;
-      if(b.width>6||b.height<15||b.y>top+1.5||end<tabTop-1||end>=bottom-0.4)return;
-      const r=document.createElementNS("http://www.w3.org/2000/svg","rect");
-      r.setAttribute("class","pk-barext");r.setAttribute("x",b.x);r.setAttribute("y",end-0.3);r.setAttribute("width",b.width);r.setAttribute("height",bottom-end+0.6);
-      r.setAttribute("fill",pa.getAttribute("fill")||"currentColor");
-      pa.parentNode.insertBefore(r,pa.nextSibling);
+    const bottom=lines[lines.length-1],tabTop=lines[lines.length-6],staffBottom=lines[4];
+    svg.querySelectorAll("path").forEach(pa=>{
+      /* bar lines only: not stems or anything else that is tall and thin */
+      if(pa.closest(".abcjs-note,.abcjs-beam-elem,.abcjs-rest")||pa.classList.contains("abcjs-stem"))return;
+      if(!pa.closest(".abcjs-bar")&&!(pa.parentNode&&pa.parentNode.classList&&pa.parentNode.classList.contains("abcjs-staff-wrapper")))return;
+      const d=pa.getAttribute("d")||"";if(!/^M\s*[\d.]+[ ,][\d.]+\s*L/.test(d)||/[^MLz\d.\s,-]/.test(d))return;
+      const nums=d.match(/-?[\d.]+/g).map(Number);if(nums.length<6)return;
+      const xs=nums.filter((_,k)=>k%2===0),ys=nums.filter((_,k)=>k%2===1);
+      const w=Math.max(...xs)-Math.min(...xs),y1=Math.min(...ys),y2=Math.max(...ys);
+      if(w>6||y2-y1<15)return;
+      if(y2<staffBottom+2)return;   /* a bar line of the staff only */
+      const ny1=y1>=tabTop-3?tabTop:y1,ny2=bottom;
+      if(Math.abs(ny2-y2)<0.01&&Math.abs(ny1-y1)<0.01)return;
+      let k=0;pa.setAttribute("d",d.replace(/-?[\d.]+/g,v=>{const odd=k++%2===1;if(!odd)return v;const y=+v;return String(Math.abs(y-y2)<0.01?+ny2.toFixed(2):Math.abs(y-y1)<0.01?+ny1.toFixed(2):y);}));
     });
   });
 }
@@ -4996,11 +5090,12 @@ function selectTap(e){
   const svg=e.target.closest&&e.target.closest("svg");if(!svg||!scoreEl.contains(svg)){selectEvent(-1);return;}
   if(barTap(e,svg,P))return;
   const ctm=svg.getScreenCTM();if(!ctm)return;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const lp=pt.matrixTransform(ctm.inverse());
-  const here=scoreElements(P).filter(x=>x.svg===svg);
+  const here=scoreElements(P,STY.on?VC.cur:null).filter(x=>x.svg===svg);
   /* the nearest note in any voice; vertically too, so a voice's own note wins */
   const dist=x=>(lp.x<x.x1?x.x1-lp.x:lp.x>x.x2?lp.x-x.x2:0);
   const best=here.length?here.reduce((a,b)=>dist(b)<dist(a)||(dist(b)===dist(a)&&yDist(b,lp,svg)<yDist(a,lp,svg))?b:a):null;
   if(best&&dist(best)<=14){if(best.voice!==VC.cur)setVoice(best.voice,true);selectEvent(best.ev);}else selectEvent(-1);
+  if(STY.on)renderStyleBar();
 }
 /* outside Notate: a tapped note is the one articulations go on */
 function selectEvent(idx){
@@ -5112,10 +5207,17 @@ function setVoice(v,silent){
 /* while notating with several voices, each voice is drawn in its own colour from the theme */
 const VOICE_COL={1:"var(--blue)",2:"var(--orange)",3:"var(--green)"};
 function dimVoices(){
-  scoreEl.classList.remove("vcol");
+  scoreEl.classList.remove("vcol");scoreEl.querySelectorAll("[data-vcol]").forEach(x=>{x.style.color="";x.removeAttribute("data-vcol");});
   const n=activeNote();if(!n||!NT.on)return;const P=parsePiece(n.content);if(P.err)return;
   const vs=presentVoices(P.voices);if(vs.length<2)return;
-  vs.forEach((v,i)=>scoreEl.style.setProperty("--vc"+i,VOICE_COL[v]));
+  /* abcjs numbers overlay voices by position, so each one's colour is found from the notes it holds */
+  scoreEl.querySelectorAll("[data-vcol]").forEach(x=>{x.style.color="";x.removeAttribute("data-vcol");});
+  const els=scoreElements(P),tally=new Map();
+  els.forEach(x=>{x.nodes.forEach(nd=>{const g=nd.closest("[class*='abcjs-v']")||nd;const m=(g.getAttribute("class")||"").match(/abcjs-v(\d+)/);if(!m)return;
+    const key=x.svg.dataset.k||(x.svg.dataset.k=Math.random().toString(36).slice(2));const k=key+"|"+m[1];const t=tally.get(k)||{};t[x.voice]=(t[x.voice]||0)+1;tally.set(k,t);});});
+  tally.forEach((t,k)=>{const [key,vi]=k.split("|");const v=+Object.keys(t).sort((a,b)=>t[b]-t[a])[0];
+    const svg=scoreEl.querySelector(`svg[data-k="${key}"]`);if(!svg)return;
+    svg.querySelectorAll(`.abcjs-v${vi}:is(.abcjs-note,.abcjs-beam-elem,.abcjs-slur,.abcjs-tie,.abcjs-triplet)`).forEach(el=>{el.style.color=VOICE_COL[v];el.setAttribute("data-vcol","1");});});
   scoreEl.classList.add("vcol");
   syncVoiceDots(vs);
 }
@@ -5333,6 +5435,69 @@ function bindExtras(){
     else if(l){closePop();startTuplet(TUP.p,+l.dataset.tl);sfx("create");}
   });
   setVoice(1,true);syncTupBtn();
+}
+
+/* ============================== STYLING: BEAMS (Pickup) ==============================
+   The palette button opens the styling screen: only the score, the list of pieces and the title stay.
+   Choose Join or Split, tap a note, then a direction: its beam to the note on the left, on the right,
+   or both. Voice (bottom left) chooses whose notes are tapped; Done brings everything back. */
+const STY={on:false,mode:"join"};
+const BEAM_TOK={join:{l:"!beam-l!",r:"!beam-r!"},split:{l:"!split-l!",r:"!split-r!"}};
+function beamIcon(dir,join){
+  const H=GLYPH["noteheads.quarter"];
+  const xs=dir==="b"?[2,16,30]:[4,22],hi=dir==="b"?1:dir==="l"?1:0;
+  let g="";xs.forEach((x,i)=>{g+=`<path transform="translate(${x} 0)" d="${H}" opacity="${i===hi?1:.55}"/><rect x="${x+8.7}" y="-24" width="1.05" height="23.6" opacity="${i===hi?1:.55}"/>`;});
+  for(let i=0;i<xs.length-1;i++){
+    const a=xs[i]+8.7,b=xs[i+1]+9.75,touches=(dir==="b")||(dir==="l"&&i===0)||(dir==="r"&&i===0);
+    if(join||!touches)g+=`<rect x="${a}" y="-26" width="${b-a}" height="3.2"/>`;
+    else g+=`<rect x="${a}" y="-26" width="${(b-a)*.32}" height="3.2"/><rect x="${b-(b-a)*.32}" y="-26" width="${(b-a)*.32}" height="3.2"/>`;
+  }
+  const w=dir==="b"?44:36;
+  return `<svg viewBox="0 -30 ${w} 36" fill="currentColor" class="beamicon">${g}</svg>`;
+}
+function renderStyleBar(){
+  const j=STY.mode==="join";
+  $("styMode").querySelectorAll("[data-bm]").forEach(b=>{b.classList.toggle("on",b.dataset.bm===STY.mode);b.setAttribute("aria-checked",b.dataset.bm===STY.mode);});
+  $("styDirs").innerHTML=[["l","Left"],["r","Right"],["b","Both"]].map(([d,n])=>`<button type="button" class="sty-dir" data-bdir="${d}" title="${j?"Join":"Split"} the beam ${d==="b"?"on both sides":"to the "+n.toLowerCase()}">${beamIcon(d,j)}<span>${n}</span></button>`).join("");
+  $("styHint").textContent=SEL.ev>=0?`${j?"Join":"Split"}: now choose a direction.`:"Tap a quaver (or shorter) on the score, then a direction.";
+  document.querySelectorAll("#styVoices [data-voice]").forEach(b=>{const on=+b.dataset.voice===VC.cur;b.classList.toggle("on",on);b.setAttribute("aria-checked",on);});
+}
+function applyBeam(dir){
+  if(SEL.ev<0){toast("Tap a note on the score first",{icon:IC.info,dur:1800});sfx("error");return;}
+  const n=activeNote();const P=parsePiece(n.content);if(P.err)return;
+  const e=P.ev[SEL.ev];if(!e||(e.k!=="n"&&e.k!=="c")){toast("Beams join notes, not rests",{icon:IC.warn,dur:1800});sfx("error");return;}
+  if(e.t>=32){toast("Only quavers and shorter notes have beams",{icon:IC.warn,dur:2000});sfx("error");return;}
+  const join=STY.mode==="join",sides=dir==="b"?["l","r"]:[dir];
+  const strip=(pre,side)=>String(pre||"").split("!beam-"+side+"!").join("").split("!split-"+side+"!").join("");
+  const ev=P.ev.slice();let pre=e.pre||"";
+  sides.forEach(sd=>{pre=strip(pre,sd)+BEAM_TOK[join?"join":"split"][sd];
+    /* the neighbour's opposite side mustn't say otherwise */
+    const ni=sd==="l"?SEL.ev-1:SEL.ev+1,nb=ev[ni];if(nb&&(nb.k==="n"||nb.k==="c"))ev[ni]={...nb,pre:strip(nb.pre,sd==="l"?"r":"l")};});
+  ev[SEL.ev]={...e,pre};
+  const keep=SEL.ev;editPiece(null,()=>ev);SEL.ev=keep;requestAnimationFrame(()=>selectEvent(keep));
+  sfx("tick");toast(`${join?"Joined":"Split"} ${dir==="b"?"on both sides":dir==="l"?"to the left":"to the right"}`,{kind:"ok",icon:IC.check,dur:1200});
+}
+function setStyling(on){
+  if(on&&!activeNote())return;
+  if(on&&NT.on)setNotate(false);
+  closePop();STY.on=!!on;app.classList.toggle("styling",STY.on);
+  SEL.ev=-1;selectEvent(-1);
+  if(STY.on){renderStyleBar();}
+  requestAnimationFrame(()=>renderScore(true));
+  sfx("toggle");
+}
+function bindMenus(){
+  const b=$("btnMenus");b.innerHTML=IC.chevD;
+  b.addEventListener("click",()=>{const on=!app.classList.contains("menus-open");app.classList.toggle("menus-open",on);b.setAttribute("aria-expanded",on);
+    b.title=on?"Hide the menus":"Show the menus";sfx("toggle");});
+}
+function bindStyling(){
+  $("btnStyle").innerHTML=IC.palette;
+  $("btnStyle").addEventListener("click",()=>setStyling(!STY.on));
+  $("styDone").addEventListener("click",()=>setStyling(false));
+  $("styMode").addEventListener("click",e=>{const b=e.target.closest("[data-bm]");if(!b)return;STY.mode=b.dataset.bm;renderStyleBar();sfx("toggle");});
+  $("styDirs").addEventListener("click",e=>{const b=e.target.closest("[data-bdir]");if(b)applyBeam(b.dataset.bdir);});
+  document.querySelectorAll("#styVoices [data-voice]").forEach(b=>b.addEventListener("click",()=>{VC.cur=+b.dataset.voice;SEL.ev=-1;selectEvent(-1);renderStyleBar();sfx("toggle");}));
 }
 /* ============================== TUNINGS (Pickup) ==============================
    The Tuning button sets how the six strings are tuned. The open piece keeps it as a
@@ -5903,8 +6068,17 @@ function applyMix(perf){
   }
   /* Pickup's Mute 1 2 3: a muted voice is silent in playback (and in a .wav) */
   const mu=muteSet();
-  if(mu.size){const n=activeNote();const P=n&&parsePiece(n.content);if(P&&!P.err){const vs=presentVoices(P.voices);
-    for(const x of perf.notes){const vi=+String(x.vk||"0:0").split(":")[1]||0;if(mu.has(vs[vi]||1))x.mix=0;}}}
+  if(mu.size){const n=activeNote();const P=n&&parsePiece(n.content);if(P&&!P.err){
+    const map=prepAbc(n.content).toOrig;
+    for(const x of perf.notes){const v=voiceOfChar(P,map(x.sc));if(mu.has(v))x.mix=0;}}}
+}
+/* which voice a place in the text belongs to */
+function voiceOfChar(P,sc){
+  for(const v of [1,2,3]){if((P.voices[v]||[]).some(e=>e.r.some(([a,b])=>sc>=a&&sc<b)))return v;}
+  /* abcjs can report a note from just before it (an overlay's "& !pv2! "): the nearest one after */
+  let best=1,bd=16;
+  for(const v of [1,2,3])(P.voices[v]||[]).forEach(e=>e.r.forEach(([a])=>{if(a>=sc&&a-sc<bd){bd=a-sc;best=v;}}));
+  return best;
 }
 /* muted voices, kept for each piece while the app is open */
 const MUTES={};
@@ -6700,7 +6874,7 @@ function flushSave(){if(saveT){clearTimeout(saveT);saveT=null;persist();}}
 function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} tunes · ${folders.length} folders · ${kb} KB`;
-  $("setStats").textContent=`Pickup v1.6 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
+  $("setStats").textContent=`Pickup v1.7 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
 }
 function updateCounts(){
   const n=activeNote();
@@ -7611,6 +7785,7 @@ function wire(){
   buildArtBar();syncArtBar();
   bindFretboard();
   bindExtras();
+  bindStyling();bindMenus();
   $("btnInst").addEventListener("click",()=>{ensureAudio();buildInstPop();openPop(popInst,$("btnInst"));});
   $("btnMix").addEventListener("click",()=>{ensureAudio();if(curPop&&curPop.el===popMix){closePop();return;}buildMixPop();openPop(popMix,$("btnMix"));});
   $("setInst").innerHTML=INSTR.filter(i=>!i.hidden).map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join("");
@@ -7764,6 +7939,7 @@ function wire(){
       if(curPop){closePop();return;}
       if(PB.playing){pause();return;}
       if(IM.on){stopPickSpot();return;}
+      if(STY.on){setStyling(false);return;}
       if(NT.on){setNotate(false);return;}
       if(ui.selectMode){setSelectMode(false);return;}
       if(!mqWide.matches&&ui.sbOpen)setSidebar(false);
