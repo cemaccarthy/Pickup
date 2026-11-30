@@ -1,0 +1,12 @@
+{
+  "name": "Pickup",
+  "short_name": "Pickup",
+  "description": "Guitar sheet music and tablature, in any tuning.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0e17",
+  "theme_color": "#0b0e17",
+  "icons": []
+}
