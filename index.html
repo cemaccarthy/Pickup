@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v2.1
+  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v2.2
   ─────────────────────────────────────────────────────────────
   Built on the codeABC skeleton: the same themes, typefaces, settings, PDF export and GitHub sync
   (up to three repositories). One view only: the score, with tablature in the tuning you choose.
@@ -1403,7 +1403,7 @@ input.so-num:focus{border-color:var(--accent);}
 <div id="app" data-mode="score" class="sb-closed">
   <aside id="sidebar" aria-label="Tunes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v2.1">v2.1</span></div>
+      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v2.2">v2.2</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1757,7 +1757,7 @@ input.so-num:focus{border-color:var(--accent);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all tunes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">Pickup v2.1 · tunes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">Pickup v2.2 · tunes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -2113,7 +2113,7 @@ function scopeNotes(){
    copy in IndexedDB so it opens instantly and works offline; changes are committed back in
    batches (one commit per pause), and edits made elsewhere are merged in on every sync. */
 const GH_KEY="pickup.github",GH_SESSION="pickup.session",LEGACY_KEY="pickup.legacy";
-const APP_VERSION="v2.1";
+const APP_VERSION="v2.2";
 let ghCfg=(()=>{try{return{auto:true,delay:4,...JSON.parse(localStorage.getItem(GH_KEY)||"{}")};}catch(e){return{auto:true,delay:4};}})();
 const GH={db:null,linked:false,base:{},dirs:[],files:{},head:null,tree:null,pendingAssets:[],assets:new Map(),
   syncing:false,again:false,timer:null,online:true,error:"",lastSync:0,saveT:null};
@@ -3186,24 +3186,39 @@ const INSTR=[
    layers:[100],ref:{100:96},pitches:[40,43,46,49,52,55,58,61,64,67,70,73,76,79,82,85,88],pedal:false,dyn:1.1,gain:0.217,rel:()=>.12,loops:LOOPS["overdrive-guitar"],tab:true,spread:true,oct:-12},
   {id:"distortion-guitar",name:"Distortion guitar",short:"Distortion",gm:30,grp:"Electric guitars",desc:"Heavy distorted electric that sustains · tablature",
    layers:[100],ref:{100:96},pitches:[40,43,46,49,52,55,58,61,64,67,70,73,76,79,82,85,88],pedal:false,dyn:1.1,gain:0.185,rel:()=>.12,loops:LOOPS["distortion-guitar"],tab:true,spread:true,oct:-12},
-  /* every note a bell-like natural harmonic, an octave above the fretted note, ringing on */
-  {id:"guitar-harmonics",name:"Guitar harmonics",short:"Harmonics",gm:31,grp:"Electric guitars",desc:"Chiming harmonics an octave up, ringing on · tablature",sid:"guitar",harmAll:true,
-   layers:[100],ref:{100:96},pitches:[35, 38, 40, 42, 44, 45, 47, 49, 50, 52, 54, 55, 57, 59, 61, 63, 64, 66, 68, 69, 71, 73, 74, 76, 78, 79, 80, 81, 82],pedal:false,dyn:1.1,gain:.26,rel:()=>.6,ring:true,
-   tab:true,soft:true,spread:true,oct:-12},
-  {id:"soprano-uke",name:"Soprano ukulele",short:"Soprano uke",gm:24,grp:"Ukuleles",desc:"Bright, short-ringing soprano · sounds as written · tablature",
-   layers:[100],ref:{100:96},pitches:[60,62,64,66,67,69,71,73,75,77,79,81,84],pedal:false,dyn:1.1,gain:.56,rel:()=>.16,
-   tab:true,soft:true,spread:true},
-  {id:"tenor-uke",name:"Tenor ukulele",short:"Tenor uke",gm:24,grp:"Ukuleles",desc:"Recorded tenor ukulele, warm and ringing · sounds as written · tablature",
-   layers:[100],ref:{100:96},pitches:[60,62,64,66,67,69,71,73,75,77,79,81,84],pedal:false,dyn:1.1,gain:.43,rel:()=>.2,
-   tab:true,soft:true,spread:true},
-  {id:"bass-guitar",name:"Electric bass",short:"E.bass",gm:33,grp:"Bass guitars",desc:"Recorded fingerstyle bass · an octave below guitar · tablature",
-   layers:[100],ref:{100:96},pitches:[25,28,31,34,37,40,43,46,49,52,55,58,61,64,67,70,73],pedal:false,dyn:1.1,gain:.28,rel:()=>.12,
-   tab:true,soft:true,oct:-24},
-  {id:"picked-bass",name:"Picked bass",short:"Pick bass",gm:34,grp:"Bass guitars",desc:"Punchy bass played with a pick · an octave below guitar · tablature",
-   layers:[100],ref:{100:96},pitches:[28,31,34,37,40,43,46,49,52,55,58,61,64,67,70],pedal:false,dyn:1.1,gain:.26,rel:()=>.1,
-   tab:true,soft:true,oct:-24}
+  /* Pedalboard: the electric recordings above, each through its own chain of pedals (built live in Web Audio) */
+  {id:"chorus-guitar",name:"Chorus clean",short:"Chorus",gm:27,grp:"Pedalboard guitars",desc:"Clean electric → chorus → soft echo: shimmering 80s clean · tablature",sid:"electric-guitar",
+   layers:[100],ref:{100:96},pitches:[37,40,42,45,48,51,54,57,60,63,66,69,72,75,78,81,84],pedal:false,dyn:1.1,gain:0.38,rel:p=>p<52?.3:.24,tab:true,soft:true,spread:true,oct:-12,
+   fx:[{t:"chorus",rate:.8,depth:.0032,delay:.012,mix:.55},{t:"delay",time:.36,fb:.22,mix:.18,tone:3200}]},
+  {id:"surf-guitar",name:"Surf twang",short:"Surf",gm:27,grp:"Pedalboard guitars",desc:"Clean electric → tremolo → drippy spring reverb · tablature",sid:"electric-guitar",
+   layers:[100],ref:{100:96},pitches:[37,40,42,45,48,51,54,57,60,63,66,69,72,75,78,81,84],pedal:false,dyn:1.1,gain:0.62,rel:p=>p<52?.3:.24,tab:true,soft:true,spread:true,oct:-12,
+   fx:[{t:"tremolo",rate:6.2,depth:.55},{t:"spring",dur:2.2,mix:.42}]},
+  {id:"phaser-guitar",name:"Phaser funk",short:"Phaser",gm:27,grp:"Pedalboard guitars",desc:"Clean electric → slow swirling phaser · tablature",sid:"electric-guitar",
+   layers:[100],ref:{100:96},pitches:[37,40,42,45,48,51,54,57,60,63,66,69,72,75,78,81,84],pedal:false,dyn:1.1,gain:0.4,rel:p=>p<52?.25:.2,tab:true,soft:true,spread:true,oct:-12,
+   fx:[{t:"phaser",rate:.45,lo:300,hi:2400,fb:.55,mix:.6}]},
+  {id:"wah-guitar",name:"Wah funk",short:"Wah",gm:28,grp:"Pedalboard guitars",desc:"Muted electric → wah pedal rocking back and forth · tablature",sid:"muted-guitar",
+   layers:[100],ref:{100:96},pitches:[40,43,46,49,52,55,58,61,64,67,70,73,76,79,82,85,88],pedal:false,dyn:1.1,gain:0.95,rel:()=>.08,tab:true,soft:true,spread:true,oct:-12,
+   fx:[{t:"wah",rate:2.2,lo:420,hi:2200,q:5,mix:.85},{t:"drive",amount:2.2,tone:5200,level:.9}]},
+  {id:"echo-guitar",name:"Echo lead",short:"Echo lead",gm:29,grp:"Pedalboard guitars",desc:"Overdrive → dotted-eighth echo → chorus: a big lead · tablature",sid:"overdrive-guitar",
+   layers:[100],ref:{100:96},pitches:[40,43,46,49,52,55,58,61,64,67,70,73,76,79,82,85,88],pedal:false,dyn:1.1,gain:0.2,rel:()=>.14,loops:LOOPS["overdrive-guitar"],tab:true,spread:true,oct:-12,
+   fx:[{t:"delay",time:.39,fb:.38,mix:.3,tone:2600},{t:"chorus",rate:.5,depth:.002,delay:.009,mix:.3}]},
+  {id:"fuzz-guitar",name:"Fuzz",short:"Fuzz",gm:30,grp:"Pedalboard guitars",desc:"Clean electric → vintage fuzz box → tone knob · tablature",sid:"electric-guitar",
+   layers:[100],ref:{100:96},pitches:[37,40,42,45,48,51,54,57,60,63,66,69,72,75,78,81,84],pedal:false,dyn:1.1,gain:0.34,rel:()=>.16,tab:true,spread:true,oct:-12,
+   fx:[{t:"fuzz",amount:14,tone:3300,level:.075}]},
+  {id:"flanger-guitar",name:"Flanger rock",short:"Flanger",gm:29,grp:"Pedalboard guitars",desc:"Overdrive → jet-plane flanger · tablature",sid:"overdrive-guitar",
+   layers:[100],ref:{100:96},pitches:[40,43,46,49,52,55,58,61,64,67,70,73,76,79,82,85,88],pedal:false,dyn:1.1,gain:0.2,rel:()=>.12,loops:LOOPS["overdrive-guitar"],tab:true,spread:true,oct:-12,
+   fx:[{t:"flanger",rate:.22,depth:.0028,delay:.0035,fb:.6,mix:.5}]},
+  {id:"shoegaze-guitar",name:"Shoegaze wall",short:"Shoegaze",gm:30,grp:"Pedalboard guitars",desc:"Distortion → chorus → long echo → huge reverb · tablature",sid:"distortion-guitar",
+   layers:[100],ref:{100:96},pitches:[40,43,46,49,52,55,58,61,64,67,70,73,76,79,82,85,88],pedal:false,dyn:1.1,gain:0.22,rel:()=>.3,loops:LOOPS["distortion-guitar"],tab:true,spread:true,oct:-12,gainX:1,
+   fx:[{t:"chorus",rate:.35,depth:.004,delay:.014,mix:.5},{t:"delay",time:.48,fb:.42,mix:.3,tone:2200},{t:"spring",dur:4.2,mix:.55,smooth:true}]},
+  {id:"ambient-guitar",name:"Ambient swells",short:"Swells",gm:27,grp:"Pedalboard guitars",desc:"Clean electric → volume pedal swells → long echo → reverb · tablature",sid:"electric-guitar",swell:.32,
+   layers:[100],ref:{100:96},pitches:[37,40,42,45,48,51,54,57,60,63,66,69,72,75,78,81,84],pedal:false,dyn:1.1,gain:0.8,rel:()=>.5,tab:true,soft:true,spread:true,oct:-12,
+   fx:[{t:"delay",time:.52,fb:.5,mix:.38,tone:2400},{t:"spring",dur:3.6,mix:.5,smooth:true}]},
+  {id:"slapback-guitar",name:"Slapback",short:"Slapback",gm:26,grp:"Pedalboard guitars",desc:"Hollow-body → light grit → quick rockabilly slapback · tablature",sid:"jazz-guitar",
+   layers:[100],ref:{100:96},pitches:[40,43,46,49,52,55,58,61,64,67,70,73,76,79,82,85,88],pedal:false,dyn:1.1,gain:0.17,rel:p=>p<52?.25:.2,tab:true,soft:true,spread:true,oct:-12,
+   fx:[{t:"drive",amount:1.8,tone:6000,level:.95},{t:"delay",time:.11,fb:.08,mix:.38,tone:4200},{t:"spring",dur:1.4,mix:.22}]}
 ];
-const INST_GRPS=["Acoustic guitars","Electric guitars","Ukuleles","Bass guitars","Guitars","Keyboards","Strings","Woodwinds","Brass","Mallets","Synths","Retro"];
+const INST_GRPS=["Acoustic guitars","Electric guitars","Pedalboard guitars","Guitars","Keyboards","Strings","Woodwinds","Brass","Mallets","Synths","Retro"];
 INSTR.forEach(it=>{if(it.tab&&!it.tabKind)it.tabKind="guitar";});
 INSTR.forEach(it=>{if(!it.grp)it.grp=/^(guitar|steel)$/.test(it.id)?"Guitars":/^(violin|viola|cello|bass|pizzicato)(pizz)?$/.test(it.id)?"Strings":/^(flute|oboe|clarinet|bassoon)$/.test(it.id)?"Woodwinds":/^(vibraphone|marimba|xylophone)$/.test(it.id)?"Mallets":"Keyboards";});
 INSTR.forEach(it=>{if(!it.path)it.path=(L,p)=>`sounds/${it.sid||it.id}/v${L}/${p}.mp3`;if(!it.pick)it.pick=()=>it.layers[0];});
@@ -3214,18 +3229,18 @@ const GM_TO_INST=p=>{
   if(p==null||p===0||p===128)return null;
   if(p<=3)return{id:"piano"};if(p===4)return{id:"epiano"};if(p===5)return{id:"fm-piano"};if(p===6)return{id:"harpsichord"};if(p===7)return{id:"clavichord"};
   if(p===9||p===13)return{id:"xylophone"};if(p===12)return{id:"marimba"};if(p<=14)return{id:"vibraphone"};if(p===15)return{id:"harpsichord"};
-  if(p<=20)return{id:"organ"};if(p<=23)return{id:"square-lead"};if(p===24)return{id:"guitar"};if(p===25)return{id:"steel"};if(p===26)return{id:"jazz-guitar"};if(p===27)return{id:"electric-guitar"};if(p===31)return{id:"guitar-harmonics"};if(p===32)return{id:"bass-guitar"};if(p===28)return{id:"muted-guitar"};if(p===29)return{id:"overdrive-guitar"};if(p===30)return{id:"distortion-guitar"};
-  if(p===33||p===35)return{id:"bass-guitar"};if(p===34||p===36||p===37)return{id:"picked-bass"};if(p<=37)return{id:"bass",pizz:true};if(p===38)return{id:"synth-bass"};if(p===39)return{id:"acid-bass"};
+  if(p<=20)return{id:"organ"};if(p<=23)return{id:"square-lead"};if(p===24)return{id:"guitar"};if(p===25)return{id:"steel"};if(p===26)return{id:"jazz-guitar"};if(p===27||p===31)return{id:"electric-guitar"};if(p===28)return{id:"muted-guitar"};if(p===29)return{id:"overdrive-guitar"};if(p===30)return{id:"distortion-guitar"};
+  if(p<=37)return{id:"bass",pizz:true};if(p===38)return{id:"synth-bass"};if(p===39)return{id:"acid-bass"};
   if(p===40||p===44||p===48||p===49)return{id:"violin"};if(p===41)return{id:"viola"};if(p===42)return{id:"cello"};if(p===43)return{id:"bass"};
   if(p===45)return{id:"pizzicato"};if(p===46)return{id:"harp"};if(p===56||p===59)return{id:"trumpet"};if(p===57)return{id:"trombone"};if(p===58)return{id:"tuba"};if(p===60||p===61)return{id:"horn"};if(p===50||p===51)return{id:"string-machine"};if(p===62||p===63)return{id:"synth-brass"};
   if(p===64)return{id:"soprano-sax"};if(p===65)return{id:"alto-sax"};if(p===66)return{id:"tenor-sax"};if(p===67)return{id:"baritone-sax"};if(p===68||p===69)return{id:"oboe"};if(p===70)return{id:"bassoon"};if(p===71)return{id:"clarinet"};if(p>=72&&p<=75)return{id:"flute"};
   /* 200 and up: Pickup's own sounds that have no General MIDI program of their own */
-  const S={212:"twelve-string",200:"chip-pulse",201:"chip-triangle",202:"chip-wave",203:"computer-lead",204:"computer-bass",205:"beeper",206:"retro-buzz",207:"crt-glow",208:"vector-arcade",209:"crt-pad",210:"pwm-pad",211:"reese-bass",104:"tenor-uke",105:"soprano-uke",106:"tenor-uke",107:"tenor-uke",80:"square-lead",81:"synth",82:"sine-lead",83:"chiptune",84:"synth-pluck",85:"sine-lead",86:"synth",87:"sub-bass",88:"crystal-pad",89:"warm-pad",
+  const S={212:"twelve-string",213:"chorus-guitar",214:"surf-guitar",215:"phaser-guitar",216:"wah-guitar",217:"echo-guitar",218:"fuzz-guitar",219:"flanger-guitar",220:"shoegaze-guitar",221:"ambient-guitar",222:"slapback-guitar",200:"chip-pulse",201:"chip-triangle",202:"chip-wave",203:"computer-lead",204:"computer-bass",205:"beeper",206:"retro-buzz",207:"crt-glow",208:"vector-arcade",209:"crt-pad",210:"pwm-pad",211:"reese-bass",104:"tenor-uke",105:"soprano-uke",106:"tenor-uke",107:"tenor-uke",80:"square-lead",81:"synth",82:"sine-lead",83:"chiptune",84:"synth-pluck",85:"sine-lead",86:"synth",87:"sub-bass",88:"crystal-pad",89:"warm-pad",
     90:"supersaw",91:"warm-pad",92:"crystal-pad",93:"warm-pad",94:"warm-pad",95:"sweep-pad",96:"crystal-pad",97:"sweep-pad",98:"fm-bells",99:"crystal-pad",100:"crystal-pad",101:"sweep-pad",102:"warm-pad",103:"sweep-pad",112:"fm-bells"};
   if(S[p])return{id:S[p]};
   return null;
 };
-const INST_NAMES={"12-string-guitar":212,"twelve-string-guitar":212,"twelve-string":212,"12-string":212,"guitar-harmonics":31,"harmonics":31,"piano":1,"grand-piano":1,"harpsichord":6,"clavichord":7,"electric-piano":4,"epiano":4,"e-piano":4,
+const INST_NAMES={"12-string-guitar":212,"twelve-string-guitar":212,"twelve-string":212,"12-string":212,"chorus-guitar":213,"surf-guitar":214,"phaser-guitar":215,"wah-guitar":216,"echo-guitar":217,"fuzz-guitar":218,"flanger-guitar":219,"shoegaze-guitar":220,"ambient-guitar":221,"slapback-guitar":222,"piano":1,"grand-piano":1,"harpsichord":6,"clavichord":7,"electric-piano":4,"epiano":4,"e-piano":4,
   "guitar":24,"classical-guitar":24,"nylon-guitar":24,"steel-guitar":25,"harp":46,"trumpet":56,"trombone":57,"tuba":58,"horn":60,"french-horn":60,"electric-guitar":27,"clean-guitar":27,"clean-electric-guitar":27,"jazz-guitar":26,"muted-guitar":28,"palm-muted-guitar":28,"overdrive-guitar":29,"overdriven-guitar":29,"distortion-guitar":30,"distorted-guitar":30,"chip-pulse":200,"chip-triangle":201,"chip-wave":202,"computer-lead":203,"computer-bass":204,"beeper":205,"retro-buzz":206,"crt-glow":207,"vector-arcade":208,"crt-pad":209,"pwm-pad":210,"reese-bass":211,"8-bit-pulse":200,"8-bit-triangle":201,"nes-triangle":201,"wavetable":202,"sid-lead":203,"sid-bass":204,"1-bit":205,"crt":207,"cathode-ray":207,"vector":208,"ukulele":105,"uke":105,"soprano-ukulele":105,"soprano-uke":105,"tenor-ukulele":106,"tenor-uke":106,"bass-guitar":33,"electric-bass":33,"finger-bass":33,"picked-bass":34,"pick-bass":34,"steel-string-guitar":25,"acoustic-guitar":25,
   "pizzicato":45,"pizzicato-strings":45,"vibraphone":11,"vibes":11,"marimba":12,"xylophone":13,"synth":81,"synthesizer":81,"saw-lead":81,"square-lead":80,"sine-lead":82,"chiptune":83,"8-bit":83,"supersaw":90,"synth-pluck":84,"pluck":84,
   "synth-brass":62,"string-machine":50,"synth-strings":50,"warm-pad":89,"pad":89,"sweep-pad":95,"crystal-pad":88,"fm-piano":5,"fm-electric-piano":5,"dx-piano":5,
@@ -3404,6 +3419,7 @@ function voice1(ctx,dest,n,when,warp,it){
   const ampAt=v=>it.gain*clamp(Math.pow(Math.max(1,v)/(it.ref[L]||90),it.dyn),.25,1.55)*mixF;
   /* accents on sustaining instruments: a burst at the attack that then settles */
   g.gain.setValueAtTime(n.vb!=null&&off-when>.2?amp0*(n.boost||1):amp0,when);
+  if(it.swell&&off-when>.08){g.gain.setValueAtTime(0,when);g.gain.linearRampToValueAtTime(amp0,when+Math.min(it.swell,(off-when)*.7));}
   if(n.v2!=null&&off-when>.12)g.gain.linearRampToValueAtTime(ampAt(n.v2),off);          /* a swell inside the note */
   else if(n.vb!=null&&off-when>.2)g.gain.setTargetAtTime(ampAt(n.vb),when+.2,.16);      /* an accent that settles once the recorded attack has spoken */
   else g.gain.setValueAtTime(amp0,off);
@@ -3423,13 +3439,80 @@ function voice1(ctx,dest,n,when,warp,it){
     const pan=ctx.createStereoPanner();pan.pan.value=clamp((p-62)/30,-1,1)*.32;
     node.connect(pan);node=pan;
   }
-  node.connect(g);g.connect(dest);
+  node.connect(g);g.connect(it.fx?fxInput(ctx,dest,it):dest);
   const tEnd=(lp?off:Math.min(off,when+buf.duration/rate))+rel+.08;
   src.start(when);src.stop(tEnd);
   if(vibOsc){vibOsc.stop(tEnd);
     /* pausing stops the vibrato with the note */
     return {src:{stop:t=>{try{src.stop(t);}catch(_){}try{vibOsc.stop(t);}catch(_){}}},g,end:off+rel};}
   return {src,g,end:off+rel};
+}
+/* ============================== PEDALS ==============================
+   Each pedalboard guitar has one chain of pedals per output, shared by all its notes: chorus,
+   flanger and phaser (modulated delays and all-pass filters), wah (a swept band-pass), tremolo,
+   drive and fuzz (wave-shaping), echo (filtered feedback delay) and a spring reverb (a generated
+   impulse). The same chain is built in the WAV export's offline context. */
+const FXB=new WeakMap();
+function fxInput(ctx,dest,it){
+  let m=FXB.get(dest);if(!m){m=new Map();FXB.set(dest,m);}
+  let inp=m.get(it.id);if(inp)return inp;
+  inp=ctx.createGain();let node=inp;
+  for(const f of it.fx)node=pedal(ctx,node,f);
+  node.connect(dest);m.set(it.id,inp);return inp;
+}
+function lfo(ctx,rate,amount,param,phase){
+  const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=rate;g.gain.value=amount;
+  if(phase){const d=ctx.createDelay(10);d.delayTime.value=phase/rate;o.connect(d);d.connect(g);}else o.connect(g);
+  g.connect(param);o.start(ctx.currentTime);return o;
+}
+function shaper(ctx,fn){const w=ctx.createWaveShaper(),n=2048,c=new Float32Array(n);for(let i=0;i<n;i++)c[i]=fn(i/(n-1)*2-1);w.curve=c;w.oversample="4x";return w;}
+function springIR(ctx,dur,smooth){
+  const sr=ctx.sampleRate,len=Math.floor(sr*dur),b=ctx.createBuffer(2,len,sr);
+  for(let ch=0;ch<2;ch++){const d=b.getChannelData(ch);let lp=0;
+    for(let i=0;i<len;i++){const t=i/sr,env=Math.pow(1-i/len,smooth?2.2:3.2);
+      /* a spring's "drip": a falling chirp under the noise */
+      const chirp=smooth?0:Math.sin(2*Math.PI*(2400*t-900*t*t))*Math.exp(-t*7)*.35;
+      lp+=((Math.random()*2-1)-lp)*(smooth?.35:.6);d[i]=(lp+chirp)*env;}}
+  return b;
+}
+function pedal(ctx,src,f){
+  const out=ctx.createGain(),dry=ctx.createGain(),wet=ctx.createGain();
+  const mix=(w)=>{dry.gain.value=1-w*.5;wet.gain.value=w;src.connect(dry);dry.connect(out);wet.connect(out);};
+  switch(f.t){
+    case"chorus":case"flanger":{
+      mix(f.mix);
+      [-1,1].forEach((side,k)=>{const d=ctx.createDelay(.1);d.delayTime.value=f.delay;src.connect(d);
+        lfo(ctx,f.rate,f.depth,d.delayTime,k?.5:0);
+        /* each side its own feedback loop, kept below 1 */
+        if(f.fb){const fb=ctx.createGain();fb.gain.value=Math.min(.85,f.fb);d.connect(fb);fb.connect(d);}
+        if(ctx.createStereoPanner){const p=ctx.createStereoPanner();p.pan.value=side*.7;d.connect(p);p.connect(wet);}else d.connect(wet);});
+      break;}
+    case"phaser":{
+      mix(f.mix);let n=src;const fbk=ctx.createGain();fbk.gain.value=f.fb||0;const first=ctx.createGain();src.connect(first);n=first;
+      const mid=(f.lo+f.hi)/2,sw=(f.hi-f.lo)/2;
+      for(let i=0;i<4;i++){const a=ctx.createBiquadFilter();a.type="allpass";a.frequency.value=mid;a.Q.value=.7;lfo(ctx,f.rate,sw,a.frequency);n.connect(a);n=a;}
+      n.connect(fbk);fbk.connect(first);n.connect(wet);break;}
+    case"wah":{
+      mix(f.mix);const b=ctx.createBiquadFilter();b.type="bandpass";b.Q.value=f.q;b.frequency.value=(f.lo+f.hi)/2;
+      lfo(ctx,f.rate,(f.hi-f.lo)/2,b.frequency);const mk=ctx.createGain();mk.gain.value=1.5;src.connect(b);b.connect(mk);mk.connect(wet);break;}
+    case"tremolo":{
+      const g=ctx.createGain();g.gain.value=1-f.depth/2;lfo(ctx,f.rate,f.depth/2,g.gain);src.connect(g);g.connect(out);break;}
+    case"drive":case"fuzz":{
+      const pre=ctx.createGain();pre.gain.value=f.amount;
+      const k=f.t==="fuzz"?x=>{const y=Math.tanh(x*3+.25)-Math.tanh(.25);return Math.max(-.85,Math.min(.95,y));}:x=>Math.tanh(x);
+      const sh=shaper(ctx,k),tone=ctx.createBiquadFilter();tone.type="lowpass";tone.frequency.value=f.tone;tone.Q.value=.6;
+      const hp=ctx.createBiquadFilter();hp.type="highpass";hp.frequency.value=f.t==="fuzz"?120:70;
+      const lv=ctx.createGain();lv.gain.value=f.level;
+      src.connect(pre);pre.connect(sh);sh.connect(hp);hp.connect(tone);tone.connect(lv);lv.connect(out);break;}
+    case"delay":{
+      mix(f.mix);const d=ctx.createDelay(2),fb=ctx.createGain(),lp=ctx.createBiquadFilter();
+      d.delayTime.value=f.time;fb.gain.value=f.fb;lp.type="lowpass";lp.frequency.value=f.tone;
+      src.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(wet);break;}
+    case"spring":{
+      mix(f.mix);const cv=ctx.createConvolver();cv.buffer=springIR(ctx,f.dur,f.smooth);src.connect(cv);cv.connect(wet);break;}
+    default:src.connect(out);
+  }
+  return out;
 }
 /* ============================== SYNTHESIZERS ==============================
    Every synth is generated live, so it needs no download, sustains for as long as the note does
@@ -6917,17 +7000,34 @@ function buildPerf(){
   });
   /* every note knows its voice — "staff:voice" as abcjs lays the tune out — for the mixer */
   {const vk=voiceKeyMap(vo);out.forEach(n=>{n.vk=vk.get(n.sc)||"0:0";});}
-  /* a dynamic applies to every voice from where it's written: each note's level is moved from its own
-     voice's dynamic to the latest one in any voice (voice 1 first when two fall together) */
+  /* dynamics and hairpins apply to every voice from where they're written. abcjs gives each voice its own
+     level (its own dynamics, and its own hairpins ramping to the next dynamic, or 50 up or down); each note
+     is moved from its own voice's level to the level all the voices' marks give together (voice 1 first
+     when two fall together). Accents and the beat's emphasis inside each voice stay as they were. */
   {const LV={pppp:15,ppp:30,pp:45,p:60,mp:75,mf:90,f:105,ff:120,fff:127,ffff:127},marks=[],seen=new Set();
     out.forEach(n=>{if(!Number.isFinite(n.sc)||seen.has(n.tr+":"+n.sc))return;seen.add(n.tr+":"+n.sc);
-      const pre=(ptext.slice(n.sc,n.sc+120).match(/^(?:"[^"]*"|![^!\n]*!|\.|\(|\s)*/)||[""])[0];
-      const m=pre.match(/!(pppp|ppp|pp|p|mp|mf|f|ff|fff|ffff)!/);if(m)marks.push({ws:n.ws,d:m[1],tr:n.tr});});
+      const pre=(ptext.slice(n.sc,n.sc+160).match(/^(?:"[^"]*"|![^!\n]*!|\.|\(|\s)*/)||[""])[0];
+      const m=pre.match(/!(pppp|ppp|pp|p|mp|mf|f|ff|fff|ffff)!/);if(m)marks.push({ws:n.ws,k:"d",d:m[1],tr:n.tr});
+      if(/!(<|crescendo)\(!/.test(pre))marks.push({ws:n.ws,k:"c",tr:n.tr});
+      if(/!(>|diminuendo)\(!/.test(pre))marks.push({ws:n.ws,k:"m",tr:n.tr});
+      if(/!(<|>|crescendo|diminuendo)\)!/.test(pre))marks.push({ws:n.ws,k:"e",tr:n.tr});});
     if(marks.length){
-      marks.sort((a,b)=>a.ws-b.ws||b.tr-a.tr);
-      const last=(ws,tr)=>{let r=null;for(const k of marks){if(k.ws>ws+1e-6)break;if(tr==null||k.tr===tr)r=k;}return r;};
-      out.forEach(n=>{const g=last(n.ws,null);if(!g)return;const own=last(n.ws,n.tr),od=own?own.d:"mf";
-        if(g.d!==od)n.v=clamp(Math.round(n.v*LV[g.d]/LV[od]),1,127);});
+      const ORD={e:0,d:1,c:2,m:2};
+      marks.sort((a,b)=>a.ws-b.ws||ORD[a.k]-ORD[b.k]||b.tr-a.tr);
+      /* the level at a moment, from the marks of one voice (tr) or of all of them (null) */
+      const levelAt=(ws,tr)=>{
+        const mk=marks.filter(k=>tr==null||k.tr===tr);let cur=LV.f,hp=null;
+        for(let i=0;i<mk.length;i++){const k=mk[i];if(k.ws>ws+1e-6)break;
+          if(hp&&k.ws>=hp.e-1e-6){cur=hp.to;hp=null;}
+          if(k.k==="d"){cur=LV[k.d];hp=null;}
+          else if(k.k==="c"||k.k==="m"){
+            const end=mk.slice(i+1).find(x=>x.k==="e"&&x.tr===k.tr&&x.ws>k.ws);if(!end)continue;
+            const nd=mk.find(x=>x.k==="d"&&x.ws>=end.ws-1e-6&&x.ws<=end.ws+1.0001);
+            hp={s:k.ws,e:end.ws,from:cur,to:nd?LV[nd.d]:clamp(cur+(k.k==="c"?50:-50),15,127)};}}
+        if(hp){if(ws>=hp.e-1e-6)return hp.to;return hp.from+(hp.to-hp.from)*(ws-hp.s)/Math.max(1e-6,hp.e-hp.s);}
+        return cur;};
+      const cache=new Map(),lv=(ws,tr)=>{const key=tr+"|"+ws;if(!cache.has(key))cache.set(key,levelAt(ws,tr));return cache.get(key);};
+      out.forEach(n=>{const g=lv(n.ws,null),o=lv(n.ws,n.tr);if(Math.abs(g-o)>.5)n.v=clamp(Math.round(n.v*g/o),1,127);});
     }}
   /* swing: move the off-beat of every pair, then the accents and a little looseness */
   const swAt=swingFor(ptext,ta,tb);let swingW=null,swingLabel="";
@@ -7596,7 +7696,7 @@ function flushSave(){if(saveT){clearTimeout(saveT);saveT=null;persist();}}
 function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} tunes · ${folders.length} folders · ${kb} KB`;
-  $("setStats").textContent=`Pickup v2.1 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
+  $("setStats").textContent=`Pickup v2.2 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
 }
 function updateCounts(){
   const n=activeNote();

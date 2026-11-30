@@ -1,4 +1,4 @@
-Instrument samples for Pickup (carried over from codeABC: the guitars, ukuleles and bass guitars)
+Instrument samples for Pickup (carried over from codeABC: the guitars). The pedalboard guitars use the electric recordings below, with effects built live in the app.
 Classical (nylon) and steel-string guitar: real recordings from tonejs-instruments (Makefully-Studios/tonejs-instruments,
   MIT licence), trimmed to the attack, faded, normalised and renamed by MIDI note. The steel guitar's notes above D5
   are rendered from GeneralUser GS (program 25) and level-matched.
@@ -19,15 +19,8 @@ Flute, clarinet, bassoon: solo recordings from tonejs-instruments (MIT), WAV ori
   the bowed strings are. Oboe and the bassoon's lowest notes (B-flat1, C-sharp2, F2): VSCO-2 Community Edition (CC0),
   via tiny-orchestra, looped the same way.
 
-Ukuleles (sounds/tenor-uke, sounds/soprano-uke)
-  Tenor ukulele recorded by Mateusz Dąbrowski, FreePats project (freepats.zenvoid.org),
-  released under CC0 1.0. The soprano set is the same recordings re-voiced (EQ and decay).
 
-Electric bass (sounds/bass-guitar)
-  tonejs-instruments "bass-electric" samples, MIT licence.
 
-Picked bass (sounds/picked-bass)
-  Rendered from GeneralUser GS (program 34, Picked Bass) by S. Christian Collins; see its licence above.
 
 Harp, trumpet, French horn, trombone, tuba (sounds/harp, trumpet, horn, trombone, tuba)
   VSCO-2 Community Edition by Versilian Studios (github.com/sgossner/VSCO-2-CE), CC0 1.0.

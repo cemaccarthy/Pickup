@@ -1,4 +1,4 @@
-# Pickup · v2.1
+# Pickup · v2.2
 
 Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 36 themes (Neuro-Chroma Light and Dark among them), 24 typefaces (monospaced, sans serif, rounded and serif, Comfortaa among them), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
@@ -122,7 +122,7 @@ The palette button, just left of Add/Remove Internal Measures in the score bar, 
   - Outside Notate, tap a note, then a dynamic. Choose the same one again to take it off.
   - While notating, the dynamic goes on the next note you write. If you've tapped an earlier note, it goes on that note.
 - **Where dynamics go**: every dynamic and hairpin, whichever voice it's written in, sits on one line between the staff and the tablature, just below the lowest note. Two that would touch get a second row, and the tab moves down to make room.
-- **Dynamics apply to every voice**: a dynamic written in voice 1, 2 or 3 sets the loudness of all the voices from that point. If two voices have one at the same moment, voice 1's wins.
+- **Dynamics and hairpins apply to every voice**: a dynamic, crescendo or diminuendo written in voice 1, 2 or 3 sets the loudness of all the voices from that point. A hairpin swells or fades toward the next dynamic (or one big step if there isn't one). If two voices have a dynamic at the same moment, voice 1's wins.
 - **Changing a dynamic**: tap it on the score (the *mf*, *ff* and so on) for a menu that changes it to another dynamic or deletes it.
 - **Hairpins**: the Dynamics menu also has **Crescendo** (<) and **Diminuendo** (>). Press one, tap the note it starts on, then the note it ends on. **Cancel** or Esc stops.
 - **Slur** works the same way: press it, tap the first note, then the last.
@@ -134,14 +134,24 @@ The palette button, just left of Add/Remove Internal Measures in the score bar, 
 - In the music: `!mf!` and the other dynamics, `!<(!` … `!<)!` and `!>(!` … `!>)!` for hairpins, `(` … `)` for slurs, and `-` for a tie. Pickup marks the second tied note with `!pt!` so that two tied notes stay as written. abcjs never sees that mark.
 
 ## Instruments
-The **instrument button** (♫, next to Tuning) picks the sound. The menu is grouped by kind of guitar:
+The **instrument button** (♫, next to Tuning) picks the sound. The menu is grouped:
 
 - **Acoustic guitars**: classical (nylon), steel-string, and a **12-string**. The 12-string uses the steel-string recordings with an octave string on the four low courses and a unison string on the top two.
-- **Electric guitars**: clean, jazz, muted, overdrive, distortion, and **guitar harmonics**: every note a chiming natural harmonic an octave up.
-- **Ukuleles**: soprano and tenor. They sound at the written pitch, an octave above a guitar.
-- **Bass guitars**: fingerstyle electric bass and picked bass. They sound an octave below a guitar.
+- **Electric guitars**: clean, jazz, muted, overdrive and distortion.
+- **Pedalboard guitars**: the electric recordings, each through its own chain of pedals:
+  - **Chorus clean**: clean → chorus → soft echo
+  - **Surf twang**: clean → tremolo → spring reverb
+  - **Phaser funk**: clean → slow phaser
+  - **Wah funk**: muted → rocking wah → light grit
+  - **Echo lead**: overdrive → dotted-eighth echo → chorus
+  - **Fuzz**: clean → vintage fuzz → tone
+  - **Flanger rock**: overdrive → flanger
+  - **Shoegaze wall**: distortion → chorus → long echo → huge reverb
+  - **Ambient swells**: clean → volume-pedal swells → long echo → reverb
+  - **Slapback**: hollow-body → light grit → rockabilly slapback
+  - The pedals are built in the browser, so they play the same in the app and in WAV exports.
 
-The tablature stays six-string guitar tab whichever sound you pick. `%%instrument 12-string-guitar` and `%%instrument guitar-harmonics` work in a piece, as do General MIDI programs 31 to 34.
+The tablature is six-string guitar tab for every sound. `%%instrument chorus-guitar`, `surf-guitar`, `phaser-guitar`, `wah-guitar`, `echo-guitar`, `fuzz-guitar`, `flanger-guitar`, `shoegaze-guitar`, `ambient-guitar`, `slapback-guitar` and `12-string-guitar` work in a piece.
 
 ## Neuro-Chroma themes
 **Neuro-Chroma Light** and **Neuro-Chroma Dark** (Settings → General) are built from one red, one yellow and one blue.
@@ -231,5 +241,5 @@ You can link up to three repositories, each with a name you choose. Pieces are `
 
 ## Credits
 - [abcjs](https://github.com/paulrosen/abcjs) by Paul Rosen and Gregory Dyke, MIT licence.
-- Guitar and bass samples from [tonejs-instruments](https://github.com/Makefully-Studios/tonejs-instruments) (MIT) and GeneralUser GS by S. Christian Collins (licence in `sounds/`). Ukulele recordings by Mateusz Dąbrowski, FreePats project (CC0).
+- Guitar samples from [tonejs-instruments](https://github.com/Makefully-Studios/tonejs-instruments) (MIT) and GeneralUser GS by S. Christian Collins (licence in `sounds/`).
 - [jsPDF](https://github.com/parallax/jsPDF) and [svg2pdf.js](https://github.com/yWorks/svg2pdf.js), MIT licence.
