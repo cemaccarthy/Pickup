@@ -1,6 +1,6 @@
 # Pickup · v1.9
 
-Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 34 themes, 24 typefaces (monospaced, sans serif, rounded and serif, Comfortaa among them), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
+Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 36 themes (Neuro-Chroma Light and Dark among them), 24 typefaces (monospaced, sans serif, rounded and serif, Comfortaa among them), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
 This is a testing version. You can link repositories, make and organise pieces, choose tunings, write music with the on-screen piano and export PDFs.
 
@@ -50,7 +50,8 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
   | **]** | Upstroke |
   | **H** | Hammer-on |
   | **P** | Pull-off |
-  | **S** | Slide |
+  | **J** | Slide |
+  | **S** | Slur: then tap the note it starts on and the one it ends on |
   | **N** | Bend |
   | **V** | Vibrato |
   | **O** | Harmonic |
@@ -135,6 +136,14 @@ The **instrument button** (♫, next to Tuning) picks the sound. The menu is gro
 - **Bass guitars**: fingerstyle electric bass and picked bass. They sound an octave below a guitar.
 
 The tablature stays six-string guitar tab whichever sound you pick. `%%instrument 12-string-guitar` and `%%instrument guitar-harmonics` work in a piece, as do General MIDI programs 31 to 34.
+
+## Neuro-Chroma themes
+**Neuro-Chroma Light** and **Neuro-Chroma Dark** (Settings → General) are built from one red, one yellow and one blue.
+
+- Every notehead is coloured by its pitch, reading the key signature, accidentals and ties: C red, C♯ red-orange, D orange, D♯ yellow-orange, E yellow, F light green, F♯ forest green, G cyan-blue, G♯ blue, A indigo, A♯ violet, B magenta-violet.
+- The staff and everything else stay black (Light) or white (Dark).
+- A selected or playing note keeps its pitch colour and gets a ring around it.
+- PDFs keep the colours.
 
 ## Muting voices
 **Mute 1 2 3** in the player silences any voice in playback, and in .wav exports. Each button is underlined in its voice's colour.
