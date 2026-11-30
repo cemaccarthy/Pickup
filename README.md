@@ -1,4 +1,4 @@
-# Pickup · v1.4
+# Pickup · v1.5
 
 Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 34 themes, nine typefaces (monospaced, sans serif and serif), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
@@ -17,6 +17,17 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
 - **Rest length** works the same way for rests. **Insert rest** writes one at the cursor.
 - **Tap the staff** to move the cursor. The blinking line shows where the next note goes.
 - **⌫** deletes the note or rest before the cursor.
+
+## Keyboard or fretboard
+While notating, **Keyboard** and **Fretboard** sit at the right of the buttons above the keys. The one you choose stays pressed in, and Pickup remembers it the next time you notate.
+
+- **Keyboard** is the piano.
+- **Fretboard** is a guitar neck in the piece's tuning, with the high e string at the top as in tab.
+  - The column of note names before the nut plays the open strings. It stays in view while you move along the neck.
+  - Tap where a string crosses a fret to write that note.
+  - Swipe the neck to move along it. It moves smoothly and stops wherever you let go, even between frets.
+  - The **‹** and **›** buttons move four frets at a time, and the arrow keys move one.
+- Pickup decides which string each note is shown on in the tab, so a note you tap on one string can appear on another.
 
 ## Score options and measures
 The bar under the top bar has **Score options**, **Add measure** and **Remove measure**.
@@ -41,6 +52,13 @@ The bar under the player has staccato, staccatissimo, tenuto, accent, marcato an
 - **While notating**, a pressed articulation stays down and goes on every note you enter. Leaving Notate lets them all up. Tapping an earlier note also lets them up, and anything you press after that goes on that note.
 - **Outside Notate**, tap a note on the score, then tap an articulation to add it. Tap it again to take it off.
 - Accent and marcato replace each other, and so do downstroke and upstroke, and hammer-on and pull-off.
+
+## On iPhone
+- Every button shows its full name.
+- The top bar has two rows: the title, then **Tuning**, **Guitar** and **TAB**.
+- The score bar has two rows of buttons.
+- Swipe the articulation bar sideways to see the rest of the articulations.
+- While you notate, the player and the score bar step aside so the music has more room.
 
 ## Layout
 Pickup puts four measures on a line. When the number of measures doesn't divide by four, it shares them out as evenly as it can, with the longer lines first: 5 measures become 3 + 2, 7 become 4 + 3, and 9 become 3 + 3 + 3. Every line runs the full width of the page, the last one too.

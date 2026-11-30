@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v1.4
+  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v1.5
   ─────────────────────────────────────────────────────────────
   Built on the codeABC skeleton: the same themes, typefaces, settings, PDF export and GitHub sync
   (up to three repositories). One view only: the score, with tablature in the tuning you choose.
@@ -966,6 +966,74 @@ html.paper #score .tab-knock{fill:var(--paper,#fff);}
 
 
 
+
+/* ---------- Pickup: keyboard / fretboard ---------- */
+.nb-mode{display:flex;flex:none;background:var(--raised);border:1px solid var(--border);border-radius:11px;padding:3px;gap:3px;}
+.nb-mode button{height:34px;padding:0 14px;border-radius:8px;font-size:12px;font-weight:700;color:var(--muted);transition:background .12s,color .12s,box-shadow .12s;}
+.nb-mode button.on{background:var(--accent);color:var(--on-accent);box-shadow:inset 0 2px 5px rgba(0,0,0,.35);}
+.fb-wrap{display:none;gap:6px;padding:0 10px calc(10px + env(safe-area-inset-bottom));}
+#app.notating.frets .pk-wrap{display:none;}
+#app.notating.frets .fb-wrap{display:flex;animation:nbIn .2s ease;}
+#app.frets #nbOctLab{display:none;}
+#fbView{flex:1;min-width:0;height:200px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;border-radius:10px;touch-action:pan-x;user-select:none;-webkit-user-select:none;}
+#fbView::-webkit-scrollbar{display:none;}
+#fbNeck{position:relative;display:flex;height:100%;width:max-content;}
+.fb-open{position:sticky;left:0;z-index:3;display:flex;flex-direction:column;width:46px;background:var(--panel);border-right:1px solid var(--border);}
+.fb-nut{position:sticky;left:46px;z-index:3;width:7px;flex:none;background:linear-gradient(90deg,#efe6cf,#cdbf9c);box-shadow:2px 0 6px rgba(0,0,0,.45);}
+.fb-frets{display:flex;height:100%;background:linear-gradient(180deg,#4a3324,#3a2619 50%,#4a3324);}
+.fb-fret{position:relative;flex:none;display:flex;flex-direction:column;height:100%;border-right:3px solid #b9bcc2;box-shadow:inset -1px 0 0 #7d8087;}
+.fb-cell{position:relative;flex:1;width:100%;display:flex;align-items:center;justify-content:center;padding:0;}
+.fb-cell:hover{background:rgba(255,255,255,.06);}
+.fb-str{position:absolute;left:-3px;right:-3px;top:50%;transform:translateY(-50%);background:linear-gradient(180deg,#f3f3f3,#9a9ea6);box-shadow:0 1px 1px rgba(0,0,0,.5);pointer-events:none;}
+.fb-o{color:var(--accent);font-size:12px;font-weight:700;border-bottom:1px solid var(--border);}
+.fb-o:last-child{border-bottom:none;}
+.fb-o:active,.fb-o.hit{background:var(--sel);}
+.fb-cell.hit::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(0,0,0,.25);animation:fbHit .45s ease forwards;pointer-events:none;}
+@keyframes fbHit{0%{transform:scale(.6);opacity:1;}70%{opacity:.9;}100%{transform:scale(1.15);opacity:0;}}
+.fb-dot{position:absolute;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff,#d8d2c4);opacity:.85;pointer-events:none;}
+.fb-dot.d1{top:30%;}.fb-dot.d2{top:70%;}
+.fb-num{position:absolute;bottom:2px;left:0;right:0;text-align:center;font-size:9px;color:rgba(255,255,255,.55);pointer-events:none;}
+#fbPos{text-align:center;line-height:1.3;}
+#fbPos b{font-size:14px;color:var(--accent);}
+
+/* ---------- Pickup: iPhone ---------- */
+@media (max-width:639.98px){
+  /* top bar: title row, then Tuning · Guitar · TAB with their full names */
+  #topbar{height:auto;flex-wrap:wrap;row-gap:6px;padding:6px 8px 7px;}
+  #topbar::after{content:"";order:9;flex-basis:100%;height:0;}
+  #btnMenu{order:1;} #topbar .tblock{order:2;} #btnSettings{order:3;} #btnMore{order:4;}
+  #btnTuning{order:10;flex:1.6 1 0;} #btnInst{order:11;flex:1 1 0;} #btnTab{order:12;flex:.8 1 0;}
+  #btnTuning,#btnInst,#btnTab{height:36px;width:auto !important;padding:0 8px !important;justify-content:center;min-width:0;}
+  .ib.tuningbtn .tlabel,.ib.tuningbtn .tname,#instLabel,.ib.tabtg span:last-child{display:inline !important;}
+  .ib.tuningbtn .tname{max-width:none;overflow:hidden;text-overflow:ellipsis;}
+  #app.no-note #btnTab{display:none;}
+  /* score bar: two rows, full labels */
+  #scorebar{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px 8px;}
+  #scorebar .spacer,#scoreSum{display:none;}
+  .sbar-btn,#btnAddBar,#btnDelBar{width:auto !important;padding:5px 8px !important;min-height:36px;height:auto;padding:5px 8px;justify-content:center;white-space:normal;text-align:center;line-height:1.25;font-size:11px;}
+  .sbar-btn .sbl,#btnAddBar .sbl,#btnDelBar .sbl{display:inline;}
+  .sbar-btn .sbs,#btnAddBar .sbs,#btnDelBar .sbs{display:none !important;}
+  /* articulations: swipe sideways for more */
+  #artbar{scroll-snap-type:x proximity;}
+  .art{scroll-snap-align:start;}
+  /* while notating, the music gets the room: the player and score bar step aside */
+  #app.notating #scorebar,#app.notating #transport{display:none;}
+  /* notation tools: two rows, every label in full */
+  .nb-tools{flex-wrap:wrap;row-gap:6px;}
+  #app.notating .notatebtn .nlabel{display:inline;}
+  #app.notating .notatebtn{width:auto;padding:0 12px;}
+  .nb-ntools{flex-wrap:wrap;row-gap:6px;}
+  .nb-ntools .spacer{display:none;}
+  #nbDel{margin-left:auto;}
+  #nbOctLab{order:5;}
+  .nb-mode{order:6;margin-left:auto;}
+  .nb-mode button{height:32px;padding:0 12px;}
+  #fbView{height:150px;}
+  #piano{height:150px;}
+  .fb-wrap{gap:4px;padding:0 6px calc(8px + env(safe-area-inset-bottom));}
+  .fb-open{width:38px;} .fb-nut{left:38px;}
+  #popScore,#popMeas,#popTuning,#popLen{max-width:calc(100vw - 16px);}
+}
 /* ---------- Pickup: articulations ---------- */
 #artbar{flex:none;display:flex;gap:6px;padding:6px 12px;overflow-x:auto;border-bottom:1px solid var(--border);background:var(--panel);scrollbar-width:none;
   -webkit-mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(90deg,transparent,#000 10px,#000 calc(100% - 14px),transparent);}
@@ -1096,7 +1164,7 @@ input.so-num:focus{border-color:var(--accent);}
 <div id="app" data-mode="score" class="sb-closed">
   <aside id="sidebar" aria-label="Tunes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v1.4">v1.4</span></div>
+      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v1.5">v1.5</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1278,12 +1346,21 @@ input.so-num:focus{border-color:var(--accent);}
         <span class="spacer"></span>
         <button id="nbDel" class="ib" type="button" aria-label="Delete the note before the cursor" title="Delete the note before the cursor (⌫)"></button>
         <span id="nbOctLab">C4</span>
+        <div class="nb-mode" role="radiogroup" aria-label="Enter notes with">
+          <button id="nbKeys" type="button" role="radio" aria-checked="true">Keyboard</button>
+          <button id="nbFrets" type="button" role="radio" aria-checked="false">Fretboard</button>
+        </div>
         </div>
       </div>
       <div class="pk-wrap">
         <button id="nbOctDn" class="pk-oct" type="button" aria-label="Piano octave down" title="Octave down (← or ↓)"><span class="pk-oi"></span><span class="pk-ol" id="nbOctDnLab">C3</span></button>
         <div id="piano"></div>
         <button id="nbOctUp" class="pk-oct" type="button" aria-label="Piano octave up" title="Octave up (→ or ↑)"><span class="pk-oi"></span><span class="pk-ol" id="nbOctUpLab">C5</span></button>
+      </div>
+      <div class="fb-wrap">
+        <button id="fbUp" class="pk-oct" type="button" aria-label="Toward the nut" title="Toward the nut (← or ↑)"><span class="pk-oi"></span><span class="pk-ol">nut</span></button>
+        <div id="fbView"><div id="fbNeck"></div></div>
+        <button id="fbDown" class="pk-oct" type="button" aria-label="Down the neck" title="Down the neck (→ or ↓)"><span class="pk-oi"></span><span class="pk-ol" id="fbPos">fret 1</span></button>
       </div>
     </div>
 
@@ -1407,7 +1484,7 @@ input.so-num:focus{border-color:var(--accent);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all tunes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">Pickup v1.4 · tunes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">Pickup v1.5 · tunes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -1593,7 +1670,7 @@ function ensureWebFonts(){
 const KEY="pickup.v1";
 const DEF_PREFS={theme:"midnight",mode:"write",fontSize:15,lineNumbers:true,autoPair:true,followLine:true,crt:true,sound:true,type:false,sort:"edited",filter:"folder",font:"sf",lastFolder:null,
   scoreScale:100,readMargin:6,scoreColors:"theme",autoScroll:true,
-  instrument:"guitar",tab:true,tuning:[40,45,50,55,59,64],tuningFavs:[{name:"Standard",midi:[40,45,50,55,59,64]}],noteLen:32,noteDot:false,restLen:32,restDot:false,pianoOct:4,volume:80,reverb:28,chords:true,countIn:false,tempo:100,loop:false,
+  instrument:"guitar",tab:true,tuning:[40,45,50,55,59,64],tuningFavs:[{name:"Standard",midi:[40,45,50,55,59,64]}],inputMode:"keys",noteLen:32,noteDot:false,restLen:32,restDot:false,pianoOct:4,volume:80,reverb:28,chords:true,countIn:false,tempo:100,loop:false,
   pdfSize:"letter",pdfMargin:"normal",pdfPaper:"white",pdfScale:100,pdfGap:8,pdfNewPage:false,pdfFooter:true,pdfNums:true};
 let notes=[],folders=[],activeId=null,prefs={...DEF_PREFS},storageOK=true;
 const ui={query:"",folderId:null,selectMode:false,selection:new Set(),sbOpen:window.innerWidth>=900,mode:"score",setTab:"appearance",infoTab:"start"};
@@ -1740,7 +1817,7 @@ function scopeNotes(){
    copy in IndexedDB so it opens instantly and works offline; changes are committed back in
    batches (one commit per pause), and edits made elsewhere are merged in on every sync. */
 const GH_KEY="pickup.github",GH_SESSION="pickup.session",LEGACY_KEY="pickup.legacy";
-const APP_VERSION="v1.4";
+const APP_VERSION="v1.5";
 let ghCfg=(()=>{try{return{auto:true,delay:4,...JSON.parse(localStorage.getItem(GH_KEY)||"{}")};}catch(e){return{auto:true,delay:4};}})();
 const GH={db:null,linked:false,base:{},dirs:[],files:{},head:null,tree:null,pendingAssets:[],assets:new Map(),
   syncing:false,again:false,timer:null,online:true,error:"",lastSync:0,saveT:null};
@@ -3969,9 +4046,10 @@ function insertEvent(e){
   NT.picked=false;
   commitMusic(P,ev,cur+1);
 }
-function pianoKey(semi){
+function pianoKey(semi){enterMidi(12*(prefs.pianoOct+1)+semi);}
+/* write a note (as written: guitar music sits an octave above the sound) at the cursor */
+function enterMidi(midi){
   const P=notatePiece();if(!P)return;
-  const midi=12*(prefs.pianoOct+1)+semi;
   /* spell black keys as flats in flat keys, as sharps otherwise */
   const flat=Object.values(P.kacc).some(v=>v<0);
   const SH=[["C",0],["C",1],["D",0],["D",1],["E",0],["F",0],["F",1],["G",0],["G",1],["A",0],["A",1],["B",0]];
@@ -4528,6 +4606,81 @@ function selectEvent(idx){
   if(idx<0)return;const n=activeNote();const P=parsePiece(n.content);if(P.err)return;
   scoreElements(P).filter(x=>x.ev===idx).forEach(x=>x.nodes.forEach(nd=>nd.classList.add("pk-sel")));
 }
+
+/* ============================== FRETBOARD (Pickup) ==============================
+   Fretboard swaps the piano for a guitar neck in the current tuning: high e at the top, as in tab.
+   The column before the nut plays the open strings and stays in view. The neck scrolls smoothly,
+   by swiping, by the side buttons or by the arrow keys, and stops wherever it is left. */
+const FB={frets:24,widths:[],built:""};
+const FB_DOTS={3:1,5:1,7:1,9:1,12:2,15:1,17:1,19:1,21:1,24:2};
+function fretWidths(){
+  const base=window.innerWidth<640?62:82;
+  return Array.from({length:FB.frets},(_,i)=>Math.round(base*Math.pow(0.975,i)));
+}
+function buildFretboard(){
+  const tun=currentTuning();   /* low string first; drawn high e at the top */
+  const key=tun.join(",")+"|"+(window.innerWidth<640?"s":"l");
+  if(FB.built===key)return;FB.built=key;
+  const W=fretWidths();FB.widths=W;
+  const strings=tun.map((m,i)=>({m,i})).reverse();
+  let h=`<div class="fb-open" role="group" aria-label="Open strings">`+strings.map(st=>`<button type="button" class="fb-cell fb-o" data-s="${st.i}" data-f="0" aria-label="Open ${NOTE_SHARP[pcOf(st.m)]}${octOf(st.m)}"><span>${NOTE_SHARP[pcOf(st.m)]}</span></button>`).join("")+`</div><div class="fb-nut"></div>`;
+  h+=`<div class="fb-frets">`;
+  W.forEach((w,fi)=>{
+    const f=fi+1,dots=FB_DOTS[f]||0;
+    h+=`<div class="fb-fret" style="width:${w}px" data-fret="${f}">`+
+      (dots===1?`<i class="fb-dot"></i>`:dots===2?`<i class="fb-dot d1"></i><i class="fb-dot d2"></i>`:"")+
+      strings.map((st,ri)=>`<button type="button" class="fb-cell" data-s="${st.i}" data-f="${f}" aria-label="String ${6-st.i}, fret ${f}"><span class="fb-str" style="height:${(0.9+st.i*0.0+ (5-st.i)*0.35).toFixed(2)}px"></span></button>`).join("")+
+      `<span class="fb-num">${f}</span></div>`;
+  });
+  h+=`</div>`;
+  $("fbNeck").innerHTML=h;
+  syncFretPos();
+}
+/* where the neck is: the first fret in view */
+function fretAt(x){let a=0;for(let i=0;i<FB.widths.length;i++){if(a+FB.widths[i]/2>x)return i+1;a+=FB.widths[i];}return FB.frets;}
+function fretX(f){let a=0;for(let i=0;i<f-1&&i<FB.widths.length;i++)a+=FB.widths[i];return a;}
+function syncFretPos(){
+  const v=$("fbView");if(!v)return;
+  const f=fretAt(v.scrollLeft);$("fbPos").innerHTML=`fret<br><b>${f}</b>`;
+  $("fbUp").disabled=v.scrollLeft<=1;$("fbDown").disabled=v.scrollLeft>=v.scrollWidth-v.clientWidth-1;
+}
+function moveFrets(d){
+  const v=$("fbView"),cur=fretAt(v.scrollLeft);
+  /* the buttons move four frets (a hand position), the arrow keys one */
+  const target=clamp(cur+d,1,FB.frets);
+  v.scrollTo({left:fretX(target),behavior:"smooth"});sfx("tick");
+}
+function fretTap(btn){
+  const s=+btn.dataset.s,f=+btn.dataset.f,tun=currentTuning();
+  const midi=tun[s]+f+12;   /* written an octave above the sound */
+  btn.classList.remove("hit");void btn.offsetWidth;btn.classList.add("hit");
+  enterMidi(midi);
+}
+function setInputMode(m,silent){
+  prefs.inputMode=m;markDirty();
+  app.classList.toggle("frets",m==="frets");
+  $("nbKeys").classList.toggle("on",m==="keys");$("nbKeys").setAttribute("aria-checked",m==="keys");
+  $("nbFrets").classList.toggle("on",m==="frets");$("nbFrets").setAttribute("aria-checked",m==="frets");
+  if(m==="frets"){buildFretboard();requestAnimationFrame(syncFretPos);}
+  if(!silent)sfx("toggle");
+}
+function bindFretboard(){
+  $("nbKeys").addEventListener("click",()=>setInputMode("keys"));
+  $("nbFrets").addEventListener("click",()=>setInputMode("frets"));
+  const v=$("fbView");
+  v.addEventListener("scroll",syncFretPos,{passive:true});
+  /* a mouse can drag the neck too (touch scrolls it natively); a drag is not a tap */
+  let drag=null,moved=false;
+  v.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse")return;drag={x:e.clientX,l:v.scrollLeft};moved=false;});
+  window.addEventListener("pointermove",e=>{if(!drag)return;const dx=e.clientX-drag.x;if(Math.abs(dx)>4)moved=true;v.scrollLeft=drag.l-dx;});
+  window.addEventListener("pointerup",()=>{drag=null;});
+  v.addEventListener("click",e=>{const b=e.target.closest(".fb-cell");if(!b)return;if(moved){moved=false;return;}fretTap(b);});
+  $("fbUp").addEventListener("click",()=>moveFrets(-4));
+  $("fbDown").addEventListener("click",()=>moveFrets(4));
+  document.querySelectorAll("#fbUp .pk-oi,#fbDown .pk-oi").forEach((x,i)=>x.innerHTML=i?IC.chevR:IC.chevL);
+  window.addEventListener("resize",()=>{if(prefs.inputMode==="frets")buildFretboard();});
+  setInputMode(prefs.inputMode,true);
+}
 /* ============================== TUNINGS (Pickup) ==============================
    The Tuning button sets how the six strings are tuned. The open piece keeps it as a
    %%tuning line (so it travels with the file to GitHub), the tablature is drawn for it, and
@@ -4581,7 +4734,7 @@ function applyTuning(midi,name){
     const text=setTuningInText(n.content,midi);
     if(text!==n.content){ta.value=text;emit();renderScore(true);}
   }
-  markDirty();syncTuningUI();
+  markDirty();syncTuningUI();FB.built="";if(prefs.inputMode==="frets")buildFretboard();
   toast(`${name||tuningName(midi)} · ${tuningLetters(midi)}`,{icon:IC.fork,dur:1800});
   sfx("tick");
 }
@@ -5865,7 +6018,7 @@ function flushSave(){if(saveT){clearTimeout(saveT);saveT=null;persist();}}
 function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} tunes · ${folders.length} folders · ${kb} KB`;
-  $("setStats").textContent=`Pickup v1.4 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
+  $("setStats").textContent=`Pickup v1.5 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
 }
 function updateCounts(){
   const n=activeNote();
@@ -6028,6 +6181,7 @@ function openNote(id,{silent=false,focus=false}={}){
   if(!n&&NT.on)setNotate(false);
   SEL.ev=-1;ART.down.clear();NT.picked=false;if(typeof syncArtBar==="function"&&$("artbar").children.length)syncArtBar();
   if(n&&NT.on){const P=parsePiece(n.content);NT.cur=P.err?0:P.ev.length;}
+  if(typeof FB!=="undefined"){FB.built="";if(n&&prefs.inputMode==="frets"&&$("fbNeck"))buildFretboard();}
   errLines=new Set();scoreSrc=null;PB.tune=0;
   if(n){
     ta.value=n.content;
@@ -6389,6 +6543,7 @@ function sanitizePrefs(){
   if(![128,64,32,16,8,4,2].includes(prefs.restLen))prefs.restLen=32;
   prefs.noteDot=!!prefs.noteDot;prefs.restDot=!!prefs.restDot;
   if(!(prefs.pianoOct>=2&&prefs.pianoOct<=6))prefs.pianoOct=4;
+  if(!["keys","frets"].includes(prefs.inputMode))prefs.inputMode="keys";
   const six=a=>Array.isArray(a)&&a.length===6&&a.every(m=>Number.isInteger(m)&&m>=12&&m<=96);
   if(!six(prefs.tuning))prefs.tuning=STD_TUNING.slice();
   if(!Array.isArray(prefs.tuningFavs))prefs.tuningFavs=[{name:"Standard",midi:STD_TUNING.slice()}];
@@ -6645,7 +6800,8 @@ ${row(K("Esc"),"Close a menu · stop notating")}
 ${row(K("⌘I"),"These shortcuts")}
 </div><h3>While notating</h3><div class="kgrid">
 ${row(K("⌫"),"Delete the note or rest before the cursor")}
-${row(K("←")+K("→"),"Piano octave down / up (↓ ↑ too)")}
+${row(K("←")+K("→"),"Piano: octave down / up (↓ ↑ too)")}
+${row(K("←")+K("→"),"Fretboard: toward the nut / down the neck (↑ ↓ too)")}
 </div><p class="muted">These work with a hardware keyboard on iPad. Ctrl works in place of ⌘ on other keyboards.</p>`;}}
 ];
 function openInfo(tab){
@@ -6756,6 +6912,7 @@ function wire(){
   bindScoreBar();
   bindMeasures();
   buildArtBar();syncArtBar();
+  bindFretboard();
   $("btnInst").addEventListener("click",()=>{ensureAudio();buildInstPop();openPop(popInst,$("btnInst"));});
   $("btnMix").addEventListener("click",()=>{ensureAudio();if(curPop&&curPop.el===popMix){closePop();return;}buildMixPop();openPop(popMix,$("btnMix"));});
   $("setInst").innerHTML=INSTR.filter(i=>!i.hidden).map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join("");
@@ -6928,6 +7085,10 @@ function wire(){
       const t=e.target,typing=t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable)&&t!==ta;
       if(!typing&&dlgWrap.hidden&&!curPop){
         if(e.key==="Backspace"){e.preventDefault();deleteBefore();return;}
+        if(prefs.inputMode==="frets"){
+          if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();moveFrets(-1);return;}
+          if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();moveFrets(1);return;}
+        }
         if(e.key==="ArrowLeft"||e.key==="ArrowDown"){e.preventDefault();pianoOctave(-1);return;}
         if(e.key==="ArrowRight"||e.key==="ArrowUp"){e.preventDefault();pianoOctave(1);return;}
       }
