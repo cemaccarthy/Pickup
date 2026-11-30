@@ -26,6 +26,7 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
   | **Tab** (held) + letter | Writes the note flat |
   | **Tab** (tapped on its own) | Chord on / off |
   | **⌘Z** / **⌘⇧Z** | Undo / redo |
+  | **Control** + **A**–**G** | Writes the note natural, whatever the key signature says |
   | **X** (held) + **1**–**3** | Switches to voice 1, 2 or 3 |
   | **R** | Inserts a rest |
   | **1**–**7** | Note length: semibreve, minim, crotchet, quaver, semiquaver, demisemiquaver, hemidemisemiquaver |
@@ -58,7 +59,7 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
   | **Q** | Grace note |
 - **⌫** deletes the note or rest before the cursor. Inside a tuplet, or just after one, it deletes one note at a time: a rest takes the deleted note's place and the cursor stays in the tuplet, ready for a new note. Only an empty tuplet is removed.
 - **Undo** (bottom right; **⌘Z**) takes back the last change to the piece, one step at a time. **⌘⇧Z** redoes it. Each piece keeps its own history while Pickup is open.
-- **Voice 1, 2, 3** choose which voice you're writing, all on the one staff. Switching voice keeps your place in the music. While notating, tapping above or below another voice's note starts the voice you're writing at that point, so a second voice can come in halfway through. Stems point up for voice 1 and down for the others only in measures where two or more voices play; a measure with one voice has normal stems. While notating, each voice's notes are drawn in its own colour from the theme. Outside Notate they're all the usual colour. Outside Notate, tapping a note in any voice selects it.
+- **Voice 1, 2, 3** choose which voice you're writing, all on the one staff. Switching voice keeps your place in the music. While notating, tapping above or below another voice's note starts the voice you're writing at that point, so a second voice can come in halfway through. Where voice 1 shares a measure with another voice, voice 1's stems always point up and the other voices' always point down. A measure with only voice 1 has normal stems, chosen by where the notes sit on the staff. Voices 2 and 3 always keep their stems down, even on their own. Slurs and ties in any voice can run from measure to measure and across line breaks. While notating, each voice's notes are drawn in its own colour from the theme. Outside Notate they're all the usual colour. Outside Notate, tapping a note in any voice selects it.
 - **Tuplet** (next to Insert rest) asks for the kind (duplet, triplet, quadruplet, quintuplet, sextuplet or septuplet), then the note length (minim down to hemidemisemiquaver). The tuplet goes in as rests, and the notes you play next fill it. Press Tuplet again to stop early.
   - **The cursor can sit inside a tuplet.** Tap one of its notes, or move into it with ← →. The next note you play replaces the note after the cursor and gets the tuplet's own note value. The note and rest length buttons turn blue and show that value while you're there, and the status bar says which note of the tuplet you're on.
 
@@ -124,6 +125,16 @@ The palette button, just left of Add/Remove Internal Measures in the score bar, 
   - Outside Notate, tap a note, then Tie, to tie it to the next note. That note must have the same pitch. Press Tie again to untie.
 - **Playback**: dynamics set the loudness, hairpins swell and fade, and slurred notes are connected.
 - In the music: `!mf!` and the other dynamics, `!<(!` … `!<)!` and `!>(!` … `!>)!` for hairpins, `(` … `)` for slurs, and `-` for a tie. Pickup marks the second tied note with `!pt!` so that two tied notes stay as written. abcjs never sees that mark.
+
+## Instruments
+The **instrument button** (♫, next to Tuning) picks the sound. The menu is grouped by kind of guitar:
+
+- **Acoustic guitars**: classical (nylon), steel-string, and a **12-string**. The 12-string uses the steel-string recordings with an octave string on the four low courses and a unison string on the top two.
+- **Electric guitars**: clean, jazz, muted, overdrive, distortion, and **guitar harmonics**: every note a chiming natural harmonic an octave up.
+- **Ukuleles**: soprano and tenor. They sound at the written pitch, an octave above a guitar.
+- **Bass guitars**: fingerstyle electric bass and picked bass. They sound an octave below a guitar.
+
+The tablature stays six-string guitar tab whichever sound you pick. `%%instrument 12-string-guitar` and `%%instrument guitar-harmonics` work in a piece, as do General MIDI programs 31 to 34.
 
 ## Muting voices
 **Mute 1 2 3** in the player silences any voice in playback, and in .wav exports. Each button is underlined in its voice's colour.
@@ -193,5 +204,5 @@ You can link up to three repositories, each with a name you choose. Pieces are `
 
 ## Credits
 - [abcjs](https://github.com/paulrosen/abcjs) by Paul Rosen and Gregory Dyke, MIT licence.
-- Guitar samples from [tonejs-instruments](https://github.com/Makefully-Studios/tonejs-instruments) (MIT) and GeneralUser GS by S. Christian Collins (licence in `sounds/`).
+- Guitar and bass samples from [tonejs-instruments](https://github.com/Makefully-Studios/tonejs-instruments) (MIT) and GeneralUser GS by S. Christian Collins (licence in `sounds/`). Ukulele recordings by Mateusz Dąbrowski, FreePats project (CC0).
 - [jsPDF](https://github.com/parallax/jsPDF) and [svg2pdf.js](https://github.com/yWorks/svg2pdf.js), MIT licence.

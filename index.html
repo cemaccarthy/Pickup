@@ -1707,7 +1707,7 @@ input.so-num:focus{border-color:var(--accent);}
 <div id="toasts" role="status" aria-live="polite"></div>
 <div id="fxVig"></div><div id="fxScan"></div><div id="fxGrain"></div>
 <input type="file" id="fileInput" hidden multiple accept=".abc,.json,.txt,.musicxml,.xml,.mxl,text/plain,application/json,text/vnd.abc,application/vnd.recordare.musicxml+xml,application/vnd.recordare.musicxml,application/xml,text/xml">
-<script src="vendor/abcjs-basic-min.js"></script>
+<script src="vendor/abcjs-basic-min.js?v=2"></script>
 <script>
 (function(){
 "use strict";
@@ -2992,6 +2992,7 @@ function renderScore(force){
     fixArticulations(scoreEl);fixMarcatos(scoreEl);fixSlurs(scoreEl);fixTexts(scoreEl);fixKeySigs(scoreEl,src);
     layoutSystems(scoreEl,true);
     if(tabOn())fixTabBars(scoreEl);
+    fixHairpins(scoreEl);
     fixBarStyles(scoreEl,src,scoreVis);
   }
   catch(e){console.error(e);scoreVis=[];scoreEl.innerHTML=`<p class="sc-empty">This ABC couldn’t be engraved: ${esc(e.message||e)}</p>`;}
@@ -3055,27 +3056,48 @@ const TUNING={"soprano-sax":{"v70_56":13.0,"v70_57":11.0,"v70_58":13.0,"v70_59":
 /* bowed strings: [loopStart, loopEnd, attack time] in seconds — a seamless sustain loop */
 const LOOPS={"soprano-sax":{"70_56":[1.1245,2.2147,0.004],"70_57":[1.9241,2.7912,0.004],"70_58":[2.174,3.026,0.004],"70_59":[0.9995,1.8519,0.004],"70_60":[1.0245,1.9655,0.004],"70_61":[1.5493,2.4093,0.004],"70_62":[1.4743,2.35,0.004],"70_63":[0.4998,1.3514,0.004],"70_64":[0.9246,2.0727,0.004],"70_65":[1.1245,1.9751,0.004],"70_66":[0.9995,2.0435,0.004],"70_67":[1.1495,2.0028,0.004],"70_68":[0.8246,1.8293,0.004],"70_69":[0.7996,1.6508,0.004],"70_70":[0.9746,2.1168,0.004],"70_71":[0.6497,1.6024,0.004],"70_72":[1.2994,2.1511,0.004],"70_73":[0.5997,1.6982,0.004],"70_74":[1.1995,2.0499,0.004],"70_75":[1.1495,2.0112,0.004],"70_76":[1.0495,1.992,0.004],"70_77":[1.2744,2.4244,0.004],"70_78":[0.9246,1.7843,0.004],"70_79":[1.2244,2.211,0.004],"70_80":[1.3744,2.2297,0.004],"70_81":[0.4498,1.3674,0.004],"70_82":[1.5743,2.6331,0.004],"70_83":[0.7247,1.7468,0.004],"70_84":[1.2244,2.1645,0.004],"70_85":[0.8996,2.0493,0.004],"70_86":[1.2494,2.1849,0.004],"70_87":[0.7996,1.8791,0.004],"70_88":[0.5997,1.7084,0.004],"110_56":[0.5997,1.4534,0.004],"110_57":[1.5993,2.67,0.004],"110_58":[1.3244,2.1767,0.004],"110_59":[1.4244,2.286,0.004],"110_60":[0.7247,1.8351,0.004],"110_61":[0.4498,1.3032,0.004],"110_62":[2.0741,3.2217,0.004],"110_63":[1.4993,2.6456,0.004],"110_64":[0.9995,2.1256,0.004],"110_65":[1.5243,2.5156,0.004],"110_66":[1.4743,2.3246,0.004],"110_67":[1.8242,2.8919,0.004],"110_68":[2.249,3.1796,0.004],"110_69":[0.7746,1.6361,0.004],"110_70":[1.4743,2.3293,0.004],"110_71":[1.7242,2.6595,0.004],"110_72":[1.0245,1.9697,0.004],"110_73":[0.8496,1.9332,0.004],"110_74":[1.2744,2.3601,0.004],"110_75":[0.8996,1.7579,0.004],"110_76":[1.9491,2.989,0.004],"110_77":[1.3494,2.2019,0.004],"110_78":[2.174,3.2616,0.004],"110_79":[1.7492,2.6246,0.004],"110_80":[0.8996,1.8388,0.004],"110_81":[1.9491,3.0276,0.004],"110_82":[0.4498,1.3589,0.004],"110_83":[1.6243,2.7136,0.004],"110_84":[1.7242,2.8524,0.004],"110_85":[1.5493,2.6041,0.004],"110_86":[0.4498,1.5746,0.004],"110_87":[0.8496,1.7985,0.004],"110_88":[1.7992,2.7241,0.004]},"alto-sax":{"70_49":[0.4498,1.4285,0.004],"70_50":[0.4498,1.5908,0.004],"70_51":[0.4748,1.5171,0.004],"70_52":[0.8246,1.7931,0.004],"70_53":[0.4498,1.4932,0.004],"70_54":[1.9741,2.8286,0.004],"70_55":[1.9491,2.8334,0.004],"70_56":[1.7742,2.8225,0.004],"70_57":[0.4498,1.5511,0.004],"70_58":[1.4743,2.3289,0.004],"70_59":[1.2494,2.299,0.004],"70_60":[1.5993,2.7211,0.004],"70_61":[1.5993,2.4512,0.004],"70_62":[1.8242,2.6755,0.004],"70_63":[1.2744,2.2236,0.004],"70_64":[1.3744,2.3379,0.004],"70_65":[0.5747,1.4274,0.004],"70_66":[0.4998,1.3502,0.004],"70_67":[1.3744,2.2351,0.004],"70_68":[0.7996,1.7719,0.004],"70_69":[0.4498,1.302,0.004],"70_70":[0.8996,1.7502,0.004],"70_71":[1.8242,2.7533,0.004],"70_72":[0.4498,1.301,0.004],"70_73":[2.174,3.2637,0.004],"70_74":[2.149,3.0027,0.004],"70_75":[1.1745,2.0257,0.004],"70_76":[1.8741,2.9679,0.004],"70_77":[0.6747,1.7922,0.004],"70_78":[1.2994,2.1528,0.004],"70_79":[2.0241,2.8893,0.004],"70_80":[1.6742,2.6046,0.004],"70_81":[0.4498,1.5417,0.004],"110_49":[0.4498,1.5961,0.004],"110_50":[1.1245,2.2409,0.004],"110_51":[0.4498,1.5869,0.004],"110_52":[2.0491,2.935,0.004],"110_53":[1.4493,2.4038,0.004],"110_54":[1.2994,2.1725,0.004],"110_55":[0.4998,1.4115,0.004],"110_56":[0.7247,1.8739,0.004],"110_57":[2.0241,3.071,0.004],"110_58":[2.224,3.0754,0.004],"110_59":[0.9246,2.0658,0.004],"110_60":[0.8996,1.9375,0.004],"110_61":[1.6493,2.7932,0.004],"110_62":[1.2994,2.4491,0.004],"110_63":[1.8991,2.7864,0.004],"110_64":[1.5743,2.6013,0.004],"110_65":[1.6742,2.7074,0.004],"110_66":[1.7242,2.6237,0.004],"110_67":[1.6493,2.5583,0.004],"110_68":[0.6747,1.7718,0.004],"110_69":[0.4748,1.3249,0.004],"110_70":[1.8741,2.7746,0.004],"110_71":[1.6493,2.5019,0.004],"110_72":[2.0741,3.0137,0.004],"110_73":[1.1995,2.1379,0.004],"110_74":[1.9991,2.9674,0.004],"110_75":[1.5243,2.3751,0.004],"110_76":[1.8242,2.6743,0.004],"110_77":[1.3244,2.3382,0.004],"110_78":[1.7992,2.6555,0.004],"110_79":[2.124,2.9827,0.004],"110_80":[1.2244,2.28,0.004],"110_81":[0.5997,1.7471,0.004]},"tenor-sax":{"70_44":[0.5747,1.6352,0.004],"70_45":[1.5743,2.4861,0.004],"70_46":[0.9246,1.8107,0.004],"70_47":[0.4998,1.4798,0.004],"70_48":[1.0995,2.0044,0.004],"70_49":[0.6247,1.4776,0.004],"70_50":[1.4993,2.4419,0.004],"70_51":[0.6997,1.5695,0.004],"70_52":[0.4498,1.3039,0.004],"70_53":[0.4498,1.4031,0.004],"70_54":[1.4743,2.328,0.004],"70_55":[0.4498,1.5408,0.004],"70_56":[0.4498,1.5805,0.004],"70_57":[1.4743,2.4964,0.004],"70_58":[0.9746,1.9861,0.004],"70_59":[0.4498,1.4458,0.004],"70_60":[0.4498,1.5971,0.004],"70_61":[0.6247,1.6489,0.004],"70_62":[0.6997,1.7044,0.004],"70_63":[1.4244,2.4969,0.004],"70_64":[1.1245,1.999,0.004],"70_65":[1.0245,2.1233,0.004],"70_66":[0.8246,1.8482,0.004],"70_67":[0.4498,1.4783,0.004],"70_68":[0.4498,1.3137,0.004],"70_69":[0.7247,1.7537,0.004],"70_70":[1.5493,2.5524,0.004],"70_71":[1.1995,2.3307,0.004],"70_72":[0.8996,1.7503,0.004],"70_73":[2.0241,2.9635,0.004],"70_74":[1.1745,2.0277,0.004],"70_75":[1.0495,2.1747,0.004],"70_76":[1.8492,2.816,0.004],"110_44":[0.7746,1.6545,0.004],"110_45":[1.3244,2.4014,0.004],"110_46":[1.9991,2.9559,0.004],"110_47":[0.8996,1.8324,0.004],"110_48":[0.7996,1.6904,0.004],"110_49":[0.5498,1.6844,0.004],"110_50":[1.8741,2.7696,0.004],"110_51":[1.2244,2.2993,0.004],"110_52":[1.6992,2.5841,0.004],"110_53":[0.6747,1.655,0.004],"110_54":[1.4493,2.3074,0.004],"110_55":[0.4498,1.3048,0.004],"110_56":[0.4498,1.5965,0.004],"110_57":[0.4498,1.5494,0.004],"110_58":[0.4498,1.5994,0.004],"110_59":[0.4998,1.534,0.004],"110_60":[1.4244,2.3894,0.004],"110_61":[1.6243,2.4825,0.004],"110_62":[1.5743,2.5346,0.004],"110_63":[0.5248,1.3773,0.004],"110_64":[1.3494,2.2549,0.004],"110_65":[0.4748,1.4314,0.004],"110_66":[0.5248,1.6079,0.004],"110_67":[0.4498,1.441,0.004],"110_68":[0.7746,1.6279,0.004],"110_69":[1.1995,2.3487,0.004],"110_70":[1.7242,2.7116,0.004],"110_71":[1.3744,2.2254,0.004],"110_72":[1.8492,2.775,0.004],"110_73":[1.4743,2.5072,0.004],"110_74":[1.5243,2.5971,0.004],"110_75":[0.8996,2.0286,0.004],"110_76":[0.8746,1.9872,0.004]},"baritone-sax":{"55_36":[0.4748,1.3648,0.004],"55_37":[0.4748,1.3648,0.004],"55_38":[1.2494,2.1071,0.004],"55_39":[1.2494,2.1071,0.004],"55_40":[0.6997,1.6566,0.004],"55_41":[0.6997,1.591,0.004],"55_42":[0.8746,2.0203,0.004],"55_43":[0.7247,1.7145,0.004],"55_44":[0.8496,1.8156,0.004],"55_45":[0.6747,1.6262,0.004],"55_46":[0.4498,1.5948,0.004],"55_47":[0.4498,1.5964,0.004],"55_48":[0.7247,1.5775,0.004],"55_49":[0.7746,1.6486,0.004],"55_50":[0.4498,1.3062,0.004],"55_51":[0.4498,1.3343,0.004],"55_52":[0.6497,1.5132,0.004],"55_53":[0.7247,1.8476,0.004],"55_54":[0.4498,1.3035,0.004],"55_55":[0.6997,1.6898,0.004],"55_56":[0.6747,1.5593,0.004],"55_57":[0.7497,1.6022,0.004],"55_58":[0.4498,1.4854,0.004],"55_59":[0.5747,1.4934,0.004],"55_60":[0.5997,1.6173,0.004],"55_61":[0.9246,1.785,0.004],"55_62":[0.4748,1.5112,0.004],"55_63":[0.8746,1.7262,0.004],"55_64":[0.4498,1.4358,0.004],"55_65":[0.4498,1.5095,0.004],"55_66":[0.5498,1.6936,0.004],"55_67":[0.4498,1.5251,0.004],"55_68":[0.6497,1.6678,0.004],"55_69":[0.8246,1.8957,0.004],"85_36":[0.4498,1.3144,0.004],"85_37":[0.7746,1.6781,0.004],"85_38":[0.7996,1.7273,0.004],"85_39":[0.6497,1.5082,0.004],"85_40":[0.7746,1.8647,0.004],"85_41":[0.5248,1.5573,0.004],"85_42":[0.7746,1.6298,0.004],"85_43":[0.6997,1.7518,0.004],"85_44":[0.4498,1.3013,0.004],"85_45":[0.8746,1.9721,0.004],"85_46":[0.4498,1.3731,0.004],"85_47":[0.4498,1.4834,0.004],"85_48":[0.6497,1.5183,0.004],"85_49":[0.4498,1.5632,0.004],"85_50":[0.4498,1.356,0.004],"85_51":[0.5498,1.4011,0.004],"85_52":[0.4498,1.3008,0.004],"85_53":[0.7746,1.7035,0.004],"85_54":[1.0745,1.9842,0.004],"85_55":[0.7996,1.6507,0.004],"85_56":[0.6497,1.5845,0.004],"85_57":[0.6247,1.7249,0.004],"85_58":[0.6497,1.7464,0.004],"85_59":[0.4748,1.3445,0.004],"85_60":[0.4748,1.3702,0.004],"85_61":[0.9746,1.8678,0.004],"85_62":[0.7497,1.7007,0.004],"85_63":[0.4498,1.4305,0.004],"85_64":[0.7746,1.6541,0.004],"85_65":[0.5248,1.4312,0.004],"85_66":[1.0745,1.9906,0.004],"85_67":[0.4498,1.4517,0.004],"85_68":[0.8746,1.7738,0.004],"85_69":[0.5747,1.5128,0.004],"115_36":[1.1245,2.0525,0.004],"115_37":[0.5498,1.4111,0.004],"115_38":[0.4498,1.3629,0.004],"115_39":[1.0495,2.1392,0.004],"115_40":[1.0495,1.9357,0.004],"115_41":[0.6247,1.5531,0.004],"115_42":[0.4498,1.5633,0.004],"115_43":[1.0495,1.9403,0.004],"115_44":[0.7247,1.6627,0.004],"115_45":[1.1995,2.1766,0.004],"115_46":[0.6997,1.7582,0.004],"115_47":[0.7746,1.662,0.004],"115_48":[0.6247,1.5475,0.004],"115_49":[0.6997,1.7905,0.004],"115_50":[0.5747,1.44,0.004],"115_51":[0.4498,1.3214,0.004],"115_52":[0.5997,1.6486,0.004],"115_53":[0.4998,1.4774,0.004],"115_54":[0.4498,1.5944,0.004],"115_55":[0.4998,1.4926,0.004],"115_56":[0.4748,1.3376,0.004],"115_57":[0.5997,1.5777,0.004],"115_58":[0.4498,1.5803,0.004],"115_59":[0.4498,1.5273,0.004],"115_60":[0.4498,1.4274,0.004],"115_61":[0.4498,1.3931,0.004],"115_62":[0.4498,1.3484,0.004],"115_63":[0.4498,1.3896,0.004],"115_64":[0.4498,1.3029,0.004],"115_65":[0.4498,1.3023,0.004],"115_66":[0.4498,1.4027,0.004],"115_67":[0.4498,1.4437,0.004],"115_68":[0.4498,1.3557,0.004],"115_69":[0.4498,1.3011,0.004]},"trumpet":{"110_53":[1.4493,2.4515,0.004],"70_53":[2.7488,3.751,0.004],"110_57":[0.8746,1.8746,0.004],"70_57":[1.7992,2.7992,0.004],"110_60":[2.8487,3.8501,0.004],"70_60":[1.8741,2.8756,0.004],"110_63":[2.6238,3.6234,0.004],"70_63":[0.9995,1.9991,0.004],"110_67":[1.9241,2.9241,0.004],"70_67":[2.149,3.149,0.004],"110_70":[1.7992,2.7988,0.004],"70_70":[0.5498,1.5494,0.004],"110_74":[1.7242,2.7237,0.004],"70_74":[1.2494,2.2489,0.004],"110_77":[2.5488,3.5482,0.004],"70_77":[2.8487,3.848,0.004],"110_81":[1.4743,2.4743,0.004],"70_81":[2.3739,3.3739,0.004],"110_84":[2.8487,3.8492,0.004],"70_84":[1.7742,2.7747,0.004]},"trombone":{"110_34":[0.8746,1.87,0.004],"70_34":[1.9241,2.9195,0.004],"110_37":[2.199,3.1947,0.004],"70_37":[2.5988,3.5946,0.004],"110_39":[1.2744,2.2772,0.004],"70_39":[2.6488,3.6516,0.004],"110_41":[1.6742,2.6707,0.004],"70_41":[2.8487,3.8452,0.004],"110_46":[2.7238,3.7277,0.004],"70_46":[0.7746,1.7786,0.004],"110_50":[2.174,3.1751,0.004],"70_50":[2.0491,3.0502,0.004],"110_53":[1.0245,2.0267,0.004],"70_53":[2.6488,3.651,0.004],"110_60":[2.3489,3.3504,0.004],"70_60":[0.5248,1.5262,0.004],"110_61":[2.3489,3.3483,0.004],"70_61":[1.7242,2.7236,0.004],"110_63":[0.5248,1.5244,0.004],"70_63":[1.3994,2.399,0.004],"110_65":[1.0995,2.0988,0.004],"70_65":[2.4989,3.4982,0.004]},"horn":{"110_33":[2.0741,3.0741,0.004],"70_33":[2.0741,3.0741,0.004],"110_36":[1.5743,2.5681,0.004],"70_36":[0.8996,1.8934,0.004],"110_39":[1.7992,2.802,0.004],"70_39":[2.8487,3.8515,0.004],"110_43":[2.0241,3.0241,0.004],"70_43":[2.099,3.0991,0.004],"110_46":[1.7492,2.7532,0.004],"70_46":[0.6497,1.6537,0.004],"110_50":[0.5747,1.5759,0.004],"70_50":[1.3244,2.3255,0.004],"110_53":[2.6238,3.626,0.004],"70_53":[2.6988,3.701,0.004],"110_57":[2.5738,3.5738,0.004],"70_57":[2.4989,3.4989,0.004],"110_60":[2.7737,3.7752,0.004],"70_60":[2.4239,3.4253,0.004],"110_63":[2.3739,3.3735,0.004],"70_63":[1.9991,2.9987,0.004],"110_66":[2.299,3.299,0.004],"70_66":[2.274,3.274,0.004],"110_69":[2.4489,3.4489,0.004],"70_69":[2.4489,3.4489,0.004],"110_71":[2.4489,3.4491,0.004],"70_71":[2.4489,3.4491,0.004],"110_74":[1.1745,2.1739,0.004],"70_74":[1.1745,2.1739,0.004],"110_77":[1.6992,2.6986,0.004],"70_77":[1.6992,2.6986,0.004]},"tuba":{"110_29":[0.4998,1.5077,0.004],"70_29":[0.4998,1.5077,0.004],"110_34":[0.5997,1.5951,0.004],"70_34":[2.8237,3.8191,0.004],"110_39":[0.7247,1.7275,0.004],"70_39":[1.5743,2.5771,0.004],"110_41":[0.4998,1.4963,0.004],"70_41":[0.9995,1.996,0.004],"110_46":[0.4498,1.4537,0.004],"70_46":[2.174,3.178,0.004],"110_50":[1.1995,2.2006,0.004],"70_50":[2.224,3.2251,0.004],"110_53":[0.4748,1.477,0.004],"70_53":[2.0241,3.0263,0.004],"110_58":[1.3994,2.399,0.004],"70_58":[0.4498,1.4495,0.004],"110_62":[0.7247,1.7258,0.004],"70_62":[0.7247,1.7258,0.004]},"overdrive-guitar":{"40":[0.6247,2.0167,0.004],"43":[1.2494,2.6188,0.004],"46":[1.2744,2.6518,0.004],"49":[0.5498,1.1538,0.004],"52":[1.7742,3.1347,0.004],"55":[0.8246,2.1871,0.004],"58":[0.6497,1.8495,0.004],"61":[2.5488,3.9415,0.004],"64":[0.6497,1.7578,0.004],"67":[1.4493,2.7359,0.004],"70":[0.4998,1.8473,0.004],"73":[0.4998,1.2892,0.004],"76":[2.8987,4.2706,0.004],"79":[2.8737,3.9629,0.004],"82":[2.3989,3.7644,0.004],"85":[2.3239,3.6961,0.004],"88":[0.7247,2.0883,0.004]},"distortion-guitar":{"40":[1.8242,2.43,0.004],"43":[2.8487,3.4499,0.004],"46":[0.9496,1.5579,0.004],"49":[1.9241,3.3211,0.004],"52":[1.5743,2.973,0.004],"55":[2.9986,4.2056,0.004],"58":[0.9246,2.1323,0.004],"61":[0.6997,1.7045,0.004],"64":[0.9496,1.5824,0.004],"67":[0.9746,1.5778,0.004],"70":[0.7746,1.9779,0.004],"73":[0.8496,2.0523,0.004],"76":[0.6747,1.6785,0.004],"79":[1.0495,1.6502,0.004],"82":[0.6747,1.8744,0.004],"85":[0.7497,1.3526,0.004],"88":[0.4998,1.1029,0.004]},"violin":{"55":[1.0995,2.0995,0.003],"57":[2.099,3.099,0.003],"60":[1.7992,2.8006,0.003],"64":[4.8478,5.8489,0.003],"67":[1.9241,2.9241,0.003],"69":[4.7728,5.7728,0.003],"72":[0.6497,1.6492,0.003],"76":[3.0736,4.0732,0.003],"79":[0.3998,1.3998,0.003],"81":[4.1731,5.1731,0.003],"84":[3.1736,4.174,0.003],"88":[2.4489,3.4493,0.003],"91":[3.3735,4.3735,0.003],"93":[3.7983,4.7983,0.003],"96":[1.3244,2.3244,0.003]},"viola":{"48":[0.6747,1.6761,0.003],"52":[0.9496,1.9507,0.003],"55":[1.1245,2.1245,0.003],"59":[1.2744,2.2746,0.003],"62":[0.4998,1.5009,0.003],"65":[0.7996,1.799,0.003],"69":[1.2994,2.2994,0.003],"72":[0.8246,1.8241,0.003],"76":[1.1495,2.1491,0.003],"79":[0.3998,1.3998,0.003],"83":[0.9496,1.9498,0.003]},"cello":{"36":[0.4748,1.4686,0.003],"38":[1.1745,2.1688,0.003],"39":[0.6747,1.6775,0.003],"40":[0.8246,1.8197,0.003],"41":[0.8246,1.8211,0.003],"43":[1.0495,2.0495,0.003],"44":[0.4498,1.4515,0.003],"45":[1.3244,2.3244,0.003],"46":[0.3998,1.4038,0.003],"47":[0.7497,1.7459,0.003],"48":[0.3998,1.4012,0.003],"49":[0.6997,1.7026,0.003],"50":[0.6497,1.6508,0.003],"51":[0.9746,1.9774,0.003],"52":[1.0745,2.0756,0.003],"53":[0.8996,1.9018,0.003],"54":[0.6247,1.6247,0.003],"55":[0.8496,1.8496,0.003],"56":[0.8496,1.8513,0.003],"57":[0.8496,1.8496,0.003],"58":[0.5248,1.5244,0.003],"59":[0.4998,1.5,0.003],"60":[0.4748,1.4762,0.003],"61":[0.8496,1.849,0.003],"62":[0.7497,1.7508,0.003],"63":[0.7247,1.7243,0.003],"64":[0.6747,1.6758,0.003],"65":[0.7996,1.799,0.003],"66":[0.9246,1.9246,0.003],"67":[0.8496,1.8496,0.003],"68":[0.8496,1.8489,0.003],"69":[0.7247,1.7247,0.003],"70":[0.8496,1.8493,0.003],"71":[1.2744,2.2746,0.003],"72":[2.099,3.0986,0.003]},"bass":{"30":[1.4993,2.4939,0.003],"31":[4.6729,5.6729,0.003],"34":[1.5493,2.5446,0.003],"36":[3.8732,4.867,0.003],"38":[1.8492,2.8435,0.003],"40":[3.7733,4.7683,0.003],"42":[4.323,5.3176,0.003],"44":[4.0232,5.0249,0.003],"45":[4.6479,5.6479,0.003],"49":[0.4998,1.5027,0.003],"52":[4.7728,5.774,0.003],"56":[2.0491,3.0507,0.003],"59":[1.0495,2.0498,0.003]},"flute":{"60":[3.5734,4.5748,0.003],"64":[3.8732,4.8744,0.003],"69":[1.5243,2.5243,0.003],"72":[3.0736,4.0731,0.003],"76":[2.9487,3.9483,0.003],"81":[0.5747,1.5747,0.003],"84":[4.8478,5.8483,0.003],"88":[3.9982,4.9985,0.003],"93":[0.9496,1.9496,0.003],"96":[1.8991,2.8991,0.003]},"clarinet":{"50":[1.8741,2.8753,0.003],"53":[2.9986,4.0008,0.003],"58":[2.3489,3.3486,0.003],"62":[4.298,5.2992,0.003],"65":[2.8737,3.873,0.003],"70":[0.3998,1.3995,0.003],"74":[1.1995,2.1989,0.003],"77":[4.6229,5.6222,0.003],"82":[3.9232,4.9229,0.003],"86":[3.0486,4.0489,0.003],"90":[1.0495,2.0495,0.003]},"oboe":{"58":[1.1995,2.1991,0.003],"62":[0.7746,1.7758,0.003],"65":[1.5493,2.5486,0.003],"70":[1.6243,2.6239,0.003],"74":[1.3494,2.3488,0.003],"77":[1.2244,2.2238,0.003],"82":[1.3494,2.349,0.003],"86":[1.5743,2.5746,0.003],"89":[0.8496,1.8497,0.003]},"bassoon":{"34":[1.3494,2.3447,0.003],"37":[1.3994,2.3951,0.003],"41":[0.7247,1.7212,0.003],"43":[0.3998,1.3998,0.003],"45":[1.8242,2.8242,0.003],"48":[3.9482,4.9496,0.003],"55":[4.423,5.423,0.003],"57":[0.6247,1.6247,0.003],"60":[1.7742,2.7756,0.003],"64":[0.3998,1.401,0.003],"67":[2.8237,3.8237,0.003],"69":[0.9995,1.9995,0.003],"72":[2.0241,3.0236,0.003]}};
 const INSTR=[
-  {id:"guitar",name:"Classical guitar",short:"Guitar",gm:24,desc:"Recorded nylon-string guitar · tablature",
+  {id:"guitar",name:"Classical guitar",short:"Guitar",gm:24,grp:"Acoustic guitars",desc:"Recorded nylon-string guitar · tablature",
    layers:[100],ref:{100:96},pitches:[35, 38, 40, 42, 44, 45, 47, 49, 50, 52, 54, 55, 57, 59, 61, 63, 64, 66, 68, 69, 71, 73, 74, 76, 78, 79, 80, 81, 82],pedal:false,dyn:1.1,gain:.3,rel:p=>p<52?.3:.22,
    tab:true,soft:true,spread:true,oct:-12},
-  {id:"steel",name:"Steel-string guitar",short:"Steel",gm:25,desc:"Recorded acoustic guitar, every semitone · tablature",
+  {id:"steel",name:"Steel-string guitar",short:"Steel",gm:25,grp:"Acoustic guitars",desc:"Recorded acoustic guitar, every semitone · tablature",
    layers:[100],ref:{100:96},pitches:[38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 77, 80, 83, 86, 89],pedal:false,dyn:1.1,gain:.55,rel:p=>p<52?.32:.24,
    tab:true,soft:true,spread:true,oct:-12},
-  {id:"electric-guitar",name:"Clean electric guitar",short:"E.guitar",gm:27,grp:"Guitars",desc:"Recorded clean electric guitar · tablature",
+  /* the steel-string recordings played as a 12-string: each low course gets its octave string,
+     the top two their unison partner, a hair later and a few cents apart */
+  {id:"twelve-string",name:"12-string guitar",short:"12-string",gm:25,grp:"Acoustic guitars",desc:"Shimmering 12-string: octave strings on the low courses · tablature",sid:"steel",twelve:true,
+   layers:[100],ref:{100:96},pitches:[38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 77, 80, 83, 86, 89],pedal:false,dyn:1.1,gain:.42,rel:p=>p<52?.34:.26,
+   tab:true,soft:true,spread:true,oct:-12},
+  {id:"electric-guitar",name:"Clean electric guitar",short:"E.guitar",gm:27,grp:"Electric guitars",desc:"Recorded clean electric guitar · tablature",
    layers:[100],ref:{100:96},pitches:[37,40,42,45,48,51,54,57,60,63,66,69,72,75,78,81,84],pedal:false,dyn:1.1,gain:0.405,rel:p=>p<52?.25:.2,tab:true,soft:true,spread:true,oct:-12},
-  {id:"jazz-guitar",name:"Jazz guitar",short:"Jazz gtr",gm:26,grp:"Guitars",desc:"Warm hollow-body electric · tablature",
+  {id:"jazz-guitar",name:"Jazz guitar",short:"Jazz gtr",gm:26,grp:"Electric guitars",desc:"Warm hollow-body electric · tablature",
    layers:[100],ref:{100:96},pitches:[40,43,46,49,52,55,58,61,64,67,70,73,76,79,82,85,88],pedal:false,dyn:1.1,gain:0.274,rel:p=>p<52?.25:.2,tab:true,soft:true,spread:true,oct:-12},
-  {id:"muted-guitar",name:"Muted electric guitar",short:"Muted gtr",gm:28,grp:"Guitars",desc:"Palm-muted electric, short and percussive · tablature",
+  {id:"muted-guitar",name:"Muted electric guitar",short:"Muted gtr",gm:28,grp:"Electric guitars",desc:"Palm-muted electric, short and percussive · tablature",
    layers:[100],ref:{100:96},pitches:[40,43,46,49,52,55,58,61,64,67,70,73,76,79,82,85,88],pedal:false,dyn:1.1,gain:0.771,rel:()=>.06,tab:true,soft:true,spread:true,oct:-12},
-  {id:"overdrive-guitar",name:"Overdrive guitar",short:"Overdrive",gm:29,grp:"Guitars",desc:"Crunchy overdriven electric that sustains · tablature",
+  {id:"overdrive-guitar",name:"Overdrive guitar",short:"Overdrive",gm:29,grp:"Electric guitars",desc:"Crunchy overdriven electric that sustains · tablature",
    layers:[100],ref:{100:96},pitches:[40,43,46,49,52,55,58,61,64,67,70,73,76,79,82,85,88],pedal:false,dyn:1.1,gain:0.217,rel:()=>.12,loops:LOOPS["overdrive-guitar"],tab:true,spread:true,oct:-12},
-  {id:"distortion-guitar",name:"Distortion guitar",short:"Distortion",gm:30,grp:"Guitars",desc:"Heavy distorted electric that sustains · tablature",
-   layers:[100],ref:{100:96},pitches:[40,43,46,49,52,55,58,61,64,67,70,73,76,79,82,85,88],pedal:false,dyn:1.1,gain:0.185,rel:()=>.12,loops:LOOPS["distortion-guitar"],tab:true,spread:true,oct:-12}
+  {id:"distortion-guitar",name:"Distortion guitar",short:"Distortion",gm:30,grp:"Electric guitars",desc:"Heavy distorted electric that sustains · tablature",
+   layers:[100],ref:{100:96},pitches:[40,43,46,49,52,55,58,61,64,67,70,73,76,79,82,85,88],pedal:false,dyn:1.1,gain:0.185,rel:()=>.12,loops:LOOPS["distortion-guitar"],tab:true,spread:true,oct:-12},
+  /* every note a bell-like natural harmonic, an octave above the fretted note, ringing on */
+  {id:"guitar-harmonics",name:"Guitar harmonics",short:"Harmonics",gm:31,grp:"Electric guitars",desc:"Chiming harmonics an octave up, ringing on · tablature",sid:"guitar",harmAll:true,
+   layers:[100],ref:{100:96},pitches:[35, 38, 40, 42, 44, 45, 47, 49, 50, 52, 54, 55, 57, 59, 61, 63, 64, 66, 68, 69, 71, 73, 74, 76, 78, 79, 80, 81, 82],pedal:false,dyn:1.1,gain:.26,rel:()=>.6,ring:true,
+   tab:true,soft:true,spread:true,oct:-12},
+  {id:"soprano-uke",name:"Soprano ukulele",short:"Soprano uke",gm:24,grp:"Ukuleles",desc:"Bright, short-ringing soprano · sounds as written · tablature",
+   layers:[100],ref:{100:96},pitches:[60,62,64,66,67,69,71,73,75,77,79,81,84],pedal:false,dyn:1.1,gain:.56,rel:()=>.16,
+   tab:true,soft:true,spread:true},
+  {id:"tenor-uke",name:"Tenor ukulele",short:"Tenor uke",gm:24,grp:"Ukuleles",desc:"Recorded tenor ukulele, warm and ringing · sounds as written · tablature",
+   layers:[100],ref:{100:96},pitches:[60,62,64,66,67,69,71,73,75,77,79,81,84],pedal:false,dyn:1.1,gain:.43,rel:()=>.2,
+   tab:true,soft:true,spread:true},
+  {id:"bass-guitar",name:"Electric bass",short:"E.bass",gm:33,grp:"Bass guitars",desc:"Recorded fingerstyle bass · an octave below guitar · tablature",
+   layers:[100],ref:{100:96},pitches:[25,28,31,34,37,40,43,46,49,52,55,58,61,64,67,70,73],pedal:false,dyn:1.1,gain:.28,rel:()=>.12,
+   tab:true,soft:true,oct:-24},
+  {id:"picked-bass",name:"Picked bass",short:"Pick bass",gm:34,grp:"Bass guitars",desc:"Punchy bass played with a pick · an octave below guitar · tablature",
+   layers:[100],ref:{100:96},pitches:[28,31,34,37,40,43,46,49,52,55,58,61,64,67,70],pedal:false,dyn:1.1,gain:.26,rel:()=>.1,
+   tab:true,soft:true,oct:-24}
 ];
-const INST_GRPS=["Keyboards","Guitars","Strings","Woodwinds","Brass","Mallets","Synths","Retro"];
+const INST_GRPS=["Acoustic guitars","Electric guitars","Ukuleles","Bass guitars","Guitars","Keyboards","Strings","Woodwinds","Brass","Mallets","Synths","Retro"];
 INSTR.forEach(it=>{if(it.tab&&!it.tabKind)it.tabKind="guitar";});
 INSTR.forEach(it=>{if(!it.grp)it.grp=/^(guitar|steel)$/.test(it.id)?"Guitars":/^(violin|viola|cello|bass|pizzicato)(pizz)?$/.test(it.id)?"Strings":/^(flute|oboe|clarinet|bassoon)$/.test(it.id)?"Woodwinds":/^(vibraphone|marimba|xylophone)$/.test(it.id)?"Mallets":"Keyboards";});
-INSTR.forEach(it=>{if(!it.path)it.path=(L,p)=>`sounds/${it.id}/v${L}/${p}.mp3`;if(!it.pick)it.pick=()=>it.layers[0];});
+INSTR.forEach(it=>{if(!it.path)it.path=(L,p)=>`sounds/${it.sid||it.id}/v${L}/${p}.mp3`;if(!it.pick)it.pick=()=>it.layers[0];});
 const instOf=id=>INSTR.find(i=>i.id===id)||INSTR[0];
 /* General MIDI programs (from %%MIDI program, or %%instrument) → the nearest Pickup sound.
    Program 0 means "not assigned": that voice uses the instrument picked with ♫. */
@@ -3083,18 +3105,18 @@ const GM_TO_INST=p=>{
   if(p==null||p===0||p===128)return null;
   if(p<=3)return{id:"piano"};if(p===4)return{id:"epiano"};if(p===5)return{id:"fm-piano"};if(p===6)return{id:"harpsichord"};if(p===7)return{id:"clavichord"};
   if(p===9||p===13)return{id:"xylophone"};if(p===12)return{id:"marimba"};if(p<=14)return{id:"vibraphone"};if(p===15)return{id:"harpsichord"};
-  if(p<=20)return{id:"organ"};if(p<=23)return{id:"square-lead"};if(p===24)return{id:"guitar"};if(p===25)return{id:"steel"};if(p===26)return{id:"jazz-guitar"};if(p===27||p===31)return{id:"electric-guitar"};if(p===28)return{id:"muted-guitar"};if(p===29)return{id:"overdrive-guitar"};if(p===30)return{id:"distortion-guitar"};
+  if(p<=20)return{id:"organ"};if(p<=23)return{id:"square-lead"};if(p===24)return{id:"guitar"};if(p===25)return{id:"steel"};if(p===26)return{id:"jazz-guitar"};if(p===27)return{id:"electric-guitar"};if(p===31)return{id:"guitar-harmonics"};if(p===32)return{id:"bass-guitar"};if(p===28)return{id:"muted-guitar"};if(p===29)return{id:"overdrive-guitar"};if(p===30)return{id:"distortion-guitar"};
   if(p===33||p===35)return{id:"bass-guitar"};if(p===34||p===36||p===37)return{id:"picked-bass"};if(p<=37)return{id:"bass",pizz:true};if(p===38)return{id:"synth-bass"};if(p===39)return{id:"acid-bass"};
   if(p===40||p===44||p===48||p===49)return{id:"violin"};if(p===41)return{id:"viola"};if(p===42)return{id:"cello"};if(p===43)return{id:"bass"};
   if(p===45)return{id:"pizzicato"};if(p===46)return{id:"harp"};if(p===56||p===59)return{id:"trumpet"};if(p===57)return{id:"trombone"};if(p===58)return{id:"tuba"};if(p===60||p===61)return{id:"horn"};if(p===50||p===51)return{id:"string-machine"};if(p===62||p===63)return{id:"synth-brass"};
   if(p===64)return{id:"soprano-sax"};if(p===65)return{id:"alto-sax"};if(p===66)return{id:"tenor-sax"};if(p===67)return{id:"baritone-sax"};if(p===68||p===69)return{id:"oboe"};if(p===70)return{id:"bassoon"};if(p===71)return{id:"clarinet"};if(p>=72&&p<=75)return{id:"flute"};
   /* 200 and up: Pickup's own sounds that have no General MIDI program of their own */
-  const S={200:"chip-pulse",201:"chip-triangle",202:"chip-wave",203:"computer-lead",204:"computer-bass",205:"beeper",206:"retro-buzz",207:"crt-glow",208:"vector-arcade",209:"crt-pad",210:"pwm-pad",211:"reese-bass",104:"tenor-uke",105:"soprano-uke",106:"tenor-uke",107:"tenor-uke",80:"square-lead",81:"synth",82:"sine-lead",83:"chiptune",84:"synth-pluck",85:"sine-lead",86:"synth",87:"sub-bass",88:"crystal-pad",89:"warm-pad",
+  const S={212:"twelve-string",200:"chip-pulse",201:"chip-triangle",202:"chip-wave",203:"computer-lead",204:"computer-bass",205:"beeper",206:"retro-buzz",207:"crt-glow",208:"vector-arcade",209:"crt-pad",210:"pwm-pad",211:"reese-bass",104:"tenor-uke",105:"soprano-uke",106:"tenor-uke",107:"tenor-uke",80:"square-lead",81:"synth",82:"sine-lead",83:"chiptune",84:"synth-pluck",85:"sine-lead",86:"synth",87:"sub-bass",88:"crystal-pad",89:"warm-pad",
     90:"supersaw",91:"warm-pad",92:"crystal-pad",93:"warm-pad",94:"warm-pad",95:"sweep-pad",96:"crystal-pad",97:"sweep-pad",98:"fm-bells",99:"crystal-pad",100:"crystal-pad",101:"sweep-pad",102:"warm-pad",103:"sweep-pad",112:"fm-bells"};
   if(S[p])return{id:S[p]};
   return null;
 };
-const INST_NAMES={"piano":1,"grand-piano":1,"harpsichord":6,"clavichord":7,"electric-piano":4,"epiano":4,"e-piano":4,
+const INST_NAMES={"12-string-guitar":212,"twelve-string-guitar":212,"twelve-string":212,"12-string":212,"guitar-harmonics":31,"harmonics":31,"piano":1,"grand-piano":1,"harpsichord":6,"clavichord":7,"electric-piano":4,"epiano":4,"e-piano":4,
   "guitar":24,"classical-guitar":24,"nylon-guitar":24,"steel-guitar":25,"harp":46,"trumpet":56,"trombone":57,"tuba":58,"horn":60,"french-horn":60,"electric-guitar":27,"clean-guitar":27,"clean-electric-guitar":27,"jazz-guitar":26,"muted-guitar":28,"palm-muted-guitar":28,"overdrive-guitar":29,"overdriven-guitar":29,"distortion-guitar":30,"distorted-guitar":30,"chip-pulse":200,"chip-triangle":201,"chip-wave":202,"computer-lead":203,"computer-bass":204,"beeper":205,"retro-buzz":206,"crt-glow":207,"vector-arcade":208,"crt-pad":209,"pwm-pad":210,"reese-bass":211,"8-bit-pulse":200,"8-bit-triangle":201,"nes-triangle":201,"wavetable":202,"sid-lead":203,"sid-bass":204,"1-bit":205,"crt":207,"cathode-ray":207,"vector":208,"ukulele":105,"uke":105,"soprano-ukulele":105,"soprano-uke":105,"tenor-ukulele":106,"tenor-uke":106,"bass-guitar":33,"electric-bass":33,"finger-bass":33,"picked-bass":34,"pick-bass":34,"steel-string-guitar":25,"acoustic-guitar":25,
   "pizzicato":45,"pizzicato-strings":45,"vibraphone":11,"vibes":11,"marimba":12,"xylophone":13,"synth":81,"synthesizer":81,"saw-lead":81,"square-lead":80,"sine-lead":82,"chiptune":83,"8-bit":83,"supersaw":90,"synth-pluck":84,"pluck":84,
   "synth-brass":62,"string-machine":50,"synth-strings":50,"warm-pad":89,"pad":89,"sweep-pad":95,"crystal-pad":88,"fm-piano":5,"fm-electric-piano":5,"dx-piano":5,
@@ -3225,8 +3247,17 @@ function setChainLevels(c){
 const noteEnd=(it,n)=>it.pedal&&n.pe>n.e?n.pe:n.e;
 function voice(ctx,dest,n,when,warp,it){
   it=it||effInst(n);
+  const a=voice1(ctx,dest,n,when,warp,it);
+  if(!it.twelve||!a)return a;
+  /* a 12-string: the low four courses pair each string with one an octave up, the top two with a unison */
+  const low=n.p+(it.oct||0)<59;
+  const b=voice1(ctx,dest,{...n,p:n.p+(low?12:0),c:(n.c||0)+(low?3:7),v:Math.max(1,n.v*(low?.62:.72))},when+.011,warp,it);
+  if(!b)return a;
+  return {src:{stop:t=>{try{a.src.stop(t);}catch(_){}try{b.src.stop(t);}catch(_){}}},g:a.g,end:Math.max(a.end,b.end)};
+}
+function voice1(ctx,dest,n,when,warp,it){
   /* guitars sound an octave below the written note, as in all guitar music */
-  const p=clamp(Math.round(n.p+(it.oct||0)+(n.harm?12:0)),0,127);
+  const p=clamp(Math.round(n.p+(it.oct||0)+(n.harm||it.harmAll?12:0)),0,127);
   const mixF=n.mix==null?1:n.mix;if(mixF<=0)return null;   /* the voices panel: volume, mute, solo */
   const amp0=it.gain*clamp(Math.pow(Math.max(1,n.v)/(it.osc?90:it.ref[layerToUse(it,n.v)]||90),it.dyn),.25,1.55)*mixF;
   const dur=Math.max(.04,(noteEnd(it,n)-n.s)/warp);
@@ -3237,7 +3268,7 @@ function voice(ctx,dest,n,when,warp,it){
   const L=layerToUse(it,n.v);if(L===undefined)return null;
   const ps=it.pitches,s=ps.reduce((a,b)=>Math.abs(b-p)<Math.abs(a-p)?b:a,ps[0]);
   const buf=SND.buf[sndKey(it,L)].get(s);if(!buf)return null;
-  const cents=(n.c||0)-((TUNING[it.id]||{})["v"+L+"_"+s]||0);
+  const cents=(n.c||0)-((TUNING[it.sid||it.id]||{})["v"+L+"_"+s]||0);
   const src=ctx.createBufferSource(),g=ctx.createGain();
   const rate=Math.pow(2,(p-s+cents/100)/12);
   src.buffer=buf;src.playbackRate.value=rate;
@@ -3273,7 +3304,7 @@ function voice(ctx,dest,n,when,warp,it){
   let node=src;
   if(it.soft){
     const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.Q.value=.5;
-    lp.frequency.value=n.harm?18000:2200+Math.pow(clamp(n.v,1,127)/127,2)*15000;
+    lp.frequency.value=n.harm||it.harmAll?18000:2200+Math.pow(clamp(n.v,1,127)/127,2)*15000;
     node.connect(lp);node=lp;
   }
   /* palm mute: the hand on the strings takes the top off and stops the ring */
@@ -4355,10 +4386,12 @@ function writeBody(P,x,ex){
   const strip=t=>String(t).replace(/\[[KM]:[^\]]*\]\s*/g,"").trim();
   const measure=j=>{
     if(!multi)return meas[0][j];
-    const withMusic=vs.filter((v,vi)=>hasMusic(meas[vi][j]));
-    const main=withMusic.includes(1)||withMusic.length!==1?1:withMusic[0];
-    let t=main===1?meas[0][j]:`!pv${main}! `+meas[vs.indexOf(main)][j];
-    withMusic.filter(v=>v!==main).forEach(v=>{t+=` & !pv${v}! `+strip(measOv[vs.indexOf(v)][j]);});
+    /* voice 1 always carries the measure (as empty space when it has nothing there), and voices 2
+       and 3 are always overlays: each voice stays one voice for abcjs, so its slurs and ties can run
+       from measure to measure, and its stems keep their side */
+    const withMusic=vs.filter((v,vi)=>v!==1&&hasMusic(meas[vi][j]));
+    let t=meas[0][j];
+    withMusic.forEach(v=>{t+=` & !pv${v}! `+strip(measOv[vs.indexOf(v)][j]);});
     return t;
   };
   let out="",i=0;
@@ -4434,7 +4467,7 @@ function enterMidi(midi){
 function enterLetter(L,mod){
   const P=notatePiece();if(!P)return;
   const key=keyAtTick(P,tickAt(P.ev,clamp(NT.cur,0,P.ev.length)));
-  const alt=mod==="sharp"?1:mod==="flat"?-1:keyAccs(key)[L];
+  const alt=mod==="sharp"?1:mod==="flat"?-1:mod==="natural"?0:keyAccs(key)[L];
   const oct=prefs.pianoOct,midi=12*(oct+1)+PC[L]+alt;
   if(prefs.inputMode!=="frets"){const semi=PC[L]+alt;const k=$("piano").querySelector(`[data-semi="${semi}"]`);if(k){k.classList.add("down");setTimeout(()=>k.classList.remove("down"),160);}}
   enterSpelled(P,{letter:L,oct,alt},midi);
@@ -4560,6 +4593,16 @@ function scoreBars(P,vis){
 /* abcjs ends its bar lines in the tab a little short (and the system's first line a little long):
    move every bar line's end onto the centre of the bottom string, and the tab's own bar lines'
    tops onto the top string */
+function fixHairpins(root){
+  root.querySelectorAll("path.abcjs-dynamics").forEach(pa=>{
+    if(pa.dataset.hpx)return;const d=pa.getAttribute("d")||"";
+    const n=d.match(/-?\d+(?:\.\d+)?/g);if(!n||n.length!==8||!/^M[^M]*L[^M]*M[^M]*L/.test(d.replace(/\s+/g,"")))return;
+    const v=n.map(Number),xs=[v[0],v[2],v[4],v[6]],lo=Math.min(...xs),hi=Math.max(...xs);
+    if(hi-lo<6)return;
+    for(const i of [0,2,4,6])v[i]=v[i]===lo?lo-4:v[i]===hi?hi+9:v[i];
+    pa.setAttribute("d",`M ${v[0]} ${v[1]} L ${v[2]} ${v[3]} M ${v[4]} ${v[5]} L ${v[6]} ${v[7]}`);pa.dataset.hpx="1";
+  });
+}
 function fixTabBars(root){
   root.querySelectorAll("svg").forEach(svg=>{
     /* everything is measured in the SVG's own units, through any transform the layout added */
@@ -5569,16 +5612,16 @@ function dynTap(e,svg,P){
 }
 /* a tap on a hairpin or a slur opens its menu */
 function spanTap(e,svg,P){
-  const paths=[...svg.querySelectorAll("path.abcjs-dynamics, path.abcjs-legato")];if(!paths.length)return false;
+  const paths=[...svg.querySelectorAll("path.abcjs-dynamics, path.abcjs-legato, path.abcjs-slur.abcjs-start-edge, path.abcjs-slur.abcjs-end-edge")];if(!paths.length)return false;
   const pt=svg.createSVGPoint();
   const hitPath=paths.find(pa=>{
-    if(!pa.classList.contains("abcjs-legato")){const r=pa.getBoundingClientRect();return r.width>8&&e.clientX>=r.left-4&&e.clientX<=r.right+4&&e.clientY>=r.top-9&&e.clientY<=r.bottom+9;}
+    if(!pa.classList.contains("abcjs-slur")){const r=pa.getBoundingClientRect();return r.width>8&&e.clientX>=r.left-4&&e.clientX<=r.right+4&&e.clientY>=r.top-9&&e.clientY<=r.bottom+9;}
     const m=pa.getScreenCTM();if(!m)return false;const inv=m.inverse();
     /* a slur is a thin crescent: anything within a finger's width of it counts */
     for(let k=0;k<=32;k++){const dy=(k%2?1:-1)*Math.ceil(k/2)*0.5;pt.x=e.clientX;pt.y=e.clientY+dy;const q=pt.matrixTransform(inv);try{if(pa.isPointInFill(q))return true;}catch(_){return false;}}
     return false;});
   if(!hitPath)return false;
-  const slur=hitPath.classList.contains("abcjs-legato"),pb=boxIn(svg,[hitPath]);if(!pb)return false;
+  const slur=hitPath.classList.contains("abcjs-slur"),pb=boxIn(svg,[hitPath]);if(!pb)return false;
   const els=scoreElements(P).filter(x=>x.svg===svg);
   let best=null,bd=Infinity;
   [1,2,3].forEach(v=>spansOf(P.voices[v]||[]).forEach(sp=>{
@@ -7128,6 +7171,7 @@ async function exportPDF(ids){
       fixArticulations(holder);fixMarcatos(holder);fixSlurs(holder);fixTexts(holder);fixKeySigs(holder,src);
       layoutSystems(holder,false);
       if(tabOn())fixTabBars(holder);
+      fixHairpins(holder);
       fixBarStyles(holder,src,pdfVis);
       for(const tdiv of holder.children){
         const svgs=[...tdiv.querySelectorAll("svg")];
@@ -8086,6 +8130,7 @@ ${row(K("⇧←")+K("⇧→"),"Piano octave down / up, or along the fretboard (�
 ${row(K("X")+K("1"),"Voice 1, 2 or 3: hold X and press 1–3 (in Styling too)")}
 ${row(K("Return"),"Styling: Done")}
 ${row(K("⌘Z"),"Undo (⌘⇧Z redoes)")}
+${row(K("⌃")+K("C"),"While notating: Control + A–G writes the note natural")}
 ${row(K("Tab"),"Tap on its own: chord on / off")}
 ${row(K("1")+"–"+K("7"),"Note length: semibreve, minim, crotchet … hemidemisemiquaver")}
 ${row(K("⇧")+K("1"),"Dotted note length")}
@@ -8402,6 +8447,8 @@ function wire(){
           if(prefs.inputMode==="frets")moveFrets(d*4);else pianoOctave(d);return;}
         if(e.code==="KeyZ"&&!mod){e.preventDefault();KB.z=true;KB.zUsed=false;return;}
         if(mod&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();pianoOctave(e.key==="ArrowLeft"?-1:1);return;}
+        /* Control + a letter A–G writes the note natural, whatever the key signature says */
+        if(e.ctrlKey&&!e.metaKey&&!e.shiftKey){const cm=(e.code||"").match(/^Key([A-G])$/);if(cm){e.preventDefault();if(!e.repeat){enterLetter(cm[1],"natural");KB.used=true;}return;}}
         if(!mod){
           if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();if(curPop)closePop();if(t&&t.blur&&t!==document.body)t.blur();moveCursor(e.key==="ArrowLeft"?-1:1);return;}
           if(e.key==="Tab"){e.preventDefault();if(!e.repeat){KB.tab=true;KB.tabUsed=false;}return;}
@@ -8421,7 +8468,10 @@ function wire(){
     if(!mod)return;
     const inTa=document.activeElement===ta;
     /* ⌘Z undo, ⌘⇧Z redo (a text field keeps its own) */
-    if(k==="z"&&!e.altKey&&!inTa&&!/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||"")&&activeNote()){e.preventDefault();undo(e.shiftKey);return;}
+    if(k==="z"&&!e.altKey&&activeNote()){
+      const a=document.activeElement,field=a&&(a.isContentEditable||(/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&!/^(range|checkbox|radio|button)$/.test(a.type||"")));
+      /* only a text field you can see keeps its own undo */
+      if(!field||(a===ta&&ta.offsetParent===null)){e.preventDefault();if(a===ta)ta.blur();if(!e.repeat)undo(e.shiftKey);return;}}
     if(k==="k"&&!e.shiftKey){e.preventDefault();closeInfo();setSidebar(true);searchEl.focus();searchEl.select();return;}
     if(k==="t"&&e.shiftKey){e.preventDefault();openTuningPop();return;}
     if(k==="e"&&!e.shiftKey){e.preventDefault();if(activeNote())setNotate(!NT.on);return;}

@@ -1,4 +1,4 @@
-Instrument samples for Pickup (carried over from codeABC; only the guitars are included)
+Instrument samples for Pickup (carried over from codeABC: the guitars, ukuleles and bass guitars)
 Classical (nylon) and steel-string guitar: real recordings from tonejs-instruments (Makefully-Studios/tonejs-instruments,
   MIT licence), trimmed to the attack, faded, normalised and renamed by MIDI note. The steel guitar's notes above D5
   are rendered from GeneralUser GS (program 25) and level-matched.
