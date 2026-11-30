@@ -1,6 +1,6 @@
-# Pickup · v0.2 (testing)
+# Pickup · v1.3
 
-Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout, the 34 themes and 32 typefaces, the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
+Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 34 themes, nine typefaces (monospaced, sans serif and serif), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
 This is a testing version. You can link repositories, make and organise pieces, choose tunings, write music with the on-screen piano and export PDFs.
 
@@ -10,15 +10,24 @@ This is a testing version. You can link repositories, make and organise pieces, 
 Pickup has no separate Write and Score pages. Each piece opens as its score, with tablature when **TAB** is on.
 
 ## Notate
-Tap **Notate** in the top bar (or press **⌘⇧N**). The button stays pressed in, and a piano appears at the bottom of the screen.
+**Notate** is at the bottom left of the screen whenever a piece is open (or press **⌘⇧N**). The button stays pressed in, and a piano appears below it.
 
-- **The piano** runs from C up to the next C. Each key plays its note and writes it at the cursor. **‹ ›** change the piano's octave.
+- **The piano** runs from C up to the next C. Each key plays its note and writes it at the cursor. The tall **‹** and **›** buttons on either side of the keys change the octave, and so do the arrow keys on a keyboard.
 - **Note length** (the first button above the keys) shows the length you've chosen; crotchet is the default. Its menu lists the semibreve, minim, crotchet, quaver, semiquaver, demisemiquaver and hemidemisemiquaver, each with its picture. **Make dotted** stays at the top of the menu while you scroll.
 - **Rest length** works the same way for rests. **Insert rest** writes one at the cursor.
-- **Tap the staff** to move the cursor. The blinking line shows where the next note goes, and the note before it is highlighted.
-- **⌫** deletes the note or rest before the cursor. With a keyboard, ← → also move the cursor.
+- **Tap the staff** to move the cursor. The blinking line shows where the next note goes.
+- **⌫** deletes the note or rest before the cursor.
 
-Pickup lays out the bars itself from the time signature. A note that crosses a bar line is split and tied, and the last bar is filled out with space.
+## Score options and measures
+The bar under the top bar has **Score options**, **Add measure** and **Remove measure**.
+
+- **Score options**: the title shown on the score (separate from the file name in the list), composer, arranger, tempo, key signature, time signature and pickup.
+  - **Time signature**: 4/4, 3/4, 2/4, 2/2, 6/8, 9/8, 12/8 and 5/4. For **Your own**, the top number is chosen from 1 to 20 and the bottom from 1, 2, 4, 8 or 16.
+  - **Pickup**: none, or a length from a semiquaver up to just under a full bar.
+  - A new key keeps every note's pitch. A new time signature or pickup lays the bars out again.
+- **Add measure** and **Remove measure** work at the end of the piece. Removing a measure also removes anything written in it.
+
+Pickup lays out the bars itself. A note that crosses a bar line is split and tied.
 
 ## Tuning
 Tap **Tuning** in the top bar (or press **⌘⇧T**). The ⓘ button lists the keyboard shortcuts.
