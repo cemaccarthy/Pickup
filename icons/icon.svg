@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <rect width="1024" height="1024" fill="#0b0e17"/>
+  <path d="M296 338 L436 500 L296 662" fill="none" stroke="#82aaff" stroke-width="60" stroke-linecap="square" stroke-linejoin="miter"/>
+  <g fill="#82aaff">
+    <rect x="563" y="635" width="205" height="61"/>
+    <!-- a guitar pick, tilted like codeABC's noteheads -->
+    <path transform="rotate(-22 665 455)" d="M665 592 C643 592 575 468 569 404 C563 338 615 318 665 318 C715 318 767 338 761 404 C755 468 687 592 665 592 Z"/>
+  </g>
+</svg>

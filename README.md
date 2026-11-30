@@ -30,13 +30,14 @@ You can link up to three repositories, each with a name you choose. Pieces are `
 ## Install on iPhone / iPad
 1. In this repository, open **Settings → Pages**, choose **Deploy from branch**, then `main` / root.
 2. Open `https://<you>.github.io/Pickup/` in Safari.
-3. Tap **Share → Add to Home Screen**. The app has no icon yet, so iOS uses a snapshot of the page.
+3. Tap **Share → Add to Home Screen**.
 
 ## Files
 | Path | What |
 | --- | --- |
 | `index.html` | The whole app |
 | `sw.js`, `manifest.webmanifest` | Offline cache and install manifest |
+| `icons/` | App icon (`icon.svg` is the source): the series' `❯` prompt and cursor, with a guitar pick |
 | `vendor/` | abcjs, jsPDF, svg2pdf.js (and xml2abc / jQuery for MusicXML import) |
 | `sounds/` | The seven guitar sounds (see `sounds/CREDITS.txt`) |
 
