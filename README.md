@@ -22,7 +22,8 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
 The bar under the top bar has **Score options**, **Add measure** and **Remove measure**.
 
 - **Score options**: the title shown on the score (separate from the file name in the list), composer, arranger, tempo, key signature, time signature and pickup.
-  - **Time signature**: 4/4, 3/4, 2/4, 2/2, 6/8, 9/8, 12/8 and 5/4. For **Your own**, the top number is chosen from 1 to 20 and the bottom from 1, 2, 4, 8 or 16.
+  - **Key signature**: a menu of key signature pictures, with a **Sharps / Flats** toggle at the top. Each side runs from none up to 14, so keys with double sharps or double flats are included.
+  - **Time signature**: 4/4, 3/4, 2/4, 2/2, 6/8, 9/8, 12/8 and 5/4. For **Your own**, type the top number (1–20) and the bottom number (1, 2, 4, 8 or 16).
   - **Pickup**: none, or a length from a semiquaver up to just under a full bar.
   - A new key keeps every note's pitch. A new time signature or pickup lays the bars out again.
 - **Add measure** and **Remove measure** work at the end of the piece. Removing a measure also removes anything written in it.
@@ -33,6 +34,13 @@ The bar under the top bar has **Score options**, **Add measure** and **Remove me
   4. Tap a ▼. New empty measures go in at that bar line, or that many measures are removed from its left or right side.
 
   Notes written into an empty measure fill it up, so the music after it doesn't move.
+
+## Articulations
+The bar under the player has staccato, staccatissimo, tenuto, accent, marcato and fermata. It also has these guitar ones: downstroke, upstroke, hammer-on, pull-off, slide, bend, vibrato, harmonic, palm mute and let ring.
+
+- **While notating**, a pressed articulation stays down and goes on every note you enter. Leaving Notate lets them all up. Tapping an earlier note also lets them up, and anything you press after that goes on that note.
+- **Outside Notate**, tap a note on the score, then tap an articulation to add it. Tap it again to take it off.
+- Accent and marcato replace each other, and so do downstroke and upstroke, and hammer-on and pull-off.
 
 ## Layout
 Pickup puts four measures on a line. When the number of measures doesn't divide by four, it shares them out as evenly as it can, with the longer lines first: 5 measures become 3 + 2, 7 become 4 + 3, and 9 become 3 + 3 + 3. Every line runs the full width of the page, the last one too.
