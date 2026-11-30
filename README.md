@@ -17,6 +17,8 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
 - **Rest length** works the same way for rests. **Insert rest** writes one at the cursor.
 - **Tap the staff** to move the cursor. The blinking line shows where the next note goes.
 - **⌫** deletes the note or rest before the cursor.
+- **Voice 1, 2, 3** choose which voice you're writing, all on the one staff. Voice 1's stems point up and voice 2's down. While notating, the other voices are drawn faintly. Outside Notate, tapping a note in any voice selects it.
+- **Tuplet** (next to Insert rest) asks for the kind (duplet, triplet, quadruplet, quintuplet, sextuplet or septuplet), then the note length (minim down to hemidemisemiquaver). The tuplet goes in as rests, and the notes you play next fill it. Press Tuplet again to stop early.
 
 ## Keyboard or fretboard
 While notating, **Keyboard** and **Fretboard** sit at the right of the buttons above the keys. The one you choose stays pressed in, and Pickup remembers it the next time you notate.
@@ -33,9 +35,10 @@ While notating, **Keyboard** and **Fretboard** sit at the right of the buttons a
 The bar under the top bar has **Score options**, **Add measure** and **Remove measure**.
 
 - **Score options**: the title shown on the score (separate from the file name in the list), composer, arranger, tempo, key signature, time signature and pickup.
-  - **Key signature**: a menu of key signature pictures, with a **Sharps / Flats** toggle at the top. Each side runs from none up to 14, so keys with double sharps or double flats are included.
+  - **Key signature**: a full panel of large key signature pictures, with a **Sharps / Flats** toggle at the top. Each side runs from none up to 14, so keys with double sharps or double flats are included.
   - **Time signature**: 4/4, 3/4, 2/4, 2/2, 6/8, 9/8, 12/8 and 5/4. For **Your own**, type the top number (1–20) and the bottom number (1, 2, 4, 8 or 16).
-  - **Pickup**: none, or a length from a semiquaver up to just under a full bar.
+  - **Pickup**: a full list, from none to a length just under a full bar, each with its note picture.
+- **Changing the time signature partway through**: tap a bar line on the score. A popup offers the same time signatures, plus your own, from the next measure until the next change. If there's already a change at that bar line, it also offers to remove it.
   - A new key keeps every note's pitch. A new time signature or pickup lays the bars out again.
 - **Add measure** and **Remove measure** work at the end of the piece. Removing a measure also removes anything written in it.
 - **Add/Remove Internal Measures** works anywhere in the piece:
@@ -47,11 +50,22 @@ The bar under the top bar has **Score options**, **Add measure** and **Remove me
   Notes written into an empty measure fill it up, so the music after it doesn't move.
 
 ## Articulations
+**Grace note** is at the start of the bar. While notating, press it and the notes you play become grace notes before the next note. Outside Notate, tap a note and then Grace note to turn it into one. Tap a grace note and press it again to turn it back.
+
 The bar under the player has staccato, staccatissimo, tenuto, accent, marcato and fermata. It also has these guitar ones: downstroke, upstroke, hammer-on, pull-off, slide, bend, vibrato, harmonic, palm mute and let ring.
 
 - **While notating**, a pressed articulation stays down and goes on every note you enter. Leaving Notate lets them all up. Tapping an earlier note also lets them up, and anything you press after that goes on that note.
 - **Outside Notate**, tap a note on the score, then tap an articulation to add it. Tap it again to take it off.
 - Accent and marcato replace each other, and so do downstroke and upstroke, and hammer-on and pull-off.
+- **Playback**: every articulation is heard.
+  - Staccato and staccatissimo are shorter, and tenuto is held.
+  - Accent and marcato are louder, and a fermata holds the note.
+  - Hammer-on and pull-off are softer and connected, with no pick attack.
+  - A slide comes up from a tone below, a bend rises a whole tone, and vibrato wavers.
+  - A harmonic sounds an octave up and pure.
+  - Palm mute is short and dark, and let ring rings on.
+  - Downstroke is a little stronger and upstroke a little lighter.
+- In voice 2, the guitar markings (H, P, P.M. and so on) go below the staff.
 
 ## On iPhone
 - Every button shows its full name.

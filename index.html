@@ -967,6 +967,53 @@ html.paper #score .tab-knock{fill:var(--paper,#fff);}
 
 
 
+
+
+.so-keyhead{position:sticky;top:-6px;z-index:2;background:var(--raised);padding:6px 4px 8px;margin:0 -2px;border-bottom:1px solid var(--border);}
+.so-keys{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 4px 4px;}
+.so-keypick{height:96px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border);border-radius:12px;background:var(--panel);color:var(--text);padding:4px 8px;}
+.so-keypick svg{height:84px;width:100%;}
+.so-keypick:hover{border-color:var(--accent);}
+.so-keypick.on{border-color:var(--accent);background:var(--sel);color:var(--accent);}
+#popScore .len-row .len-pic{width:34px;}
+
+@media (max-width:639.98px){
+  /* notation tools on iPhone: three tidy rows */
+  #app.notating .nb-tools{display:grid;grid-template-columns:50px 50px auto 1fr 40px;grid-template-areas:"notate notate ins tup del" "note rest voice voice voice" "mode mode mode mode mode";gap:6px;align-items:center;}
+  #app.notating .nb-ntools{display:contents;}
+  #app.notating #btnNotate{grid-area:notate;height:38px;justify-content:center;}
+  #app.notating #nbInsRest{grid-area:ins;height:36px;}
+  #app.notating #nbTup{grid-area:tup;justify-self:start;height:36px;}
+  #app.notating #nbDel{grid-area:del;margin:0;justify-self:end;}
+  #app.notating #nbNote{grid-area:note;min-width:0;width:50px;}
+  #app.notating #nbRest{grid-area:rest;min-width:0;width:50px;}
+  #app.notating #nbVoices{grid-area:voice;justify-self:start;}
+  #app.notating .nb-mode{grid-area:mode;margin:0;}
+  #app.notating .nb-mode button{flex:1;}
+  #app.notating #nbOctLab,#app.notating .nb-ntools .spacer{display:none;}
+  #piano,#fbView{height:132px;}
+}
+/* ---------- Pickup: voices, tuplets, grace notes ---------- */
+.nb-voices{display:flex;align-items:center;flex:none;background:var(--raised);border:1px solid var(--border);border-radius:11px;padding:3px;gap:3px;}
+.nb-voices span{font-size:10px;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);padding:0 6px 0 4px;}
+.nb-voices button{width:34px;height:34px;border-radius:8px;font-size:13px;font-weight:700;color:var(--muted);}
+.nb-voices button.on{background:var(--accent);color:var(--on-accent);box-shadow:inset 0 2px 5px rgba(0,0,0,.35);}
+.nb-pill.tup{border-style:dashed;}
+.nb-pill.tup.on{border-style:solid;background:var(--accent);color:var(--on-accent);}
+#popTup{width:300px;}
+.tup-n{width:22px;height:22px;border-radius:6px;background:var(--panel);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-style:italic;font-weight:700;color:var(--accent);flex:none;}
+#popBar{width:330px;}
+#score .pk-dim{opacity:.32;}
+.art-sep{flex:none;width:1px;margin:4px 2px;background:var(--border);}
+.lenglyph.grace{transform:scale(.8);}
+.art-grace .art-g svg{width:auto;height:22px;}
+@media (max-width:639.98px){
+  .nb-voices{order:6;}
+  .nb-voices span{padding:0 4px 0 3px;font-size:9px;}
+  .nb-voices button{width:30px;height:32px;}
+  .nb-mode{order:7;}
+  .nb-pill.tup{padding:0 10px;}
+}
 /* ---------- Pickup: keyboard / fretboard ---------- */
 .nb-mode{display:flex;flex:none;background:var(--raised);border:1px solid var(--border);border-radius:11px;padding:3px;gap:3px;}
 .nb-mode button{height:34px;padding:0 14px;border-radius:8px;font-size:12px;font-weight:700;color:var(--muted);transition:background .12s,color .12s,box-shadow .12s;}
@@ -1343,9 +1390,11 @@ input.so-num:focus{border-color:var(--accent);}
         <button id="nbNote" class="nb-len" type="button" aria-label="Note length" title="Note length"><span class="nb-gl" id="nbNoteGl"></span><span class="nb-dd"></span></button>
         <button id="nbRest" class="nb-len" type="button" aria-label="Rest length" title="Rest length"><span class="nb-gl" id="nbRestGl"></span><span class="nb-dd"></span></button>
         <button id="nbInsRest" class="nb-pill" type="button">Insert rest</button>
+        <button id="nbTup" class="nb-pill tup" type="button" title="Tuplet: duplet, triplet, quintuplet…"><span class="tup-l">Tuplet</span></button>
         <span class="spacer"></span>
         <button id="nbDel" class="ib" type="button" aria-label="Delete the note before the cursor" title="Delete the note before the cursor (⌫)"></button>
         <span id="nbOctLab">C4</span>
+        <div class="nb-voices" id="nbVoices" role="radiogroup" aria-label="Voice"><span>Voice</span><button type="button" role="radio" data-voice="1">1</button><button type="button" role="radio" data-voice="2">2</button><button type="button" role="radio" data-voice="3">3</button></div>
         <div class="nb-mode" role="radiogroup" aria-label="Enter notes with">
           <button id="nbKeys" type="button" role="radio" aria-checked="true">Keyboard</button>
           <button id="nbFrets" type="button" role="radio" aria-checked="false">Fretboard</button>
@@ -1497,6 +1546,8 @@ input.so-num:focus{border-color:var(--accent);}
 <div id="popLen" class="pop" hidden></div>
 <div id="popScore" class="pop" hidden></div>
 <div id="popMeas" class="pop" hidden></div>
+<div id="popTup" class="pop" hidden></div>
+<div id="popBar" class="pop" hidden></div>
 
 <div id="gate" hidden>
   <div id="gateTitle"></div>
@@ -2804,7 +2855,7 @@ function renderScore(force){
   if(PB.perf&&scoreVis[PB.tune])PB.perf.vo=scoreVis[PB.tune];
   buildHighlightEvents();
   paintPosition(curPos(),true);
-  if(NT.on)notateAfterRender();
+  if(NT.on){notateAfterRender();dimVoices();}
   else if(SEL.ev>=0)requestAnimationFrame(()=>selectEvent(SEL.ev));
   if(IM.on)drawSpots();
 }
@@ -3027,7 +3078,7 @@ const noteEnd=(it,n)=>it.pedal&&n.pe>n.e?n.pe:n.e;
 function voice(ctx,dest,n,when,warp,it){
   it=it||effInst(n);
   /* guitars sound an octave below the written note, as in all guitar music */
-  const p=clamp(Math.round(n.p+(it.oct||0)),0,127);
+  const p=clamp(Math.round(n.p+(it.oct||0)+(n.harm?12:0)),0,127);
   const mixF=n.mix==null?1:n.mix;if(mixF<=0)return null;   /* the voices panel: volume, mute, solo */
   const amp0=it.gain*clamp(Math.pow(Math.max(1,n.v)/(it.osc?90:it.ref[layerToUse(it,n.v)]||90),it.dyn),.25,1.55)*mixF;
   const dur=Math.max(.04,(noteEnd(it,n)-n.s)/warp);
@@ -3049,6 +3100,13 @@ function voice(ctx,dest,n,when,warp,it){
     lg.gain.setValueAtTime(0,when);lg.gain.setValueAtTime(0,when+V.delay);lg.gain.linearRampToValueAtTime(V.depth,when+V.delay+V.fade);
     vibOsc.connect(lg);lg.connect(src.detune);vibOsc.start(when);
   }
+  /* guitar articulations: slide in from below, bend up, vibrato */
+  if(src.detune){
+    if(n.slide){src.detune.setValueAtTime(-200,when);src.detune.linearRampToValueAtTime(0,when+Math.min(.1,dur*.4));}
+    if(n.bend){src.detune.setValueAtTime(0,when+Math.min(.05,dur*.2));src.detune.linearRampToValueAtTime(n.bend,when+Math.min(.3,dur*.5));}
+    if(n.vibr&&!vibOsc&&dur>.15){const lg=ctx.createGain();vibOsc=ctx.createOscillator();vibOsc.frequency.value=5.6;
+      lg.gain.setValueAtTime(0,when);lg.gain.linearRampToValueAtTime(32,when+Math.min(.25,dur*.5));vibOsc.connect(lg);lg.connect(src.detune);vibOsc.start(when);}
+  }
   /* bowed strings hold as long as the note: a seamless loop in the steady part of the bow stroke */
   const lp=loopOf(it,L,s);
   if(lp){src.loop=true;src.loopStart=Math.max(0,buf._ls!=null?buf._ls:lp[0]);src.loopEnd=Math.min(buf.duration,buf._le!=null?buf._le:lp[1]);}
@@ -3067,9 +3125,12 @@ function voice(ctx,dest,n,when,warp,it){
   let node=src;
   if(it.soft){
     const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.Q.value=.5;
-    lp.frequency.value=2200+Math.pow(clamp(n.v,1,127)/127,2)*15000;
+    lp.frequency.value=n.harm?18000:2200+Math.pow(clamp(n.v,1,127)/127,2)*15000;
     node.connect(lp);node=lp;
   }
+  /* palm mute: the hand on the strings takes the top off and stops the ring */
+  if(n.pm){const f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=900;f.Q.value=.8;node.connect(f);node=f;}
+  if(n.legatoIn&&!n.pm){const f=ctx.createBiquadFilter();f.type="lowpass";f.frequency.value=3200;f.Q.value=.4;node.connect(f);node=f;}
   if(it.spread&&ctx.createStereoPanner){
     const pan=ctx.createStereoPanner();pan.pan.value=clamp((p-62)/30,-1,1)*.32;
     node.connect(pan);node=pan;
@@ -3910,12 +3971,21 @@ function lenText(ticks,unit){
 const pitchText=(e)=>(e.oct>=5?e.letter.toLowerCase()+"'".repeat(e.oct-5):e.letter+",".repeat(4-e.oct));
 const pitchMidi=e=>12*(e.oct+1)+PC[e.letter]+e.alt;
 /* ---- read the piece: its header, the notes and rests after K:, and where each one is ---- */
+/* ---- voices: up to three on the one staff; the one being written is VC.cur ---- */
+const VC={cur:1};
+const VOICE_STEMS={1:"up",2:"down",3:"up"};
+/* the guitar words are written below the staff for voice 2 (its stems point down) */
+const TXT_ARTS=/"([\^_])(H|P|full|vib\.|harm\.|P\.M\.|let ring)"/g;
+const TUP_Q={2:3,3:2,4:3,5:4,6:4,7:4,8:3,9:8};
+const TUP_NAMES={2:"Duplet",3:"Triplet",4:"Quadruplet",5:"Quintuplet",6:"Sextuplet",7:"Septuplet"};
+/* ---- read the piece: its header, each voice's notes, rests, tuplets and grace notes, the time
+   signature changes, and where everything is in the text ---- */
 function parsePiece(src){
   const lines=src.split("\n");let k=-1,off=0,bodyStart=0;
   for(let i=0;i<lines.length;i++){if(/^K:/.test(lines[i])){k=i;bodyStart=off+lines[i].length+1;break;}off+=lines[i].length+1;}
   if(k<0)return {err:"This piece has no K: line"};
   let bodyEnd=src.length;
-  {const rx=/^X:/m;rx.lastIndex=0;const m=src.slice(bodyStart).search(/^X:/m);if(m>=0)bodyEnd=bodyStart+m;}
+  {const m=src.slice(bodyStart).search(/^X:/m);if(m>=0)bodyEnd=bodyStart+m;}
   if(bodyStart>src.length)bodyStart=src.length;
   const head=src.slice(0,bodyStart),body=src.slice(bodyStart,bodyEnd),tail=src.slice(bodyEnd);
   const L=(head.match(/^L:\s*(\d+)\s*\/\s*(\d+)/m)||[0,1,8]);
@@ -3926,45 +3996,79 @@ function parsePiece(src){
   const ks=keySharps((head.match(/^K:\s*(.*)$/m)||[0,"C"])[1]),kacc=keyAccs(ks),kaccA=keyAccsAbcjs(ks);
   let pickup=0;{const pm=head.match(/^%%pickup\s+(\d+)\s*\/\s*(\d+)/m);if(pm){const t=128*(+pm[1])/(+pm[2]);if(t===Math.round(t)&&t>0&&t<bar)pickup=t;}}
   const measures=Math.max(1,Math.min(400,+((head.match(/^%%measures\s+(\d+)/m)||[0,4])[1])||4));
-  const ev=[];let i=0,pre="",preS=-1,state={};
-  const at=(rx)=>{rx.lastIndex=i;const m=rx.exec(body);return m&&m.index===i?m:null;};
-  let m;
+  const voices={1:[],2:[],3:[]},mchg={},bars={1:0,2:0,3:0};
+  let vc=1,i=0,pre="",preS=-1,state={},tup=null,m;
+  const at=(rx)=>{rx.lastIndex=i;const r=rx.exec(body);return r&&r.index===i?r:null;};
+  const noteOf=(acc,l,octs,stt)=>{let oct=l===l.toLowerCase()?5:4;for(const c of octs)oct+=c==="'"?1:-1;
+    const letter=l.toUpperCase(),key=letter+oct;let alt;
+    if(acc){alt=acc[0]==="^"?acc.length:acc[0]==="_"?-acc.length:0;if(stt)stt[key]=alt;}else alt=stt&&stt[key]!=null?stt[key]:kaccA[letter];
+    return {letter,oct,alt};};
+  /* a note, rest or chord: into the tuplet being read, or onto the voice */
+  const put=e=>{
+    if(tup){tup.items.push(e);if(tup.items.length<tup.r)return;
+      const w=tup.items.reduce((a,x)=>a+x.t,0),t=w*tup.q/tup.p;
+      if(t!==Math.round(t))return "tuplet";
+      voices[vc].push({k:"t",p:tup.p,q:tup.q,v:tup.items[0].t,items:tup.items,t,pre:tup.pre,r:[[tup.s,e.r[0][1]]]});tup=null;return;}
+    const ev=voices[vc],last=ev[ev.length-1];
+    /* a note tied to the same note is one note that was split at a bar line */
+    if(e.k==="n"&&last&&last.k==="n"&&last.tie&&!e.pre&&last.letter===e.letter&&last.oct===e.oct&&last.alt===e.alt){last.t+=e.t;last.tie=e.tie;last.r.push(e.r[0]);}
+    else if(e.k==="s"&&last&&last.k==="s")last.t+=e.t;
+    else ev.push(e);
+  };
   while(i<body.length){
+    const lineStart=i===0||body[i-1]==="\n";
     if(m=at(/\s+/y)){i+=m[0].length;continue;}
     if(m=at(/%[^\n]*/y)){i+=m[0].length;continue;}
-    if(m=at(/"[^"]*"|![^!\n]*!|\./y)){if(preS<0)preS=i;pre+=m[0];i+=m[0].length;continue;}
-    if(m=at(/(?:\|\]|\|\||\[\||:\|\]|:?\|:?)/y)){state={};i+=m[0].length;continue;}
+    if(m=at(/\[V:\s*(\d+)[^\]]*\]/y)){vc=+m[1];if(!voices[vc])return {err:"voice "+vc};state={};i+=m[0].length;continue;}
+    if(lineStart&&(m=at(/V:\s*(\d+)[^\n]*/y))){vc=+m[1];if(!voices[vc])return {err:"voice "+vc};state={};i+=m[0].length;continue;}
+    if(m=at(/\[M:\s*(\d+)\s*\/\s*(\d+)\s*\]/y)){if(vc===1)mchg[bars[1]]=[+m[1],+m[2]];i+=m[0].length;continue;}
+    if(m=at(/\((\d)(?::(\d)?)?(?::(\d))?/y)){const p=+m[1];tup={p,q:+m[2]||TUP_Q[p]||2,r:+m[3]||p,items:[],pre,s:preS>=0?preS:i};pre="";preS=-1;i+=m[0].length;continue;}
+    if(m=at(/\{([^}]*)\}/y)){
+      const ns=[...m[1].matchAll(/(\^{1,2}|_{1,2}|=)?([A-Ga-g])([,']*)/g)].map(x=>noteOf(x[1],x[2],x[3],null));
+      if(ns.length)voices[vc].push({k:"g",notes:ns,t:0,pre:"",r:[[i,i+m[0].length]]});
+      i+=m[0].length;continue;}
+    if(m=at(/"[^"]*"|![^!\n]*!|\./y)){if(preS<0)preS=i;pre+=m[0].replace(TXT_ARTS,'"^$2"');i+=m[0].length;continue;}
+    if(m=at(/(?:\|\]|\|\||\[\||:\|\]|:?\|:?)/y)){state={};bars[vc]++;i+=m[0].length;continue;}
+    let e=null;
     if(m=at(/\[([\^_=A-Ga-g,']+)\](\d*\/*\d*)(-?)/y)){
       const l=parseLen(m[2]),t=l*unit;if(!l||t!==Math.round(t))return {err:"length"};
-      ev.push({k:"c",inner:m[1],t,pre,tie:!!m[3],r:[[preS>=0?preS:i,i+m[0].length]]});pre="";preS=-1;i+=m[0].length;continue;}
-    if(m=at(/(\^{1,2}|_{1,2}|=)?([A-Ga-g])([,']*)(\d*\/*\d*)(-?)/y)){
+      e={k:"c",inner:m[1],t,pre,tie:!!m[3]};}
+    else if(m=at(/(\^{1,2}|_{1,2}|=)?([A-Ga-g])([,']*)(\d*\/*\d*)(-?)/y)){
       const l=parseLen(m[4]),t=l*unit;if(!l||t!==Math.round(t))return {err:"length"};
-      let oct=m[2]===m[2].toLowerCase()?5:4;for(const c of m[3])oct+=c==="'"?1:-1;
-      const letter=m[2].toUpperCase(),key=letter+oct;
-      let alt;
-      if(m[1]){alt=m[1][0]==="^"?m[1].length:m[1][0]==="_"?-m[1].length:0;state[key]=alt;}
-      else alt=state[key]!=null?state[key]:kaccA[letter];
-      const e={k:"n",letter,oct,alt,t,pre,tie:!!m[5],r:[[preS>=0?preS:i,i+m[0].length]]};
-      /* a note tied to the same note is one note that was split at a bar line */
-      const last=ev[ev.length-1];
-      if(last&&last.k==="n"&&last.tie&&!pre&&last.letter===letter&&last.oct===oct&&last.alt===alt){last.t+=t;last.tie=e.tie;last.r.push(e.r[0]);}
-      else ev.push(e);
-      pre="";preS=-1;i+=m[0].length;continue;}
-    if(m=at(/([zx])(\d*\/*\d*)/y)){
+      e={k:"n",...noteOf(m[1],m[2],m[3],state),t,pre,tie:!!m[5]};}
+    else if(m=at(/([zx])(\d*\/*\d*)/y)){
       const l=parseLen(m[2]),t=l*unit;if(!l||t!==Math.round(t))return {err:"length"};
       /* z is a rest; x is empty space (an empty measure inside the piece) */
-      const last=ev[ev.length-1];
-      if(m[1]==="z")ev.push({k:"r",t,pre,r:[[preS>=0?preS:i,i+m[0].length]]});
-      else if(last&&last.k==="s")last.t+=t;
-      else ev.push({k:"s",t,pre:"",r:[[i,i+m[0].length]]});
-      pre="";preS=-1;i+=m[0].length;continue;}
+      e=m[1]==="z"?{k:"r",t,pre}:{k:"s",t,pre:""};}
+    if(e){e.r=[[preS>=0?preS:i,i+m[0].length]];const bad=put(e);if(bad)return {err:bad};pre="";preS=-1;i+=m[0].length;continue;}
     return {err:`“${body.slice(i,i+12).split("\n")[0]}”`};
   }
-  while(ev.length&&ev[ev.length-1].k==="s")ev.pop();   /* space at the end is padding, written again each time */
-  ev.forEach(e=>e.r=e.r.map(([a,b])=>[a+bodyStart,b+bodyStart]));
-  return {head,body,tail,ev,unit,bar,beat,kacc,kaccA,bodyStart,pickup,measures,M:mn+"/"+md,mn,md,ks};
+  const sh=([a,b])=>[a+bodyStart,b+bodyStart];
+  for(const v in voices){
+    const ev=voices[v];
+    while(ev.length&&ev[ev.length-1].k==="s")ev.pop();   /* space at the end is padding, written again each time */
+    ev.forEach(e=>{e.r=e.r.map(sh);if(e.items)e.items.forEach(x=>x.r=(x.r||[]).map(sh));});
+  }
+  const vcur=VC.cur;
+  const P={head,body,tail,voices,vc:vcur,ev:voices[vcur],mchg,unit,bar,beat,kacc,kaccA,bodyStart,pickup,measures,M:mn+"/"+md,mn,md,ks};
+  return P;
 }
-/* ---- write the music back: bars from the time signature, four bars a line ---- */
+/* the time signature of measure m (counting a pickup as measure 0), and how long that measure is */
+function meterAt(P,m,mchg){
+  mchg=mchg||P.mchg;let cur=[P.mn,P.md];
+  Object.keys(mchg).map(Number).sort((a,b)=>a-b).forEach(k=>{if(k<=m)cur=mchg[k];});
+  return cur;
+}
+function capAt(P,m,mchg){if(P.pickup&&m===0)return P.pickup;const [a,b]=meterAt(P,m,mchg);return 128*a/b;}
+function beatAt(P,m,mchg){const [a,b]=meterAt(P,m,mchg);return (b===8&&a%3===0&&a>3)?48:128/b;}
+function boundaryTick(P,m,mchg){let t=0;for(let i=0;i<m;i++)t+=capAt(P,i,mchg);return t;}
+/* changes that don't change anything are dropped */
+function tidyMeters(P,mchg){
+  const out={};let prev=[P.mn,P.md];
+  Object.keys(mchg).map(Number).filter(k=>k>0).sort((a,b)=>a-b).forEach(k=>{const v=mchg[k];if(v[0]!==prev[0]||v[1]!==prev[1]){out[k]=v;prev=v;}});
+  return out;
+}
+/* ---- write the music back: bars from the time signature(s), four bars a line ---- */
 const SPLITS=[192,128,96,64,48,32,24,16,12,8,6,4,3,2,1];
 function splitTicks(t){const out=[];while(t>0){const v=SPLITS.find(x=>x<=t);out.push(v);t-=v;}return out;}
 /* how many measures go on each line: four where they divide evenly, otherwise as even as possible,
@@ -3973,29 +4077,38 @@ function lineSizes(n){
   const lines=Math.max(1,Math.ceil(n/4)),base=Math.floor(n/lines),extra=n%lines;
   return Array.from({length:lines},(_,i)=>base+(i<extra?1:0));
 }
-function writeBody(P,ev){
-  const {unit,bar,beat,kacc,pickup}=P,kaccA=P.kaccA||kacc;
-  const done=[];let cur="",pos=0,state={},stateA={},prevShort=false,prevBeat=-1;
-  /* the first bar is short when the piece starts with a pickup */
-  const cap=()=>done.length===0&&pickup?pickup:bar,lead=()=>done.length===0&&pickup?bar-pickup:0;
+function writeVoice(P,ev,vnum,mchg){
+  const {unit,kacc}=P,kaccA=P.kaccA||kacc;
+  const done=[];let cur="",pos=0,state={},stateA={},prevShort=false,prevBeat=-1,grace="";
+  const cap=()=>capAt(P,done.length,mchg),beat=()=>beatAt(P,done.length,mchg);
+  const lead=()=>done.length===0&&P.pickup?capAt(P,1,mchg)-P.pickup:0;
   const endBar=()=>{done.push(cur.trim());cur="";pos=0;state={};stateA={};prevShort=false;};
   /* an accidental is written when the reader needs one (key and bar so far) or abcjs does */
   const accText=e=>{const key=e.letter+e.oct,c=state[key]!=null?state[key]:kacc[e.letter],cA=stateA[key]!=null?stateA[key]:kaccA[e.letter];
     if(e.alt===c&&e.alt===cA)return"";state[key]=e.alt;stateA[key]=e.alt;return e.alt===0?"=":e.alt>0?"^".repeat(e.alt):"_".repeat(-e.alt);};
+  const graceAcc=g=>g.alt===kacc[g.letter]&&g.alt===kaccA[g.letter]?"":g.alt===0?"=":g.alt>0?"^".repeat(g.alt):"_".repeat(-g.alt);
+  const preOf=x=>!x?"":vnum===2?x.replace(TXT_ARTS,'"_$2"'):x;
+  const item=(x,t)=>{const L=lenText(t,unit);
+    if(x.k==="n")return accText(x)+pitchText(x)+L;if(x.k==="c")return "["+x.inner+"]"+L;if(x.k==="s")return "x"+L;return "z"+L;};
   ev.forEach(e=>{
+    if(e.k==="g"){grace+="{"+e.notes.map(g=>graceAcc(g)+pitchText(g)).join("")+"}";return;}
+    if(e.k==="t"){
+      /* a tuplet stays in one bar: if it doesn't fit, the rest of the bar is left empty */
+      if(pos>0&&pos+e.t>cap()){cur+=" x"+lenText(cap()-pos,unit);endBar();}
+      cur+=" "+preOf(e.pre)+grace+`(${e.p}:${e.q}:${e.items.length}`;grace="";
+      e.items.forEach((x,xi)=>{cur+=(xi>0&&!(x.t<32&&e.items[xi-1].t<32&&x.k!=="r"&&e.items[xi-1].k!=="r")?" ":"")+preOf(x.pre)+item(x,x.t);});
+      pos+=e.t;prevShort=false;
+      while(pos>=cap()){const over=pos-cap();endBar();pos=over;}
+      return;}
     let rem=e.t,first=true;
     while(rem>0){
       const take=Math.min(rem,cap()-pos);
       const parts=e.k==="s"?[take]:splitTicks(take);
       parts.forEach((t,pi)=>{
-        const short=(e.k==="n"||e.k==="c")&&t<32,bt=Math.floor((pos+lead())/beat);
-        cur+=(short&&prevShort&&bt===prevBeat&&pos>0)?"":" ";
-        if(first&&e.pre)cur+=e.pre;
-        const L=lenText(t,unit);
-        if(e.k==="n")cur+=accText(e)+pitchText(e)+L;
-        else if(e.k==="c")cur+="["+e.inner+"]"+L;
-        else if(e.k==="s")cur+="x"+L;
-        else cur+="z"+L;
+        const short=(e.k==="n"||e.k==="c")&&t<32,bt=Math.floor((pos+lead())/beat());
+        cur+=(short&&prevShort&&bt===prevBeat&&pos>0&&!grace)?"":" ";
+        if(first){cur+=preOf(e.pre)+grace;grace="";}
+        cur+=item(e,t);
         const more=pi<parts.length-1||rem-take>0;
         if((e.k==="n"||e.k==="c")&&(more||(e.tie&&rem-take<=0&&pi===parts.length-1)))cur+="-";
         prevShort=short;prevBeat=bt;pos+=t;first=false;
@@ -4004,24 +4117,42 @@ function writeBody(P,ev){
       if(pos>=cap())endBar();
     }
   });
-  if(pos>0){cur+=" x"+lenText(cap()-pos,unit);endBar();}
-  while(done.length<(P.measures||4)){cur="x"+lenText(cap(),unit);endBar();}
-  /* lay the measures out in lines, each stretched end to end */
+  if(grace){cur+=" "+grace+"x"+lenText(Math.max(1,cap()-pos),unit);pos=cap();endBar();}
+  else if(pos>0){cur+=" x"+lenText(cap()-pos,unit);endBar();}
+  return done;
+}
+const presentVoices=V=>[1,2,3].filter(v=>v===1||(V[v]&&V[v].length));
+function writeBody(P,x,mchgIn){
+  const V=Array.isArray(x)?{...P.voices,[P.vc]:x}:(x||P.voices),mchg=tidyMeters(P,mchgIn||P.mchg);
+  const vs=presentVoices(V),multi=vs.length>1;
+  const meas=vs.map(v=>writeVoice(P,V[v]||[],v,mchg));
+  const N=Math.max(P.measures||4,...meas.map(a=>a.length));
+  meas.forEach(a=>{while(a.length<N)a.push("x"+lenText(capAt(P,a.length,mchg),P.unit));});
+  /* a new time signature opens its measure, in every voice */
+  meas.forEach(a=>Object.keys(mchg).forEach(k=>{const i=+k;if(i<a.length)a[i]=`[M:${mchg[k][0]}/${mchg[k][1]}] `+a[i];}));
   let out="",i=0;
-  lineSizes(done.length).forEach((sz,li,arr)=>{
-    const row=done.slice(i,i+sz);i+=sz;
-    out+=row.join(" | ")+(li===arr.length-1?" |]":" |")+"\n";
+  lineSizes(N).forEach((sz,li,arr)=>{
+    vs.forEach((v,vi)=>{out+=(multi?`[V:${v}] `:"")+meas[vi].slice(i,i+sz).join(" | ")+(li===arr.length-1?" |]":" |")+"\n";});
+    i+=sz;
   });
   return out;
 }
 /* every line runs the full width, the last one too */
 function stretchHead(head){return /^%%stretchlast\b/m.test(head)?head:setHeaderLine(head+"K:\n",/^%%stretchlast\b/,"%%stretchlast true").replace(/K:\n$/,"");}
-/* how many measures the music fills, and how many the piece shows */
-function musicBars(P,ev){
-  const total=ev.reduce((a,e)=>a+e.t,0);if(!total)return 0;
-  if(P.pickup)return total<=P.pickup?1:1+Math.ceil((total-P.pickup)/P.bar);
-  return Math.ceil(total/P.bar);
+/* the whole piece: the header (with the voices it needs) and the music */
+function composePiece(P,x,mchg){
+  const V=Array.isArray(x)?{...P.voices,[P.vc]:x}:(x||P.voices),vs=presentVoices(V);
+  let head=stretchHead(P.head).split("\n").filter(l=>!/^%%score\b/.test(l)&&!/^V:\s*\d/.test(l)).join("\n");
+  if(vs.length>1){
+    const L=head.split("\n"),k=L.findIndex(l=>/^K:/.test(l));
+    L.splice(k<0?L.length:k,0,`%%score (${vs.join(" ")})`,...vs.map(v=>`V:${v} stem=${VOICE_STEMS[v]}`));
+    head=L.join("\n");
+  }
+  return head+writeBody(P,V,mchg)+(P.tail?"\n"+P.tail.replace(/^\n+/,""):"");
 }
+/* how many measures the music fills, and how many the piece shows */
+function barsFor(P,total,mchg){let m=0,acc=0;while(acc<total&&m<2000){acc+=capAt(P,m,mchg);m++;}return m;}
+function musicBars(P,ev){const V=ev?{...P.voices,[P.vc]:ev}:P.voices;return Math.max(0,...[1,2,3].map(v=>barsFor(P,(V[v]||[]).reduce((a,e)=>a+e.t,0))));}
 const shownBars=(P,ev)=>Math.max(musicBars(P,ev),P.measures||4);
 function notatePiece(){
   const n=activeNote();if(!n)return null;
@@ -4031,7 +4162,7 @@ function notatePiece(){
 }
 function commitMusic(P,ev,cur){
   const n=activeNote();
-  const text=stretchHead(P.head)+writeBody(P,ev)+(P.tail?"\n"+P.tail.replace(/^\n+/,""):"");
+  const text=composePiece(P,ev,P.mchg);
   NT.cur=cur;
   if(text!==n.content){ta.value=text;emit();}
   renderScore(true);
@@ -4057,9 +4188,13 @@ function enterMidi(midi){
   const [letter,alt]=(flat?FL:SH)[((midi%12)+12)%12];
   const oct=Math.floor((midi-alt)/12)-1;
   auditionNotes([{pitch:midi}]);
+  if(GR.on){graceInsert(P,{letter,oct,alt});return;}
+  if(TUP.on&&tupletFill(P,{k:"n",letter,oct,alt,pre:downPre(false),tie:false,r:[]}))return;
   insertEvent({k:"n",letter,oct,alt,t:lenTicks(prefs.noteLen,prefs.noteDot),pre:downPre(false),tie:false,r:[]});
 }
-function insertRest(){insertEvent({k:"r",t:lenTicks(prefs.restLen,prefs.restDot),pre:downPre(true),r:[]});sfx("tap");}
+function insertRest(){
+  if(TUP.on){const P=notatePiece();if(P&&tupletFill(P,{k:"r",pre:downPre(true),r:[]})){sfx("tap");return;}}
+  insertEvent({k:"r",t:lenTicks(prefs.restLen,prefs.restDot),pre:downPre(true),r:[]});sfx("tap");}
 function deleteBefore(){
   const P=notatePiece();if(!P)return;
   const cur=clamp(NT.cur,0,P.ev.length);if(!cur){sfx("error");return;}
@@ -4085,23 +4220,31 @@ function boxIn(svg,nodes){
     [[r.left,r.top],[r.right,r.bottom]].forEach(([x,y])=>{const p=svg.createSVGPoint();p.x=x;p.y=y;const q=p.matrixTransform(inv);x1=Math.min(x1,q.x);x2=Math.max(x2,q.x);y1=Math.min(y1,q.y);y2=Math.max(y2,q.y);});});
   return x1===Infinity?null:{x1,x2,y1,y2};
 }
-function scoreElements(P){
+/* every note on the score, with the voice and the event it belongs to (all voices unless one is asked for) */
+function scoreElements(P,only){
   const n=activeNote(),vis=scoreVis[0];if(!n||!vis||!vis.lines)return[];
-  const map=prepAbc(n.content).toOrig,seen=new Set(),out=[];
-  vis.lines.forEach(l=>(l.staff||[]).slice(0,1).forEach(st=>(st.voices||[]).slice(0,1).forEach(vo=>vo.forEach(e=>{
+  const map=prepAbc(n.content).toOrig,seen=new Set(),out=[],vs=presentVoices(P.voices);
+  vis.lines.forEach(l=>(l.staff||[]).slice(0,1).forEach(st=>(st.voices||[]).forEach((vo,vi)=>{const vnum=vs[vi]||1;if(only&&vnum!==only)return;const EV=P.voices[vnum]||[];vo.forEach(e=>{
     if(e.el_type!=="note"||!e.abselem||!e.abselem.elemset||!e.abselem.elemset.length)return;
     const sc=map(e.startChar);if(seen.has(sc))return;seen.add(sc);
     /* abcjs can start an element a character or two early (at the space after a bar line) */
-    let evi=P.ev.findIndex(x=>x.r.some(([a,b])=>sc>=a&&sc<b));
-    if(evi<0)evi=P.ev.findIndex(x=>x.r.some(([a])=>a>=sc&&a-sc<=3));
+    let evi=EV.findIndex(x=>x.r.some(([a,b])=>sc>=a&&sc<b));
+    if(evi<0)evi=EV.findIndex(x=>x.r.some(([a])=>a>=sc&&a-sc<=3));
     if(evi<0)return;
     const nodes=e.abselem.elemset.filter(Boolean),svg=nodes[0].ownerSVGElement;if(!svg)return;
     /* the notehead, stem and accidental, not text above it (an articulation's word can be wide) */
     const core=nodes.filter(nd=>!/abcjs-annotation|abcjs-decoration/.test(nd.getAttribute("class")||""));
     const bx=boxIn(svg,core.length?core:nodes);if(!bx)return;
-    out.push({ev:evi,svg,x1:bx.x1,x2:bx.x2,nodes});
-  }))));
+    out.push({ev:evi,voice:vnum,svg,x1:bx.x1,x2:bx.x2,nodes});
+  });})));
   return out;
+}
+/* the bar lines on the score (between measures), in order */
+function scoreBars(){
+  const vis=scoreVis[0];if(!vis||!vis.lines)return[];const out=[];
+  vis.lines.forEach(l=>(l.staff||[]).slice(0,1).forEach(st=>(st.voices||[]).slice(0,1).forEach(vo=>vo.forEach(e=>{
+    if(e.el_type==="bar"&&e.abselem&&e.abselem.elemset&&e.abselem.elemset[0]){const nd=e.abselem.elemset[0],svg=nd.ownerSVGElement;if(svg)out.push({nd,svg});}}))));
+  return out.slice(0,-1);
 }
 function clearCaret(){scoreEl.querySelectorAll(".pk-caret").forEach(x=>x.remove());scoreEl.querySelectorAll(".pk-sel").forEach(x=>x.classList.remove("pk-sel"));}
 function staffSpan(svg){
@@ -4112,7 +4255,7 @@ function staffSpan(svg){
 }
 function drawCaret(P){
   clearCaret();
-  const els=scoreElements(P);NT.map=els;
+  const els=scoreElements(P,P.vc);NT.map=els;
   let svg=null,x=0;
   if(NT.cur>0){
     const before=els.filter(e=>e.ev<=NT.cur-1);const last=before[before.length-1];
@@ -4136,7 +4279,8 @@ function onScoreTap(e){
   let svg=e.target.closest&&e.target.closest("svg");
   if(!svg||!scoreEl.contains(svg)){let best=null,bd=Infinity;svgs.forEach(s=>{const b=s.getBoundingClientRect();const d=e.clientY<b.top?b.top-e.clientY:e.clientY>b.bottom?e.clientY-b.bottom:0;if(d<bd){bd=d;best=s;}});svg=best;}
   if(!svg)return;
-  const els=scoreElements(P);
+  if(barTap(e,svg,P))return;
+  const els=scoreElements(P,P.vc);
   const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;
   const ctm=svg.getScreenCTM();if(!ctm)return;const lp=pt.matrixTransform(ctm.inverse());
   const here=els.filter(x=>x.svg===svg);
@@ -4150,14 +4294,14 @@ function onScoreTap(e){
   }else{const si=svgs.indexOf(svg);const prev=els.filter(x=>svgs.indexOf(x.svg)<si);cur=prev.length?prev[prev.length-1].ev+1:P.ev.length;}
   NT.cur=clamp(cur,0,P.ev.length);
   /* tapping an earlier note lets the pressed articulations up */
-  NT.picked=NT.cur<P.ev.length;ART.down.clear();syncArtBar();
+  NT.picked=NT.cur<P.ev.length;ART.down.clear();GR.on=false;TUP.on=false;syncArtBar();syncTupBtn();
   drawCaret(P);sfx("tick");
 }
 /* ---- turning notation on and off ---- */
 function setNotate(on){
   NT.on=!!on&&!!activeNote();
   app.classList.toggle("notating",NT.on);
-  ART.down.clear();NT.picked=false;SEL.ev=-1;
+  ART.down.clear();NT.picked=false;SEL.ev=-1;GR.on=false;TUP.on=false;if(typeof syncTupBtn==="function")syncTupBtn();
   const b=$("btnNotate");b.classList.toggle("on",NT.on);b.setAttribute("aria-pressed",NT.on);
   if(NT.on){
     const P=parsePiece(activeNote().content);NT.cur=P.err?0:P.ev.length;
@@ -4253,9 +4397,11 @@ function editPiece(changeHead,changeEv,cur){
   let text=changeHead?changeHead(n.content):n.content;
   const P=parsePiece(text);
   if(!P.err&&!P0.err){
-    const ev=changeEv?changeEv(P,P0.ev.slice()):P0.ev;if(!ev)return false;
-    text=stretchHead(P.head)+writeBody(P,ev)+(P.tail?"\n"+P.tail.replace(/^\n+/,""):"");
-    if(cur!=null)NT.cur=cur;NT.cur=clamp(NT.cur,0,ev.length);
+    /* changeEv returns the active voice's notes, or {voices, mchg} for the whole piece */
+    const res=changeEv?changeEv(P,P0.ev.slice(),P0):null;if(changeEv&&!res)return false;
+    const V=Array.isArray(res)?{...P0.voices,[P0.vc]:res}:(res&&res.voices)||P0.voices;
+    text=composePiece(P,V,(res&&res.mchg)||P0.mchg);
+    if(cur!=null)NT.cur=cur;NT.cur=clamp(NT.cur,0,(V[P0.vc]||[]).length);
   }else if(changeEv||(!P0.err&&P.err)){if(P.err&&!changeEv)return false;toast(`Pickup can’t edit this piece’s music yet (${P.err})`,{kind:"danger",icon:IC.warn,dur:3200});return false;}
   if(text!==n.content){ta.value=text;emit();}
   renderScore(true);updateTopbar();syncScoreBar();
@@ -4300,10 +4446,13 @@ function removeMeasure(){
   const bars=shownBars(P,P.ev);
   if(bars<=1){toast("A piece needs at least one measure",{icon:IC.warn,dur:1800});sfx("error");return;}
   /* the last measure goes, with whatever is written in it */
-  const lastStart=P.pickup?(bars===1?0:P.pickup+(bars-2)*P.bar):(bars-1)*P.bar;
-  let at=0;const ev=[];
-  for(const e of P.ev){if(at>=lastStart)break;const c={...e};if(at+c.t>lastStart){c.t=lastStart-at;c.tie=false;}ev.push(c);at+=e.t;}
-  editPiece(t=>setHeaderLine(t,/^%%measures\b/,"%%measures "+(bars-1)),()=>ev,Math.min(NT.cur,ev.length));sfx("delete");
+  const lastStart=boundaryTick(P,bars-1);
+  const voices={};
+  for(const v of [1,2,3]){let at=0;const ev=[];
+    for(const e of P.voices[v]){if(at>=lastStart)break;const c={...e};if(at+c.t>lastStart&&c.k!=="t"){c.t=lastStart-at;c.tie=false;}ev.push(c);at+=e.t;}
+    voices[v]=ev;}
+  const mchg={};Object.keys(P.mchg).forEach(k=>{if(+k<bars-1)mchg[k]=P.mchg[k];});
+  editPiece(t=>setHeaderLine(t,/^%%measures\b/,"%%measures "+(bars-1)),()=>({voices,mchg}),Math.min(NT.cur,voices[P.vc].length));sfx("delete");
   toast(`${bars-1} measure${bars-1===1?"":"s"}`,{icon:IC.minus,dur:1100});
 }
 /* ---- a drop-down menu of our own (also used by the tuning editor's look) ---- */
@@ -4330,11 +4479,32 @@ function openDD(btn,{title,items,onPick,wide,head,onHead,cls}){
 }
 document.addEventListener("pointerdown",e=>{if(DD&&!DD.el.contains(e.target)&&!DD.btn.contains(e.target))closeDD();},true);
 /* ---- the Score options panel ---- */
+const SO={view:"main",side:null};
 function renderScorePop(){
   const n=activeNote(),pop=$("popScore");if(!n){pop.innerHTML="";return;}
   const h=headerOf(n.content),P=parsePiece(n.content);
   const [mn,md]=(h.meter.match(/^(\d+)\/(\d+)$/)||[0,4,4]).slice(1).map(Number);
   const bar=128*mn/md;
+  const back=`<div class="tn-head"><button class="tn-back" type="button" id="soBack">${IC.chevL}<span>Score options</span></button></div>`;
+  if(SO.view==="key"){
+    /* every key signature as a picture, none to fourteen, sharps or flats */
+    const cur=keySharps(h.key),side=SO.side||(cur<0?"flat":"sharp"),sh=side==="sharp";
+    pop.innerHTML=back+`<div class="so-keyhead"><div class="kd-toggle" role="radiogroup"><button type="button" data-side="sharp" class="${sh?"on":""}">♯ Sharps</button><button type="button" data-side="flat" class="${sh?"":"on"}">♭ Flats</button></div></div>
+      <div class="so-keys">${Array.from({length:15},(_,i)=>sh?i:-i).map(k=>`<button type="button" class="so-keypick${k===cur?" on":""}" data-key="${k}" aria-label="${keyCountLabel(k)}" title="${keyCountLabel(k)}">${keySVG(k)}</button>`).join("")}</div>`;
+    $("soBack").addEventListener("click",()=>{SO.view="main";SO.side=null;renderScorePop();sfx("tick");});
+    pop.querySelectorAll("[data-side]").forEach(b=>b.addEventListener("click",()=>{SO.side=b.dataset.side;renderScorePop();sfx("toggle");}));
+    pop.querySelectorAll("[data-key]").forEach(b=>b.addEventListener("click",()=>{editPiece(t=>setHeaderLine(t,/^K:/,"K:"+keyField(+b.dataset.key)));SO.view="main";SO.side=null;renderScorePop();sfx("tick");}));
+    return;
+  }
+  if(SO.view==="pickup"){
+    pop.innerHTML=back+`<div class="pop-title">PICKUP LENGTH</div>`+
+      [{v:0}].concat(pickupOptions(bar).map(t=>({v:t}))).map(o=>`<button class="menu-row len-row${o.v===h.pickup||(!o.v&&!h.pickup)?" here":""}" type="button" data-pk="${o.v}"><span class="len-pic">${o.v?lenPic(o.v):""}</span><span class="mlab">${o.v?lenLabel(o.v):"None"}</span>${IC.check.replace("<svg",'<svg class="tcheck"')}</button>`).join("");
+    $("soBack").addEventListener("click",()=>{SO.view="main";renderScorePop();sfx("tick");});
+    pop.querySelectorAll("[data-pk]").forEach(b=>b.addEventListener("click",()=>{const v=+b.dataset.pk;
+      editPiece(t=>{if(!v)return setHeaderLine(t,/^%%pickup\b/,null);const g=(a,c)=>c?g(c,a%c):a,k=g(v,128);return setHeaderLine(t,/^%%pickup\b/,`%%pickup ${v/k}/${128/k}`);});
+      SO.view="main";renderScorePop();sfx("tick");}));
+    return;
+  }
   const fld=(id,lab,val,ph)=>`<label class="so-f"><span>${lab}</span><input id="${id}" value="${esc(val)}" placeholder="${ph}" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80"></label>`;
   pop.innerHTML=`<div class="pop-title">SCORE OPTIONS</div>
     ${fld("soTitle","Title",h.title,"title on the score")}
@@ -4372,10 +4542,8 @@ function renderScorePop(){
     if(a!==mn||c!==md)setMeter(a,c);
   };
   ["soTop","soBot"].forEach(id=>{const i=$(id);i.addEventListener("change",ownTs);i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();i.blur();}});});
-  $("soKey").addEventListener("click",()=>openKeyDD($("soKey"),keySharps(h.key)));
-  $("soPickup").addEventListener("click",()=>openDD($("soPickup"),{title:"Pickup length",wide:true,
-    items:[{v:0,html:`<span class="dd-main">None</span>`,on:!h.pickup}].concat(pickupOptions(bar).map(t=>({v:t,html:`<span class="so-pic">${lenPic(t)}</span><span class="dd-main">${lenLabel(t)}</span>`,on:t===h.pickup}))),
-    onPick:v=>{editPiece(t=>{if(!v)return setHeaderLine(t,/^%%pickup\b/,null);const g=(a,b)=>b?g(b,a%b):a,k=g(v,128);return setHeaderLine(t,/^%%pickup\b/,`%%pickup ${v/k}/${128/k}`);});renderScorePop();}}));
+  $("soKey").addEventListener("click",()=>{SO.view="key";SO.side=null;renderScorePop();pop.scrollTop=0;sfx("tick");});
+  $("soPickup").addEventListener("click",()=>{SO.view="pickup";renderScorePop();pop.scrollTop=0;sfx("tick");});
 }
 
 /* the key menu: pictures only, sharps or flats (a toggle at the top), from none up to 14 */
@@ -4393,7 +4561,7 @@ function openKeyDD(btn,cur,side){
 function openScorePop(){
   const pop=$("popScore");
   if(curPop&&curPop.el===pop){closePop();return;}
-  renderScorePop();openPop(pop,$("btnScoreOpts"),"left");
+  SO.view="main";SO.side=null;renderScorePop();openPop(pop,$("btnScoreOpts"),"left");
 }
 function bindScoreBar(){
   $("btnScoreOpts").addEventListener("click",openScorePop);
@@ -4407,13 +4575,12 @@ function bindScoreBar(){
    Pick spot shows a ▼ above every bar line between measures. Tapping one adds empty measures
    there, or removes that many measures to its left or right, with whatever is written in them. */
 const IM={on:false,mode:"add",n:1,side:"left",view:"choose"};
-function boundaryTick(P,m){return P.pickup?(m===0?0:P.pickup+(m-1)*P.bar):m*P.bar;}
 /* split an event list at a moment in time, so something can go in exactly there */
 function splitAt(ev,tick){
   const out=[];let at=0,idx=-1;
   for(const e of ev){
     if(idx<0&&at===tick)idx=out.length;
-    if(idx<0&&at<tick&&at+e.t>tick){
+    if(idx<0&&at<tick&&at+e.t>tick&&e.k!=="t"){
       const a=tick-at;out.push({...e,t:a,tie:e.k==="n"||e.k==="c"?true:e.tie});idx=out.length;
       out.push({...e,t:e.t-a,pre:""});
     }else out.push(e);
@@ -4428,27 +4595,39 @@ function cutRange(ev,a,b){
     const s=at,en=at+e.t;at=en;
     if(en<=a||s>=b){out.push(e);continue;}
     const keep=(s<a?a-s:0)+(en>b?en-b:0);
+    if(e.k==="t"){if(keep*2>=e.t)out.push(e);continue;}   /* a tuplet stays whole, or goes */
     if(keep>0)out.push({...e,t:keep,tie:en>b?e.tie:false});
   }
   return out;
 }
+/* the time signature of every measure, and the change list that gives it back */
+function meterList(P,N){return Array.from({length:N},(_,i)=>meterAt(P,i));}
+function changesFrom(P,list){const out={};let prev=[P.mn,P.md];list.forEach((v,i)=>{if(i>0&&(v[0]!==prev[0]||v[1]!==prev[1]))out[i]=v;prev=v;});return out;}
 function internalMeasures(m){
   const n=activeNote();if(!n)return;const P=parsePiece(n.content);
   if(P.err){toast(`Pickup can’t edit this piece’s music yet (${P.err})`,{kind:"danger",icon:IC.warn,dur:3200});return;}
-  const shown=shownBars(P,P.ev),k=IM.n;
+  const shown=shownBars(P),k=IM.n,list=meterList(P,shown+1);
   if(IM.mode==="add"){
-    const tick=boundaryTick(P,m);
-    const sp=splitAt(P.ev,tick);let ev=sp.ev;
-    if(sp.idx>=0)ev.splice(sp.idx,0,{k:"s",t:k*P.bar,pre:"",r:[]});
-    editPiece(t=>setHeaderLine(t,/^%%measures\b/,"%%measures "+(shown+k)),()=>ev);
+    /* new measures take the time signature of the measure before them */
+    const tick=boundaryTick(P,m),mt=list[m-1],bt=128*mt[0]/mt[1],voices={};
+    for(const v of [1,2,3]){
+      const ev0=P.voices[v];if(!ev0.length&&v!==1){voices[v]=ev0;continue;}
+      const total=ev0.reduce((a,e)=>a+e.t,0);
+      if(total<=tick){voices[v]=ev0;continue;}   /* the music ends before: nothing moves */
+      const sp=splitAt(ev0,tick);const ev=sp.ev;if(sp.idx>=0)ev.splice(sp.idx,0,{k:"s",t:k*bt,pre:"",r:[]});voices[v]=ev;
+    }
+    const nl=list.slice(0,m).concat(Array(k).fill(mt),list.slice(m));
+    editPiece(t=>setHeaderLine(t,/^%%measures\b/,"%%measures "+(shown+k)),()=>({voices,mchg:changesFrom(P,nl)}));
     toast(`Added ${k} measure${k===1?"":"s"} after measure ${m}`,{kind:"ok",icon:IC.plus,dur:1800});sfx("create");
   }else{
     let first,last;
     if(IM.side==="left"){last=m;first=Math.max(1,m-k+1);}else{first=m+1;last=Math.min(shown,m+k);}
     const cnt=last-first+1;
     if(cnt<1||shown-cnt<1){toast("There aren’t enough measures there",{kind:"danger",icon:IC.warn,dur:2000});sfx("error");return;}
-    const ev=cutRange(P.ev,boundaryTick(P,first-1),boundaryTick(P,last));
-    editPiece(t=>setHeaderLine(t,/^%%measures\b/,"%%measures "+(shown-cnt)),()=>ev,Math.min(NT.cur,ev.length));
+    const a=boundaryTick(P,first-1),b=boundaryTick(P,last),voices={};
+    for(const v of [1,2,3])voices[v]=cutRange(P.voices[v],a,b);
+    const nl=list.slice(0,first-1).concat(list.slice(last));
+    editPiece(t=>setHeaderLine(t,/^%%measures\b/,"%%measures "+(shown-cnt)),()=>({voices,mchg:changesFrom(P,nl)}),Math.min(NT.cur,voices[P.vc].length));
     toast(`Removed measure${cnt===1?"":"s"} ${first}${cnt>1?"–"+last:""}`,{kind:"ok",icon:IC.minus,dur:1800});sfx("delete");
   }
 }
@@ -4555,8 +4734,8 @@ function artGlyph(a){
   return `<span class="art-t">${esc(a.t)}</span>`;
 }
 function buildArtBar(){
-  $("artbar").innerHTML=ARTICS.map(a=>`<button type="button" class="art" data-art="${a.id}" aria-pressed="false" title="${a.name}" aria-label="${a.name}"><span class="art-g">${artGlyph(a)}</span><span class="art-n">${a.name}</span></button>`).join("");
-  $("artbar").addEventListener("click",e=>{const b=e.target.closest("[data-art]");if(b)pressArt(ARTICS.find(a=>a.id===b.dataset.art));});
+  $("artbar").innerHTML=`<button type="button" class="art art-grace" data-grace aria-pressed="false" title="Grace note" aria-label="Grace note"><span class="art-g">${lenSVG("note",16,false).replace('class="lenglyph"','class="lenglyph grace"')}</span><span class="art-n">Grace note</span></button><span class="art-sep"></span>`+ARTICS.map(a=>`<button type="button" class="art" data-art="${a.id}" aria-pressed="false" title="${a.name}" aria-label="${a.name}"><span class="art-g">${artGlyph(a)}</span><span class="art-n">${a.name}</span></button>`).join("");
+  $("artbar").addEventListener("click",e=>{if(e.target.closest("[data-grace]")){pressGrace();return;}const b=e.target.closest("[data-art]");if(b)pressArt(ARTICS.find(a=>a.id===b.dataset.art));});
 }
 function syncArtBar(){
   let on=new Set();
@@ -4564,6 +4743,9 @@ function syncArtBar(){
   else if(SEL.ev>=0){const n=activeNote();const P=n&&parsePiece(n.content);if(P&&!P.err&&P.ev[SEL.ev])on=new Set(artsOf(P.ev[SEL.ev]));}
   $("artbar").querySelectorAll("[data-art]").forEach(b=>{const v=on.has(b.dataset.art);b.classList.toggle("on",v);b.setAttribute("aria-pressed",v);});
   $("artbar").classList.toggle("sticky",NT.on);
+  {const g=$("artbar").querySelector("[data-grace]");if(g){let on=NT.on?GR.on:false;
+    if(!NT.on&&SEL.ev>=0){const n=activeNote();const P=n&&parsePiece(n.content);on=!!(P&&!P.err&&P.ev[SEL.ev]&&P.ev[SEL.ev].k==="g");}
+    g.classList.toggle("on",on);g.setAttribute("aria-pressed",on);}}
 }
 /* put an articulation on (or take it off) one note, by its place in the music */
 function setArtOn(idx,a,on){
@@ -4593,18 +4775,20 @@ function downPre(isRest){return ARTICS.filter(a=>ART.down.has(a.id)&&(!isRest||a
 function selectTap(e){
   const n=activeNote();if(!n)return;const P=parsePiece(n.content);if(P.err)return;
   const svg=e.target.closest&&e.target.closest("svg");if(!svg||!scoreEl.contains(svg)){selectEvent(-1);return;}
+  if(barTap(e,svg,P))return;
   const ctm=svg.getScreenCTM();if(!ctm)return;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const lp=pt.matrixTransform(ctm.inverse());
   const here=scoreElements(P).filter(x=>x.svg===svg);
-  const dist=x=>lp.x<x.x1?x.x1-lp.x:lp.x>x.x2?lp.x-x.x2:0;
-  const best=here.length?here.reduce((a,b)=>dist(b)<dist(a)?b:a):null;
-  selectEvent(best&&dist(best)<=14?best.ev:-1);
+  /* the nearest note in any voice; vertically too, so a voice's own note wins */
+  const dist=x=>(lp.x<x.x1?x.x1-lp.x:lp.x>x.x2?lp.x-x.x2:0);
+  const best=here.length?here.reduce((a,b)=>dist(b)<dist(a)||(dist(b)===dist(a)&&yDist(b,lp,svg)<yDist(a,lp,svg))?b:a):null;
+  if(best&&dist(best)<=14){if(best.voice!==VC.cur)setVoice(best.voice,true);selectEvent(best.ev);}else selectEvent(-1);
 }
 /* outside Notate: a tapped note is the one articulations go on */
 function selectEvent(idx){
   SEL.ev=idx;syncArtBar();
   scoreEl.querySelectorAll(".pk-sel").forEach(x=>x.classList.remove("pk-sel"));
   if(idx<0)return;const n=activeNote();const P=parsePiece(n.content);if(P.err)return;
-  scoreElements(P).filter(x=>x.ev===idx).forEach(x=>x.nodes.forEach(nd=>nd.classList.add("pk-sel")));
+  scoreElements(P,P.vc).filter(x=>x.ev===idx).forEach(x=>x.nodes.forEach(nd=>nd.classList.add("pk-sel")));
 }
 
 /* ============================== FRETBOARD (Pickup) ==============================
@@ -4680,6 +4864,124 @@ function bindFretboard(){
   document.querySelectorAll("#fbUp .pk-oi,#fbDown .pk-oi").forEach((x,i)=>x.innerHTML=i?IC.chevR:IC.chevL);
   window.addEventListener("resize",()=>{if(prefs.inputMode==="frets")buildFretboard();});
   setInputMode(prefs.inputMode,true);
+}
+
+/* ============================== VOICES, TUPLETS, GRACE NOTES, TIME CHANGES (Pickup) ============================== */
+function yDist(x,lp,svg){const b=boxIn(svg,x.nodes);if(!b)return 1e9;return lp.y<b.y1?b.y1-lp.y:lp.y>b.y2?lp.y-b.y2:0;}
+/* ---- voices ---- */
+function setVoice(v,silent){
+  VC.cur=v;
+  document.querySelectorAll("#nbVoices [data-voice]").forEach(b=>{const on=+b.dataset.voice===v;b.classList.toggle("on",on);b.setAttribute("aria-checked",on);});
+  const n=activeNote();
+  if(n&&NT.on){const P=parsePiece(n.content);NT.cur=P.err?0:P.ev.length;NT.picked=false;TUP.on=false;syncTupBtn();}
+  SEL.ev=-1;
+  if(n)renderScore(true);
+  if(!silent)sfx("toggle");
+}
+/* while notating, the other voices are drawn faintly */
+function dimVoices(){
+  scoreEl.querySelectorAll(".pk-dim").forEach(x=>x.classList.remove("pk-dim"));
+  const n=activeNote();if(!n||!NT.on)return;const P=parsePiece(n.content);if(P.err)return;
+  const vs=presentVoices(P.voices);if(vs.length<2)return;
+  scoreElements(P).forEach(x=>{if(x.voice!==P.vc)x.nodes.forEach(nd=>nd.classList.add("pk-dim"));});
+}
+/* ---- tuplets: choose the kind and the note value; a group of rests goes in, and the next notes fill it ---- */
+const TUP={on:false,idx:-1,fill:0,view:"kind",p:3};
+function syncTupBtn(){const b=$("nbTup");if(!b)return;b.classList.toggle("on",TUP.on);b.querySelector(".tup-l").textContent=TUP.on?`${TUP_NAMES[TUP.p]||TUP.p+"-tuplet"} ${TUP.fill}/${TUP.p}`:"Tuplet";}
+function renderTupPop(){
+  const pop=$("popTup");
+  if(TUP.view==="kind"){
+    pop.innerHTML=`<div class="pop-title">TUPLET</div>`+[2,3,4,5,6,7].map(p=>`<button class="menu-row" type="button" data-tp="${p}"><span class="tup-n">${p}</span><span class="mlab">${TUP_NAMES[p]}</span><span class="mkbd">${p} in the time of ${TUP_Q[p]}</span></button>`).join("");
+  }else{
+    pop.innerHTML=`<div class="tn-head"><button class="tn-back" type="button" data-tback>${IC.chevL}<span>Tuplet</span></button></div><div class="pop-title">${TUP_NAMES[TUP.p].toUpperCase()} · NOTE LENGTH</div>`+
+      [64,32,16,8,4,2].map(l=>`<button class="menu-row len-row" type="button" data-tl="${l}"><span class="len-pic">${lenSVG("note",l,false)}</span><span class="mlab">${LEN_NAMES[l]}s</span></button>`).join("");
+  }
+}
+function startTuplet(p,v){
+  const P=notatePiece();if(!P)return;
+  const cur=clamp(NT.cur,0,P.ev.length),q=TUP_Q[p]||2;
+  const g={k:"t",p,q,v,items:Array.from({length:p},()=>({k:"r",t:v,pre:"",r:[]})),t:v*q,pre:"",r:[]};
+  const ev=P.ev.slice();ev.splice(cur,0,g);
+  const nx=ev[cur+1];if(nx&&nx.k==="s"){if(nx.t>g.t)ev[cur+1]={...nx,t:nx.t-g.t};else ev.splice(cur+1,1);}
+  TUP.on=true;TUP.idx=cur;TUP.fill=0;TUP.p=p;NT.picked=false;syncTupBtn();
+  commitMusic(P,ev,cur+1);
+  toast(`${TUP_NAMES[p]}: play its ${p} notes`,{icon:IC.music,dur:1800});
+}
+/* the next note (or rest) of the tuplet being filled */
+function tupletFill(P,x){
+  const g=P.ev[TUP.idx];if(!g||g.k!=="t"){TUP.on=false;syncTupBtn();return false;}
+  const items=g.items.slice();if(x)items[TUP.fill]={...x,t:g.v};TUP.fill++;
+  const ev=P.ev.slice();ev[TUP.idx]={...g,items};
+  if(TUP.fill>=g.items.length)TUP.on=false;
+  syncTupBtn();commitMusic(P,ev,TUP.idx+1);return true;
+}
+/* ---- grace notes ---- */
+const GR={on:false};
+function graceInsert(P,note){
+  const cur=clamp(NT.cur,0,P.ev.length),ev=P.ev.slice(),prev=ev[cur-1];
+  if(prev&&prev.k==="g"){ev[cur-1]={...prev,notes:[...prev.notes,note]};commitMusic(P,ev,cur);}
+  else{ev.splice(cur,0,{k:"g",notes:[note],t:0,pre:"",r:[]});commitMusic(P,ev,cur+1);}
+}
+function pressGrace(){
+  if(!activeNote())return;
+  if(NT.on){GR.on=!GR.on;syncArtBar();sfx("toggle");return;}
+  if(SEL.ev<0){toast("Tap a note on the score first, or turn on Notate",{icon:IC.info,dur:2200});sfx("error");return;}
+  const P=parsePiece(activeNote().content);if(P.err)return;const e=P.ev[SEL.ev];if(!e)return;
+  const ev=P.ev.slice();
+  if(e.k==="n")ev[SEL.ev]={k:"g",notes:[{letter:e.letter,oct:e.oct,alt:e.alt}],t:0,pre:"",r:[]};
+  else if(e.k==="g"){
+    /* back to a full note (the last grace note of the group), in the chosen note length */
+    const last=e.notes[e.notes.length-1],repl=[];
+    if(e.notes.length>1)repl.push({k:"g",notes:e.notes.slice(0,-1),t:0,pre:"",r:[]});
+    repl.push({k:"n",...last,t:lenTicks(prefs.noteLen,prefs.noteDot),pre:"",tie:false,r:[]});
+    ev.splice(SEL.ev,1,...repl);}
+  else{toast("Only a single note can become a grace note",{icon:IC.warn,dur:2000});sfx("error");return;}
+  editPiece(null,()=>ev);sfx("tick");
+}
+/* ---- a time signature change at a bar line ---- */
+const BP={m:0};
+function barTap(e,svg,P){
+  const bars=scoreBars();if(!bars.length)return false;
+  const ctm=svg.getScreenCTM();if(!ctm)return false;const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const lp=pt.matrixTransform(ctm.inverse());
+  let best=-1,bd=1e9;
+  bars.forEach((b,i)=>{if(b.svg!==svg)return;const bx=boxIn(svg,[b.nd]);if(!bx)return;const c=(bx.x1+bx.x2)/2,d=Math.abs(lp.x-c);if(d<bd){bd=d;best=i;}});
+  if(best<0||bd>5)return false;
+  /* a note right there wins over the bar line */
+  const near=scoreElements(P).filter(x=>x.svg===svg).some(x=>lp.x>=x.x1-1&&lp.x<=x.x2+1);if(near)return false;
+  openBarPop(best+1,bars[best].nd);return true;
+}
+function openBarPop(m,node){
+  const n=activeNote();if(!n)return;const P=parsePiece(n.content);if(P.err)return;
+  BP.m=m;const [mn,md]=meterAt(P,m),has=!!tidyMeters(P,P.mchg)[m];
+  const pop=$("popBar");
+  pop.innerHTML=`<div class="pop-title">CHANGE TIME SIGNATURE</div><div class="pop-foot" style="padding-top:0">From measure ${m+1}${P.pickup?" (counting the pickup)":""} until the next change.</div>
+    <div class="so-row col"><div class="so-chips">${TIME_SIGS.map(t=>`<button class="so-chip${t===mn+"/"+md?" on":""}" type="button" data-bts="${t}"><b>${t.split("/")[0]}</b><b>${t.split("/")[1]}</b></button>`).join("")}</div>
+    <div class="so-own"><span>Your own</span><input class="so-num" id="bpTop" type="number" inputmode="numeric" min="1" max="20" value="${mn}" aria-label="Top number"><span class="so-slash">/</span><input class="so-num" id="bpBot" type="number" inputmode="numeric" min="1" max="16" value="${md}" aria-label="Bottom number"></div></div>
+    ${has?`<button class="menu-row danger" type="button" data-bclear>${IC.x}<span class="mlab">Remove this change</span></button>`:""}`;
+  const apply=(a,b)=>{const nm={...P.mchg,[m]:[a,b]};editPiece(null,(P1,ev,P0)=>({voices:P0.voices,mchg:nm}));closePop();toast(`${a}/${b} from measure ${m+1}`,{kind:"ok",icon:IC.check,dur:1600});sfx("tick");};
+  pop.querySelectorAll("[data-bts]").forEach(b=>b.addEventListener("click",()=>{const [a,c]=b.dataset.bts.split("/").map(Number);apply(a,c);}));
+  const own=()=>{const a=Math.round(+$("bpTop").value),c=Math.round(+$("bpBot").value);
+    if(!(a>=1&&a<=20)){toast("The top number goes from 1 to 20",{kind:"danger",icon:IC.warn,dur:2200});sfx("error");return;}
+    if(!BOTTOMS.includes(c)){toast("The bottom number is a note length: 1, 2, 4, 8 or 16",{kind:"danger",icon:IC.warn,dur:2600});sfx("error");return;}
+    if(a!==mn||c!==md)apply(a,c);};
+  ["bpTop","bpBot"].forEach(id=>{const i=$(id);i.addEventListener("change",own);i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();i.blur();}});});
+  const cl=pop.querySelector("[data-bclear]");
+  if(cl)cl.addEventListener("click",()=>{const nm={...P.mchg};delete nm[m];editPiece(null,(P1,ev,P0)=>({voices:P0.voices,mchg:nm}));closePop();sfx("delete");});
+  closePop();openPop(pop,node.getBoundingClientRect(),"left");sfx("tap");
+}
+function bindExtras(){
+  document.querySelectorAll("#nbVoices [data-voice]").forEach(b=>b.addEventListener("click",()=>setVoice(+b.dataset.voice)));
+  $("nbTup").addEventListener("click",()=>{
+    const pop=$("popTup");if(curPop&&curPop.el===pop){closePop();return;}
+    if(TUP.on){TUP.on=false;syncTupBtn();sfx("tap");return;}   /* pressed while filling: stop */
+    TUP.view="kind";renderTupPop();openPop(pop,$("nbTup"),"left");});
+  $("popTup").addEventListener("click",e=>{
+    const k=e.target.closest("[data-tp]"),l=e.target.closest("[data-tl]"),bk=e.target.closest("[data-tback]");
+    if(k){TUP.p=+k.dataset.tp;TUP.view="len";renderTupPop();sfx("tick");}
+    else if(bk){TUP.view="kind";renderTupPop();sfx("tick");}
+    else if(l){closePop();startTuplet(TUP.p,+l.dataset.tl);sfx("create");}
+  });
+  setVoice(1,true);syncTupBtn();
 }
 /* ============================== TUNINGS (Pickup) ==============================
    The Tuning button sets how the six strings are tuned. The open piece keeps it as a
@@ -5077,6 +5379,8 @@ function noteMarks(vo){
       const d1=S.depth+st0,after=Math.max(0,d1-en);
       if(d.has("crescendo)")||d.has("diminuendo)"))S.hp=0;
       if(d.has("crescendo("))S.hp=1;if(d.has("diminuendo("))S.hp=-1;
+      /* the tab staff repeats every note without its marks: the music staff's reading wins */
+      if(info.has(el.startChar)){const o=info.get(el.startChar);if(o.d.size||o.txt.length||!d.size&&!txt.length){S.depth=Math.max(0,S.depth+st0-en);return;}}
       info.set(el.startChar,{d,txt,rest:!!el.rest,legato:d1>0&&after>0,slurStart:st0>0,slurEnd:en>0&&after===0,hp:S.hp,
         dyn:[...d].some(x=>DYN_MARKS.has(x))});
       S.depth=after;
@@ -5148,6 +5452,17 @@ function applyExpression(out,vo,wn,total,swung){
           n.v=clamp(Math.round(n.v+(txtRamp.v0+(txtRamp.v1-txtRamp.v0)*k-txtRamp.v0)),15,127);n.ramped=true;
         }else txtRamp=null;
       }
+      /* ---- guitar articulations (Pickup) ---- */
+      {const T=new Set(I.txt);
+      if(T.has("h")||T.has("p")){n.v=Math.max(20,n.v-14);n.legatoIn=true;n.e=n.s+L;}   /* hammer-on, pull-off: no pick, softer, connected */
+      if(D.has("slide"))n.slide=true;
+      if(T.has("full"))n.bend=200;                   /* a full (whole-tone) bend */
+      if(T.has("vib."))n.vibr=true;
+      if(T.has("harm."))n.harm=true;                 /* harmonic: an octave up, pure and ringing */
+      if(T.has("p.m.")){n.pm=true;n.e=n.s+Math.min(L*.45,.2);n.v=Math.max(20,n.v-6);}
+      if(T.has("let ring")){n.ring=true;n.e=n.s+Math.max(L*2.5,L+1.2);}
+      if(D.has("downbow"))n.v=Math.min(127,n.v+7);
+      if(D.has("upbow"))n.v=Math.max(20,n.v-5);}
       /* ---- time ---- */
       if(D.has("fermata"))holds.push([n.s,n.s+L,Math.max(.35,L*.8)]);
       /* the breath is taken in the note's release, before the next one starts */
@@ -6022,7 +6337,10 @@ function updateStats(){
 }
 function updateCounts(){
   const n=activeNote();
-  if(n){const i=abcInfo(ta.value);$("stKey").textContent="K: "+(i.key||"C");$("stBars").textContent=i.bars+" bar"+(i.bars===1?"":"s");}
+  if(n){const i=abcInfo(ta.value);$("stKey").textContent="K: "+(i.key||"C");
+    /* measures, not bar lines: with several voices each measure has a bar line per voice */
+    let bars=i.bars;try{const P=parsePiece(ta.value);if(!P.err)bars=shownBars(P);}catch(_){}
+    $("stBars").textContent=bars+" bar"+(bars===1?"":"s");}
   else{$("stKey").textContent="K: —";$("stBars").textContent="0 bars";}
   updatePos();
 }
@@ -6913,6 +7231,7 @@ function wire(){
   bindMeasures();
   buildArtBar();syncArtBar();
   bindFretboard();
+  bindExtras();
   $("btnInst").addEventListener("click",()=>{ensureAudio();buildInstPop();openPop(popInst,$("btnInst"));});
   $("btnMix").addEventListener("click",()=>{ensureAudio();if(curPop&&curPop.el===popMix){closePop();return;}buildMixPop();openPop(popMix,$("btnMix"));});
   $("setInst").innerHTML=INSTR.filter(i=>!i.hidden).map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join("");
