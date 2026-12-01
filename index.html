@@ -5234,8 +5234,11 @@ function onScoreTap(e){
     const dist=x=>lp.x<x.x1?x.x1-lp.x:lp.x>x.x2?lp.x-x.x2:0;
     const bestAll=all.length?all.reduce((a,b)=>dist(b)<dist(a)?b:a):null,bestMine=mine.length?mine.reduce((a,b)=>dist(b)<dist(a)?b:a):null;
     if(bestAll&&bestAll.voice!==P.vc&&(!bestMine||dist(bestAll)+8<dist(bestMine))){
-      const tick=tickAt(P.voices[bestAll.voice],bestAll.ev+1),c=cursorForTick(P,tick);
-      NT.cur=c.cur;if(c.pad>0){NT.padTo=tick;NT.hint={svg,x:bestAll.x2+4};}
+      /* a tap on the left half of that note (or anywhere before it) starts the voice with it, on its beat;
+         on its right half, just after it */
+      const before=lp.x<(bestAll.x1+bestAll.x2)/2;
+      const tick=tickAt(P.voices[bestAll.voice],bestAll.ev+(before?0:1)),c=cursorForTick(P,tick);
+      NT.cur=c.cur;if(c.pad>0||(before&&!P.ev.length)){NT.padTo=c.pad>0?tick:null;NT.hint={svg,x:before?bestAll.x1-5:bestAll.x2+4};}
       NT.picked=NT.cur<P.ev.length;ART.down.clear();GR.on=false;TUP.on=false;syncArtBar();syncTupBtn();NT.fresh=true;NT.tapEv=null;
       drawCaret(P);sfx("tick");return;}}
   const here=els.filter(x=>x.svg===svg);
