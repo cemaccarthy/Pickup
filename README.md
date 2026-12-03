@@ -1,4 +1,4 @@
-# Pickup · v2.7
+# Pickup · v2.8
 
 Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 36 themes (Neuro-Chroma Light and Dark among them), 24 typefaces (monospaced, sans serif, rounded and serif, Comfortaa among them), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
@@ -94,7 +94,9 @@ While notating, **Keyboard** and **Fretboard** sit at the right of the buttons a
 ## Score options and measures
 The bar under the top bar has **Score options**, **Add measure** and **Remove measure**.
 
-- **Score options**: the title shown on the score (separate from the file name in the list), composer, arranger, tempo, key signature, time signature and pickup.
+- **Score options**: the title shown on the score (separate from the file name in the list), a **subtitle** (shown under the title), composer, arranger, tempo, key signature, time signature and pickup.
+  - **Show tuning** turns this piece's tuning line on or off. It's saved in the piece (as `%%showtuning off`), so every score can be set differently.
+  - The subtitle is the piece's second `T:` line.
   - **Key signature**: a full panel of large key signature pictures, with a **Sharps / Flats** toggle at the top. Each side runs from none up to 14, so keys with double sharps or double flats are included.
   - **Time signature**: 4/4, 3/4, 2/4, 2/2, 6/8, 9/8, 12/8 and 5/4. For **Your own**, type the top number (1–20) and the bottom number (1, 2, 4, 8 or 16).
   - **Pickup**: a full list, from none to a length just under a full bar, each with its note picture.
@@ -213,6 +215,7 @@ The bar under the player has staccato, staccatissimo, tenuto, accent, marcato, f
 Chord symbols (such as "G" or "D7" above the staff) are shown but never played: playback is just the written notes.
 
 ## On iPhone
+- The title, subtitle, composer and arranger are laid out to fit the screen: the composer and arranger at the right and the tuning at the left. If they'd touch, the tuning gets a little smaller or moves onto its own line below.
 - The music is one continuous line of staff and tab, sized so about three measures fit on screen. Swipe left and right to move through it; there's no scroll bar under the score. The title stays put.
 - **Score size** (Settings → Score) goes up to 300% on iPhone, instead of 160%, so the music can be made much larger.
 - While music plays, the line glides along with it, keeping the playing note about a third of the way across. Turn this off with Settings → Score → Follow playback.
@@ -239,7 +242,7 @@ Pickup lays out the bars itself. A note that crosses a bar line is split and tie
 
 ## Tuning
 - **Choosing a tuning** plays its six open strings, lowest first, a quarter of a second apart, on the instrument you've picked.
-- **Under the title**, the score shows the tuning (for example "Tuning: Drop D (D A D G B E)") whenever it isn't standard, plus the capo if there is one. When a tuning's name is its notes, such as DADGAD, it shows just "Tuning: DADGAD". Turn the line off with Settings → Score → **Show the tuning under the title**. Settings → Score → **Show the sound on the score** adds the instrument there too. Both appear in PDFs.
+- **At the top left** of the score, where a part's name usually goes, level with the composer, the score shows the tuning (for example "Tuning: Drop D (D A D G B E)") whenever it isn't standard, plus the capo if there is one. When a tuning's name is its notes, such as DADGAD, it shows just "Tuning: DADGAD". Turn it off for a piece with Score options → **Show tuning**. Settings → Score → **Show the sound on the score** adds the instrument there too. Both appear in PDFs.
 
 The tablature uses full string spacing, and its fret numbers are as tall as the space between strings. The numbers are larger and easy to read, and the stacked numbers of a chord never touch.
 

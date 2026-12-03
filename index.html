@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v2.7
+  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v2.8
   ─────────────────────────────────────────────────────────────
   Built on the codeABC skeleton: the same themes, typefaces, settings, PDF export and GitHub sync
   (up to three repositories). One view only: the score, with tablature in the tuning you choose.
@@ -978,6 +978,7 @@ html.paper #score .tab-knock{fill:var(--paper,#fff);}
 .so-f span,.so-lab{font-size:9.5px;letter-spacing:1px;text-transform:uppercase;color:var(--muted);}
 .so-f input,#soBpm{height:36px;border:1px solid var(--border);border-radius:9px;background:var(--panel);padding:0 10px;font-size:13px;outline:none;}
 .so-f input:focus,#soBpm:focus{border-color:var(--accent);}
+.so-sub{display:block;margin-top:2px;font-size:10px;letter-spacing:0;text-transform:none;opacity:.8;}
 .so-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px;}
 .so-row.col{flex-direction:column;align-items:stretch;}
 .so-tempo{display:flex;align-items:center;gap:6px;}
@@ -1600,7 +1601,7 @@ input.so-num:focus{border-color:var(--accent);}
 <div id="app" data-mode="score" class="sb-closed">
   <aside id="sidebar" aria-label="Tunes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v2.7">v2.7</span></div>
+      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v2.8">v2.8</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1888,8 +1889,7 @@ input.so-num:focus{border-color:var(--accent);}
     <div class="set-row"><span class="slab">Page margins</span><input type="range" id="setMargin" min="0" max="25" step="1" value="6"><span class="sval" id="setMarginVal">6%</span></div>
     <div class="set-row"><span class="slab">Colours</span><span class="selwrap"><select id="setColors" class="libsel"><option value="theme">Match theme</option><option value="paper">Paper sheet</option></select></span></div>
     <div class="set-row"><span class="slab">Follow playback</span><label class="switch"><input type="checkbox" id="setAutoScroll" checked><i></i></label></div>
-    <div class="set-row"><span class="slab">Show the tuning on the score<small>under the title, when it isn’t standard</small></span><label class="switch"><input type="checkbox" id="setShowTuning" checked><i></i></label></div>
-    <div class="set-row"><span class="slab">Show the sound on the score<small>under the title, beside the tuning</small></span><label class="switch"><input type="checkbox" id="setShowSound"><i></i></label></div>
+    <div class="set-row"><span class="slab">Show the sound on the score<small>at the top left, beside the tuning</small></span><label class="switch"><input type="checkbox" id="setShowSound"><i></i></label></div>
     <div class="pop-title">SOUND</div>
     <div class="set-row"><span class="slab">Instrument</span><span class="selwrap"><select id="setInst" class="libsel"></select></span></div>
     <div class="set-row"><span class="slab">Volume</span><input type="range" id="setVol" min="0" max="100" step="1" value="80"><span class="sval" id="setVolVal">80%</span></div>
@@ -1958,7 +1958,7 @@ input.so-num:focus{border-color:var(--accent);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all tunes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">Pickup v2.7 · tunes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">Pickup v2.8 · tunes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -2166,7 +2166,7 @@ function ensureWebFonts(){
 /* ============================== STATE ============================== */
 const KEY="pickup.v1";
 const DEF_PREFS={theme:"midnight",mode:"write",fontSize:15,lineNumbers:true,autoPair:true,followLine:true,crt:true,sound:true,type:false,sort:"edited",filter:"folder",font:"sf",lastFolder:null,
-  scoreScale:100,readMargin:6,scoreColors:"theme",autoScroll:true,showSound:false,showTuning:true,sysGap:100,tabGap:100,
+  scoreScale:100,readMargin:6,scoreColors:"theme",autoScroll:true,showSound:false,sysGap:100,tabGap:100,
   instrument:"guitar",tab:true,tuning:[40,45,50,55,59,64],tuningFavs:[{name:"Standard",midi:[40,45,50,55,59,64]}],inputMode:"keys",noteLen:32,noteDot:false,restLen:32,restDot:false,pianoOct:4,volume:80,reverb:28,chords:true,countIn:false,tempo:100,loop:false,
   pdfSize:"letter",pdfMargin:"normal",pdfPaper:"white",pdfScale:100,pdfGap:8,pdfNewPage:false,pdfFooter:true,pdfNums:true};
 let notes=[],folders=[],activeId=null,prefs={...DEF_PREFS},storageOK=true;
@@ -2322,7 +2322,7 @@ function scopeNotes(){
    copy in IndexedDB so it opens instantly and works offline; changes are committed back in
    batches (one commit per pause), and edits made elsewhere are merged in on every sync. */
 const GH_KEY="pickup.github",GH_SESSION="pickup.session",LEGACY_KEY="pickup.legacy";
-const APP_VERSION="v2.7";
+const APP_VERSION="v2.8";
 let ghCfg=(()=>{try{return{auto:true,delay:4,...JSON.parse(localStorage.getItem(GH_KEY)||"{}")};}catch(e){return{auto:true,delay:4};}})();
 const GH={db:null,linked:false,base:{},dirs:[],files:{},head:null,tree:null,pendingAssets:[],assets:new Map(),
   syncing:false,again:false,timer:null,online:true,error:"",lastSync:0,saveT:null};
@@ -4076,12 +4076,13 @@ function syncInstUI(){
 const SWING_MARK="%\u200b";   /* marks a %%swing line once abcjs no longer sees it */
 const PED_RX=/!pv[123]!|!pt!|!tab:[^!\n]*!|!(?:beam|split)-[lr]!|!caesura!|\+caesura\+|!-!|!ped(-up)?!|\+ped(-up)?\+|!pizz!|\+pizz\+|!arco!|\+arco\+|^%%instrument\b[^\n]*/gim;
 let prepCache={src:null,res:null};
-/* the line shown under the title: "Tuning: Drop D (D A D G B E)" for any tuning but standard (and the
-   capo), and "Sound: …" when Settings → Score asks for it */
+/* the line shown at the top left, where a part's name usually goes: "Tuning: Drop D (D A D G B E)" for
+   any tuning but standard (unless Score options turns it off: %%showtuning off), the capo, and
+   "Sound: …" when Settings → Score asks for it */
 function scoreSubtitle(src,ti){
   const parts=[];
   try{const t=guitarSetup(src,curInst()).tunes[ti]||{};
-    if(prefs.showTuning!==false&&t.midi&&t.midi.length===6&&!sameTuning(t.midi,STD_TUNING)){
+    if(!/^%%showtuning\s+off\b/im.test(src)&&t.midi&&t.midi.length===6&&!sameTuning(t.midi,STD_TUNING)){
       const nm=tuningName(t.midi),lt=tuningLetters(t.midi),flat=x=>String(x).replace(/[\s()]/g,"").replace(/♯/g,"#").replace(/♭/g,"b").toLowerCase();
       /* "DADGAD (D A D G A D)" says the same thing twice: the name alone */
       parts.push(nm==="Custom"?`Tuning: ${lt}`:flat(nm)===flat(lt)?`Tuning: ${nm}`:`Tuning: ${nm} (${lt})`);}
@@ -4090,7 +4091,7 @@ function scoreSubtitle(src,ti){
   return parts.join(" · ");
 }
 function prepAbc(src){
-  const subKey=prefs.showSound+"|"+prefs.showTuning+"|"+curInst().id+"|"+JSON.stringify(prefs.tuningFavs||[]).length;
+  const subKey=prefs.showSound+"|"+curInst().id+"|"+JSON.stringify(prefs.tuningFavs||[]).length;
   if(prepCache.src===src&&prepCache.key===subKey)return prepCache.res;
   const marks=[],errs=[];let out="",last=0,m;
   PED_RX.lastIndex=0;
@@ -4113,7 +4114,7 @@ function prepAbc(src){
     out+=rep;last=m.index+m[0].length;
   }
   out+=src.slice(last);
-  out=out.replace(/^%%(?=(?:(?:guitar-|uke-|ukulele-|bass-)?(?:tuning|capo)|pickup|measures|barlines)\b)/gim,"% ");
+  out=out.replace(/^%%(?=(?:(?:guitar-|uke-|ukulele-|bass-)?(?:tuning|capo)|pickup|measures|barlines|showtuning)\b)/gim,"% ");
   /* %%swing (a Pickup extension): kept in place as a marked comment so its position still counts */
   {const rx=/^%%swing\b(.*)$/gim;let m;
     while(m=rx.exec(out)){if(!parseSwing(m[1]))errs.push({line:out.slice(0,m.index).split("\n").length-1,col:1,msg:"Swing needs on, off, light, medium, hard, a ratio like 2:1, a percentage like 64%, or 16 for sixteenths — e.g. %%swing or %%swing 2:1"});}
@@ -4130,12 +4131,15 @@ function prepAbc(src){
   /* marks written in front of a tuplet's "(3" (older files) are moved just after it, onto its first note:
      abcjs ignores them in front. Only the order changes, never the length. */
   out=out.replace(/((?:"[^"\n]*"|![^!\n]*!|\.)+)(\(\d(?::\d?)?(?::\d)?)/g,"$2$1");
-  /* each tune's subtitle goes in as a second T: line under its title (a mark keeps every position true) */
+  /* each tune's tuning line goes in as an R: line, which abcjs prints at the top left, level with the
+     composer (a mark keeps every position true) */
   {const heads=[];const rx=/^X:/gm;let mm;while(mm=rx.exec(out))heads.push(mm.index);if(!heads.length)heads.push(0);
     const ins=[];heads.forEach((h,ti)=>{const end=ti+1<heads.length?heads[ti+1]:out.length,seg=out.slice(h,end);
-      const tm=seg.match(/^T:.*$/m),km=seg.search(/^K:/m);if(!tm||(km>=0&&tm.index>km))return;
+      const km=seg.search(/^K:/m);if(km<0)return;
+      const rm=seg.slice(0,km).match(/^R:.*$/m);
       const sub=scoreSubtitle(src,ti);if(!sub)return;
-      ins.push({q:h+tm.index+tm[0].length+1,text:"T:"+sub.replace(/\n/g," ")+"\n"});});
+      if(rm)ins.push({q:h+rm.index+rm[0].length,text:" · "+sub.replace(/\n/g," ")});
+      else ins.push({q:h+km,text:"R:"+sub.replace(/\n/g," ")+"\n"});});
     for(let j=ins.length-1;j>=0;j--){const {q,text}=ins[j];if(q>out.length)continue;
       const o=toOrig(q);out=out.slice(0,q)+text+out.slice(q);
       marks.forEach(k=>{if(k.p>=q)k.p+=text.length;});
@@ -4528,8 +4532,23 @@ function layoutSystems(root,screen){
         /* abcjs sets overflow:hidden on the tune itself, which lets code scroll it but not a finger */
         if(el.classList.contains("tune")){el.style.overflowX="auto";el.style.overflowY="hidden";el.style.touchAction="pan-x pan-y";}else el.style.overflow="visible";}
       /* the title stays on screen: drawn as wide as the screen, centred on its text, and pinned while the line moves */
-      if(!svg.querySelector("g.abcjs-staff")){const sc=svg.closest(".tune"),vw=Math.max(200,(sc?sc.clientWidth:360)),cx=bb.x+bb.width/2,uw=vw/phoneZoom();
-        svg.setAttribute("viewBox",`${(cx-uw/2).toFixed(1)} ${y0} ${uw.toFixed(1)} ${h}`);svg.setAttribute("width",vw);svg.style.width=vw+"px";
+      if(!svg.querySelector("g.abcjs-staff")){const sc=svg.closest(".tune"),vw=Math.max(200,(sc?sc.clientWidth:360)),uw=vw/phoneZoom();
+        /* laid out again for the screen's width: title and subtitle centred, the tuning at the left and
+           the composer and arranger at the right (abcjs spreads them across the whole long line) */
+        const setX=(t,x)=>{t.setAttribute("x",x);t.querySelectorAll("tspan[x]").forEach(sp=>sp.setAttribute("x",x));};
+        svg.querySelectorAll("text").forEach(t=>{const a=t.getAttribute("text-anchor");
+          if(a==="middle")setX(t,(uw/2).toFixed(1));else if(a==="end")setX(t,(uw-12).toFixed(1));else setX(t,12);});
+        const rh=svg.querySelector("text.abcjs-rhythm"),cps=[...svg.querySelectorAll("text.abcjs-composer,text.abcjs-author")];
+        if(rh&&cps.length){
+          const hits=()=>{const r=rh.getBBox();return cps.some(c=>{const b=c.getBBox();return r.x+r.width>b.x-8&&r.y<b.y+b.height&&b.y<r.y+r.height;});};
+          let fs=+rh.getAttribute("font-size")||19;const min=fs*.72;
+          while(hits()&&fs>min){fs=Math.max(min,fs-1);rh.setAttribute("font-size",fs);}
+          /* still no room: the tuning goes on its own line under the composer */
+          if(hits()){const low=Math.max(...cps.map(c=>{const b=c.getBBox();return b.y+b.height;}));rh.setAttribute("y",(low+fs*1.05).toFixed(1));}}
+        /* and never wider than the screen */
+        if(rh){let fs=+rh.getAttribute("font-size")||19;while(rh.getBBox().width>uw-24&&fs>9){fs-=.5;rh.setAttribute("font-size",fs);}}
+        const b2=wrap.getBBox(),Y0=Math.floor(b2.y-6),H=Math.ceil(b2.height+12);
+        svg.setAttribute("viewBox",`0 ${Y0} ${uw.toFixed(1)} ${H}`);svg.setAttribute("width",vw);svg.style.width=vw+"px";
         let box=svg;while(box.parentElement&&box.parentElement!==sc)box=box.parentElement;
         box.style.position="sticky";box.style.left="0";box.style.width=vw+"px";}}
     else if(screen){svg.setAttribute("width","100%");svg.removeAttribute("height");svg.style.height="auto";svg.setAttribute("preserveAspectRatio","xMinYMin meet");
@@ -5526,12 +5545,21 @@ function setHeaderLine(src,re,line,before){
   else if(line!=null){let at=k;if(before){const b=L.slice(0,k).findIndex(l=>before.test(l));if(b>=0)at=b;}L.splice(at,0,line);}
   return L.join("\n");
 }
+/* the subtitle is the header's second T: line */
+function setSubtitle(src,v){
+  const L=src.split("\n");let k=L.findIndex(l=>/^K:/.test(l));if(k<0)k=L.length;
+  const ts=[];for(let i=0;i<k;i++)if(/^T:/.test(L[i]))ts.push(i);
+  if(ts.length>1){if(v)L[ts[1]]="T:"+v;else L.splice(ts[1],1);}
+  else if(v)L.splice(ts.length?ts[0]+1:Math.min(1,L.length),0,"T:"+v);
+  return L.join("\n");
+}
 function headerOf(src){
   const k=src.split("\n");const h=[];for(const l of k){h.push(l);if(/^K:/.test(l))break;}
   const get=re=>{const l=h.find(x=>re.test(x));return l==null?null:l;};
   const v=(re,strip)=>{const l=get(re);return l==null?"":l.replace(strip,"").trim();};
   const q=get(/^Q:/);
-  return {title:v(/^T:/,/^T:/),composer:v(/^C:(?!\s*arr\.)/,/^C:/),arranger:v(/^C:\s*arr\./,/^C:\s*arr\.\s*/),
+  const ts=h.filter(x=>/^T:/.test(x));
+  return {title:v(/^T:/,/^T:/),subtitle:ts[1]!=null?ts[1].replace(/^T:/,"").trim():"",showTuning:!/^%%showtuning\s+off\b/im.test(src),composer:v(/^C:(?!\s*arr\.)/,/^C:/),arranger:v(/^C:\s*arr\./,/^C:\s*arr\.\s*/),
     bpm:q&&(q.match(/=\s*(\d+)/)||[])[1]?+q.match(/=\s*(\d+)/)[1]:null,key:v(/^K:/,/^K:/)||"C",meter:v(/^M:/,/^M:/)||"4/4",
     pickup:(()=>{const m=(get(/^%%pickup\b/)||"").match(/(\d+)\s*\/\s*(\d+)/);return m?128*(+m[1])/(+m[2]):0;})()};
 }
@@ -5657,9 +5685,11 @@ function renderScorePop(){
   const fld=(id,lab,val,ph)=>`<label class="so-f"><span>${lab}</span><input id="${id}" value="${esc(val)}" placeholder="${ph}" autocomplete="off" autocorrect="off" spellcheck="false" maxlength="80"></label>`;
   pop.innerHTML=`<div class="pop-title">SCORE OPTIONS</div>
     ${fld("soTitle","Title",h.title,"title on the score")}
+    ${fld("soSubtitle","Subtitle",h.subtitle,"under the title")}
     ${fld("soComposer","Composer",h.composer,"composer")}
     ${fld("soArranger","Arranger",h.arranger,"arranger")}
     <div class="so-row"><span class="so-lab">Tempo</span><div class="so-tempo"><button class="so-step" type="button" data-bpm="-5">−</button><span class="so-q"><span class="so-pic">${lenPic(md===8&&mn%3===0&&mn>3?48:128/md)}</span> =</span><input id="soBpm" type="number" inputmode="numeric" min="20" max="400" value="${h.bpm||""}" placeholder="—"><button class="so-step" type="button" data-bpm="5">+</button></div></div>
+    <div class="so-row"><span class="so-lab">Show tuning<small class="so-sub">top left, when it isn’t standard</small></span><label class="switch" title="Show this piece's tuning at the top left of the score"><input type="checkbox" id="soShowTuning"${h.showTuning?" checked":""}><i></i></label></div>
     <div class="so-row"><span class="so-lab">Swing</span><label class="switch" title="Play quavers with a swing feel"><input type="checkbox" id="soSwing"${/^%%swing\s+(on|light|medium|hard|\d)/im.test(n.content)?" checked":""}><i></i></label></div>
     <div class="so-row"><span class="so-lab">Key</span><button class="tn-sel so-sel so-key" type="button" id="soKey" aria-label="Key signature: ${keyCountLabel(keySharps(h.key))}">${keySVG(keySharps(h.key),40)}</button></div>
     <div class="so-row col"><span class="so-lab">Time signature</span>
@@ -5669,6 +5699,8 @@ function renderScorePop(){
     ${P.err?`<div class="pop-foot">This piece's music can't be laid out by Pickup, so only the header changes.</div>`:`<div class="pop-foot">Changing the time signature or pickup lays the bars out again. A new key keeps every note's pitch.</div>`}`;
   const txt=(id,fn)=>{const i=$(id);i.addEventListener("change",()=>fn(i.value.trim()));i.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();i.blur();}});};
   txt("soTitle",v=>editPiece(t=>setHeaderLine(t,/^T:/,"T:"+(v||fileStem(n.file)))));
+  txt("soSubtitle",v=>editPiece(t=>setSubtitle(t,v)));
+  $("soShowTuning").addEventListener("change",ev=>{const on=ev.target.checked;editPiece(t=>setHeaderLine(t,/^%%showtuning\b/,on?null:"%%showtuning off"));sfx("toggle");});
   txt("soComposer",v=>editPiece(t=>setHeaderLine(t,/^C:(?!\s*arr\.)/,v?"C:"+v:null,/^C:\s*arr\./)));
   txt("soArranger",v=>editPiece(t=>setHeaderLine(t,/^C:\s*arr\./,v?"C:arr. "+v:null)));
   const setBpm=v=>{v=clamp(Math.round(+v)||100,20,400);$("soBpm").value=v;editPiece(t=>setHeaderLine(t,/^Q:/,`Q:${beatUnit(mn,md)}=${v}`));};
@@ -8272,7 +8304,7 @@ function flushSave(){if(saveT){clearTimeout(saveT);saveT=null;persist();}}
 function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} tunes · ${folders.length} folders · ${kb} KB`;
-  $("setStats").textContent=`Pickup v2.7 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
+  $("setStats").textContent=`Pickup v2.8 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
 }
 function updateCounts(){
   const n=activeNote();
@@ -8822,7 +8854,7 @@ function sanitizePrefs(){
   prefs.sysGap=Math.round(prefs.sysGap/5)*5;prefs.tabGap=Math.round(prefs.tabGap/5)*5;
 }
 const RANGES=[["setSysGap","sysGap","%"],["setTabGap","tabGap","%"],["setSize","fontSize","px"],["setScale","scoreScale","%"],["setMargin","readMargin","%"],["setVol","volume","%"],["setRev","reverb","%"],["pdfScale","pdfScale","%"],["pdfGap","pdfGap","pt"]];
-const SWITCHES=[["setLn","lineNumbers"],["setPair","autoPair"],["setFollow","followLine"],["setCrt","crt"],["setType","type"],["setAutoScroll","autoScroll"],["setShowSound","showSound"],["setShowTuning","showTuning"],["setCount","countIn"],["pdfNewPage","pdfNewPage"],["pdfFooter","pdfFooter"],["pdfNums","pdfNums"]];
+const SWITCHES=[["setLn","lineNumbers"],["setPair","autoPair"],["setFollow","followLine"],["setCrt","crt"],["setType","type"],["setAutoScroll","autoScroll"],["setShowSound","showSound"],["setCount","countIn"],["pdfNewPage","pdfNewPage"],["pdfFooter","pdfFooter"],["pdfNums","pdfNums"]];
 const SELECTS=[["setColors","scoreColors"],["pdfSize","pdfSize"],["pdfMargin","pdfMargin"],["pdfPaper","pdfPaper"]];
 function syncChips(){
   $("chipFolder").classList.toggle("active",prefs.filter==="folder");
@@ -9313,7 +9345,7 @@ function wire(){
   SWITCHES.forEach(([id,k])=>$(id).addEventListener("change",e=>{
     prefs[k]=e.target.checked;markDirty();sfx("toggle");
     if(k==="lineNumbers"){editorPane.classList.toggle("no-ln",!prefs.lineNumbers);if(activeNote())buildHighlight();}
-    if((k==="showSound"||k==="showTuning")&&activeNote())renderScore(true);
+    if(k==="showSound"&&activeNote())renderScore(true);
     if(k==="crt")document.documentElement.classList.toggle("no-crt",!prefs.crt);
     if(k==="type")ensureAudio();
     if(k==="chords")invalidatePerf();
