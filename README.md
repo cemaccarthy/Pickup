@@ -19,7 +19,7 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
 - **Rest length** works the same way for rests. **Insert rest** writes one at the cursor.
 - **Tap the staff** to move the cursor, or use ← and → on a keyboard. The blinking line shows where the next note goes.
 - **Chord** (the stacked-notes button next to Tuplet): while it's pressed in, each note you play is added to the note before the cursor as a chord. The chord keeps that note's length, whatever note length is selected. When it's not pressed, notes go in one after another. The Chord button is plain grey (light grey in light themes), and looks pressed in while it's on.
-- **♭ and ♯** sit next to the Chord button. Press one and every note you write (letter keys, the piano or the fretboard) is flat or sharp until you press it again. The small **𝄫** and **𝄪** toggles beneath them make it a double flat or double sharp. They let go when you leave Notate. Outside Notate, tap a note and then ♭ or ♯ to change that note (press again to go back to the key's own accidental).
+- **♭, ♮ and ♯** sit next to the Chord button. Press one and every note you write (letter keys or the piano's white keys) is flat, natural or sharp until you press it again. Natural writes the note natural whatever the key signature says. The small **𝄫** and **𝄪** toggles beneath them make it a double flat or double sharp. They let go when you leave Notate. Outside Notate, tap a note and then ♭, ♮ or ♯ to change that note (press again to go back to the key's own accidental).
 - **Keyboard shortcuts while notating**:
 
   | Key | What it does |
@@ -225,7 +225,11 @@ Chord symbols (such as "G" or "D7" above the staff) are shown but never played: 
 - While you notate, the player and the score bar step aside so the music has more room.
 - **Play / pause** is at the bottom of the screen, next to the voice buttons, whether or not you're notating. **Undo** is there too, as an arrow.
 - Starting **voice 2 or 3** in an empty voice begins it at the start of the piece, so the first note lines up with beat one.
-- The notation bar fits in three rows on every iPhone, the iPhone SE included; ♭ and ♯ sit beside the octave dial.
+- **While notating**, the bar at the very bottom of the screen is **Notate · Voice · Play · Undo**, the same bar as outside Notate, so it never moves. The keys or fretboard sit just above it, and above them are two rows of writing tools:
+  - note length · rest length · chord · ♭ ♮ ♯ · delete
+  - octave dial · Insert rest · Tuplet · **Keys | Frets**
+
+  The status line steps aside while notating, and everything fits on every iPhone, the iPhone SE included.
 - **Press and hold** a note to add it to the selection (or take it out again). It's the touch version of Shift-tapping.
 
 ## Layout

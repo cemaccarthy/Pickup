@@ -1303,6 +1303,37 @@ body,body *{font-size-adjust:.6 !important;}
   #app.notating .acc-d svg{height:9px;}
   #app.notating .nb-mode button{padding:0 6px;}
 }
+.nb-foot{display:none;}
+.nb-mode .ms{display:none;}
+@media (max-width:639.98px){
+  /* the writing tools: note · rest · chord · ♭ ♮ ♯ · ⌫  /  dial · Insert rest · Tuplet · Keyboard|Fretboard */
+  #app.notating #nbNote{order:1;}
+  #app.notating #nbRest{order:2;}
+  #app.notating #nbChord{order:3;}
+  #app.notating .nb-acc{order:4;}
+  #app.notating #nbDel{order:5;margin-left:auto;}
+  #app.notating .oct-dial{order:11;}
+  #app.notating #nbInsRest{order:12;}
+  #app.notating #nbTup{order:13;}
+  #app.notating .nb-mode{order:14;}
+  #app.notating .nb-tools.nb-tools{padding-top:8px;padding-bottom:6px;gap:6px 6px;}
+  #app.notating .pk-wrap,#app.notating .fb-wrap{padding-bottom:6px;}
+  /* the bottom bar */
+  #app.notating .nb-foot{display:flex;align-items:center;gap:8px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-top:1px solid var(--border);}
+  #app.notating .nb-foot .nb-play{margin-left:auto;width:42px;height:40px;}
+  #app.notating .nb-foot .nb-undo{width:42px;height:40px;padding:0;justify-content:center;}
+  #app.notating .nb-foot .nb-voices span{display:inline;}
+  #app.notating #nbInsRest,#app.notating #nbTup{height:36px;padding:0 9px;font-size:11.5px;letter-spacing:0;}
+  #app.notating .nb-mode{min-width:0;flex:0 1 auto;margin-left:auto;}
+  #app.notating .nb-mode .ml{display:none;}
+  #app.notating .nb-mode .ms{display:inline;}
+  #app.notating .nb-mode button{padding:0 7px;}
+  #app.notating .oct-dial .od-end{display:none;}
+  #app.notating .oct-dial{padding:0 5px;}
+  #app.notating .nb-mode button{flex:1 1 0;min-width:0;}
+  /* the bottom bar is the bottom of the screen: the status line steps aside while notating */
+  #app.notating #statusbar{display:none;}
+}
 @media (max-width:379.98px){
   .nb-voices span{display:none;}
   /* the smallest iPhones: everything still fits on its row */
@@ -1317,6 +1348,13 @@ body,body *{font-size-adjust:.6 !important;}
   #app.notating #btnNotate{padding:0 12px;font-size:13px;gap:6px;}
   #app.notating #nbInsRest,#app.notating #nbTup{padding:0 7px;font-size:11px;letter-spacing:-.3px;}
   #app.notating #nbDel{width:32px;}
+  #app.notating .nb-foot .nb-voices span{display:none;}
+  #app.notating .nb-foot{gap:6px;}
+  #app:not(.notating) .nb-tools{gap:5px;}
+  #app:not(.notating) #btnNotate{padding:0 12px;gap:6px;}
+  #app:not(.notating) .nb-play,#app:not(.notating) .nb-undo{width:40px;}
+  #app.notating #nbInsRest,#app.notating #nbTup{padding:0 6px;font-size:10.5px;letter-spacing:-.4px;}
+  #app.notating .nb-mode button{padding:0 3px;font-size:10px;letter-spacing:-.3px;}
 }
 /* iPad: when the sidebar leaves too little room, the notation tools wrap onto a second line
    instead of running under Undo and off the screen */
@@ -1755,6 +1793,7 @@ input.so-num:focus{border-color:var(--accent);}
         <button id="nbChord" class="nb-chord" type="button" aria-pressed="false" aria-label="Chord" title="Chord: while pressed, notes you play are added to the note before the cursor (tap Tab)"></button>
         <div class="nb-acc" id="nbAcc" role="group" aria-label="Accidentals">
           <div class="acc-col"><button type="button" class="acc-b" data-acc="flat" aria-pressed="false" aria-label="Flat" title="Flat: notes you write are flat (or hold Tab and press a letter)">♭</button><button type="button" class="acc-d" data-dbl="flat" aria-pressed="false" aria-label="Double flat" title="Double flat (Control + Tab + a letter)">𝄫</button></div>
+          <div class="acc-col"><button type="button" class="acc-b" data-acc="natural" aria-pressed="false" aria-label="Natural" title="Natural: notes you write are natural, whatever the key (or hold Control and press a letter)">♮</button></div>
           <div class="acc-col"><button type="button" class="acc-b" data-acc="sharp" aria-pressed="false" aria-label="Sharp" title="Sharp: notes you write are sharp (or hold Shift and press a letter)">♯</button><button type="button" class="acc-d" data-dbl="sharp" aria-pressed="false" aria-label="Double sharp" title="Double sharp (Control + Shift + a letter)">𝄪</button></div>
         </div>
         <span class="spacer"></span>
@@ -1765,8 +1804,8 @@ input.so-num:focus{border-color:var(--accent);}
         <button id="nbDel" class="ib" type="button" aria-label="Delete the note before the cursor" title="Delete the note before the cursor (⌫)"></button>
         <span id="nbOctLab">C4</span>
         <div class="nb-mode" role="radiogroup" aria-label="Enter notes with">
-          <button id="nbKeys" type="button" role="radio" aria-checked="true">Keyboard</button>
-          <button id="nbFrets" type="button" role="radio" aria-checked="false">Fretboard</button>
+          <button id="nbKeys" type="button" role="radio" aria-checked="true" aria-label="Keyboard"><span class="ml">Keyboard</span><span class="ms">Keys</span></button>
+          <button id="nbFrets" type="button" role="radio" aria-checked="false" aria-label="Fretboard"><span class="ml">Fretboard</span><span class="ms">Frets</span></button>
         </div>
         </div>
         <button id="nbPlay" class="nb-play" type="button" aria-label="Play" title="Play / pause (⌘↵)"></button>
@@ -1780,6 +1819,7 @@ input.so-num:focus{border-color:var(--accent);}
         <div id="fbView"><div id="fbNeck"></div></div>
         <button id="fbDown" class="pk-oct" type="button" aria-label="Down the neck" title="Down the neck (→ or ↓)"><span class="pk-oi"></span><span class="pk-ol" id="fbPos">fret 1</span></button>
       </div>
+      <div id="nbFoot" class="nb-foot" aria-label="Notate, voice and playback"></div>
     </div>
 
     <div id="stylefoot">
@@ -5006,18 +5046,18 @@ function pianoKey(semi){
   /* with ♭ or ♯ pressed, a white key is written with that accidental */
   const W={0:"C",2:"D",4:"E",5:"F",7:"G",9:"A",11:"B",12:"C"};
   if(ACC.mode&&W[semi]){const P=notatePiece();if(!P)return;const L=W[semi],oct=prefs.pianoOct+(semi===12?1:0),m=accMode();
-    const alt=m==="dsharp"?2:m==="dflat"?-2:m==="sharp"?1:-1;enterSpelled(P,{letter:L,oct,alt},12*(oct+1)+PC[L]+alt);return;}
+    const alt=m==="dsharp"?2:m==="dflat"?-2:m==="sharp"?1:m==="natural"?0:-1;enterSpelled(P,{letter:L,oct,alt},12*(oct+1)+PC[L]+alt);return;}
   enterMidi(12*(prefs.pianoOct+1)+semi);
 }
 /* the ♭ ♯ buttons: one stays down (sticky) and goes on every note written; the small toggles beneath make it double */
 const ACC={mode:null,dbl:{flat:false,sharp:false}};
-const accMode=()=>ACC.mode?(ACC.dbl[ACC.mode]?"d":"")+ACC.mode:null;
+const accMode=()=>ACC.mode==="natural"?"natural":ACC.mode?(ACC.dbl[ACC.mode]?"d":"")+ACC.mode:null;
 /* the signs, drawn from the score's own glyphs (so they look the same on every device) */
-const ACC_SVG={flat:["accidentals.flat","-1.2 -15 7.6 19"],sharp:["accidentals.sharp","-0.6 -12.4 9.2 24.8"],dflat:["accidentals.dblflat","-1.2 -15 11.6 19"],dsharp:["accidentals.dblsharp","-1 -5 9.8 10"]};
+const ACC_SVG={flat:["accidentals.flat","-1.2 -15 7.6 19"],sharp:["accidentals.sharp","-0.6 -12.4 9.2 24.8"],dflat:["accidentals.dblflat","-1.2 -15 11.6 19"],dsharp:["accidentals.dblsharp","-1 -5 9.8 10"],natural:["accidentals.nat","-1.2 -12.4 7.6 24.8"]};
 const accSvg=k=>`<svg viewBox="${ACC_SVG[k][1]}" fill="currentColor" aria-hidden="true"><path d="${GLYPH[ACC_SVG[k][0]]}"/></svg>`;
 function syncAccUI(){
   document.querySelectorAll("#nbAcc [data-acc]").forEach(b=>{const on=ACC.mode===b.dataset.acc;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);
-    b.innerHTML=accSvg(b.dataset.acc==="flat"?(ACC.dbl.flat?"dflat":"flat"):(ACC.dbl.sharp?"dsharp":"sharp"));});
+    b.innerHTML=accSvg(b.dataset.acc==="natural"?"natural":b.dataset.acc==="flat"?(ACC.dbl.flat?"dflat":"flat"):(ACC.dbl.sharp?"dsharp":"sharp"));});
   document.querySelectorAll("#nbAcc [data-dbl]").forEach(b=>{const on=ACC.dbl[b.dataset.dbl];b.classList.toggle("on",on);b.setAttribute("aria-pressed",on);
     b.innerHTML=accSvg(b.dataset.dbl==="flat"?"dflat":"dsharp");});
 }
@@ -5028,7 +5068,7 @@ function pressAcc(kind,dbl){
   /* outside Notate, with notes selected: the accidental goes on them (or comes off, back to the key) */
   if(!NT.on&&SEL.ev>=0&&(dbl?ACC.dbl[kind]:ACC.mode===kind)){
     const n=activeNote(),P=n&&parsePiece(n.content);if(!P||P.err)return;
-    const want=(kind==="flat"?-1:1)*(ACC.dbl[kind]?2:1),ev=P.ev.slice();let all=true,any=false;
+    const want=kind==="natural"?0:(kind==="flat"?-1:1)*(ACC.dbl[kind]?2:1),ev=P.ev.slice();let all=true,any=false;
     const units=selSet();
     units.forEach(k=>{const x=uGet(ev,k);if(!x)return;const ns=x.k==="n"?[x]:x.k==="c"?x.notes:[];ns.forEach(q=>{any=true;if(q.alt!==want)all=false;});});
     if(!any){toast("Accidentals go on notes",{icon:IC.info,dur:1600});return;}
@@ -5357,9 +5397,19 @@ function onScoreTap(e){
   drawCaret(P);sfx("tick");
 }
 /* ---- turning notation on and off ---- */
+/* iPhone, while notating: Notate · Voice · Play · Undo sit at the very bottom, under the keys,
+   in the same bar as outside Notate, so the rows above the keys hold only the writing tools */
+const PHONE_MQ=matchMedia("(max-width:639.98px)");
+function placeNbFoot(){
+  const foot=$("nbFoot"),tools=document.querySelector("#notebar .nb-tools");if(!foot||!tools)return;
+  const ids=["btnNotate","nbVoices","nbPlay","btnUndo"],els=ids.map(i=>$(i));
+  if(PHONE_MQ.matches&&NT.on){if(els[0].parentNode!==foot)foot.append(...els);}
+  else if(els[0].parentNode!==tools){tools.prepend(els[0],els[1]);tools.append(els[2],els[3]);}
+}
+PHONE_MQ.addEventListener?.("change",()=>placeNbFoot());
 function setNotate(on){
   NT.on=!!on&&!!activeNote();
-  app.classList.toggle("notating",NT.on);
+  app.classList.toggle("notating",NT.on);placeNbFoot();
   ART.down.clear();NT.picked=false;SEL.ev=-1;GR.on=false;TUP.on=false;DYN.pend=null;ACC.mode=null;if(typeof syncAccUI==="function"&&$("nbAcc"))syncAccUI();if(typeof syncTupBtn==="function")syncTupBtn();
   if(SP.on)stopSpanPick();
   if(typeof setChord==="function")setChord(false);
