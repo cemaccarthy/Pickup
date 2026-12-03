@@ -1,4 +1,4 @@
-# Pickup · v2.6
+# Pickup · v2.7
 
 Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 36 themes (Neuro-Chroma Light and Dark among them), 24 typefaces (monospaced, sans serif, rounded and serif, Comfortaa among them), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
@@ -19,6 +19,7 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
 - **Rest length** works the same way for rests. **Insert rest** writes one at the cursor.
 - **Tap the staff** to move the cursor, or use ← and → on a keyboard. The blinking line shows where the next note goes.
 - **Chord** (the stacked-notes button next to Tuplet): while it's pressed in, each note you play is added to the note before the cursor as a chord. The chord keeps that note's length, whatever note length is selected. When it's not pressed, notes go in one after another. The Chord button is plain grey (light grey in light themes), and looks pressed in while it's on.
+- **♭ and ♯** sit next to the Chord button. Press one and every note you write (letter keys, the piano or the fretboard) is flat or sharp until you press it again. The small **𝄫** and **𝄪** toggles beneath them make it a double flat or double sharp. They let go when you leave Notate. Outside Notate, tap a note and then ♭ or ♯ to change that note (press again to go back to the key's own accidental).
 - **Keyboard shortcuts while notating**:
 
   | Key | What it does |
@@ -29,6 +30,8 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
   | **Tab** (tapped on its own) | Chord on / off |
   | **⌘Z** / **⌘⇧Z** | Undo / redo |
   | **Control** + **A**–**G** | Writes the note natural, whatever the key signature says |
+  | **Control** + **Shift** + letter | Writes the note double sharp |
+  | **Control** + **Tab** (held) + letter | Writes the note double flat |
   | **X** (held) + **1**–**3** | Switches to voice 1, 2 or 3. With notes selected, moves them to that voice |
   | **R** | Inserts a rest |
   | **1**–**7** | Note length: semibreve, minim, crotchet, quaver, semiquaver, demisemiquaver, hemidemisemiquaver |
@@ -114,6 +117,7 @@ Tap a bar line on the score for its menu:
   4. Tap a ▼. New empty measures go in at that bar line, or that many measures are removed from its left or right side.
 
   Notes written into an empty measure fill it up, so the music after it doesn't move.
+- **Ending from measure n**: **None**, **1st** or **2nd**. A 1st ending puts a bracket marked 1 over the measure after the bar line; a 2nd ending marks the measure played instead on the way through again. Pickup adds the repeat-end bar before a 2nd ending, and a double bar after it so its bracket closes after one measure. Playback takes the 1st ending the first time and the 2nd the second time.
 
 ## Styling: beams
 The palette button, just left of Add/Remove Internal Measures in the score bar, opens the styling screen. Only the score, the list of pieces and the title stay on screen.
@@ -134,7 +138,7 @@ The palette button, just left of Add/Remove Internal Measures in the score bar, 
 - **Dynamics and hairpins apply to every voice**: a dynamic, crescendo or diminuendo written in voice 1, 2 or 3 sets the loudness of all the voices from that point. A hairpin swells or fades toward the next dynamic (or one big step if there isn't one). If two voices have a dynamic at the same moment, voice 1's wins.
 - **Changing a dynamic**: tap it on the score (the *mf*, *ff* and so on) for a menu that changes it to another dynamic or deletes it.
 - **Hairpins**: the Dynamics menu also has **Crescendo** (<) and **Diminuendo** (>). Press one, tap the note it starts on, then the note it ends on. **Cancel** or Esc stops.
-- **Slur** works the same way: press it, tap the first note, then the last.
+- **Slur** works the same way: press it, tap the first note, then the last. The banner above the score says which step you're on: **1 · Tap the first note** (in the theme colour), then **2 · Now tap the last note** (in green).
 - **Moving one**: tap a hairpin or a slur on the score. Its menu has **‹ ›** for the **Start** and **‹ ›** for the **End**, each moving one note at a time, plus **Remove**.
 - **Tie**:
   - While notating, it ties the note before the cursor to a new note of the same pitch, in the chosen length. Press it again straight away to take the tie off.
@@ -183,7 +187,7 @@ The tablature is six-string guitar tab for every sound. `%%instrument chorus-gui
 ## Articulations
 **Grace note** is at the start of the bar. While notating, press it and the notes you play become grace notes before the next note. Outside Notate, tap a note and then Grace note to turn it into one. Tap a grace note and press it again to turn it back.
 
-The bar under the player has staccato, staccatissimo, tenuto, accent, marcato and fermata. It also has these guitar ones: downstroke, upstroke, hammer-on, pull-off, slide, bend, vibrato, harmonic, palm mute and let ring.
+The bar under the player has staccato, staccatissimo, tenuto, accent, marcato, fermata and trill (**I** on a keyboard). It also has these guitar ones: downstroke, upstroke, hammer-on, pull-off, slide, bend, vibrato, harmonic, palm mute and let ring.
 
 - **While notating**, a pressed articulation stays down and goes on every note you enter. Leaving Notate lets them all up. Tapping an earlier note also lets them up, and anything you press after that goes on that note.
 - **Outside Notate**, tap a note on the score, then tap an articulation to add it. Tap it again to take it off.
@@ -198,6 +202,7 @@ The bar under the player has staccato, staccatissimo, tenuto, accent, marcato an
   - Staccato and staccatissimo are shorter, and tenuto is held.
   - Accent and marcato are louder, and a fermata holds the note.
   - Hammer-on and pull-off are softer and connected, with no pick attack.
+  - A trill is drawn as *tr* above the note.
   - A slide comes up from a tone below, a bend rises a whole tone, and vibrato wavers.
   - A harmonic sounds an octave up and pure.
   - Palm mute is short and dark, and let ring rings on.
@@ -219,6 +224,8 @@ Chord symbols (such as "G" or "D7" above the staff) are shown but never played: 
 - Swipe the articulation bar sideways to see the rest of the articulations.
 - While you notate, the player and the score bar step aside so the music has more room.
 - **Play / pause** is at the bottom of the screen, next to the voice buttons, whether or not you're notating. **Undo** is there too, as an arrow.
+- Starting **voice 2 or 3** in an empty voice begins it at the start of the piece, so the first note lines up with beat one.
+- The notation bar fits in three rows on every iPhone, the iPhone SE included; ♭ and ♯ sit beside the octave dial.
 - **Press and hold** a note to add it to the selection (or take it out again). It's the touch version of Shift-tapping.
 
 ## Layout
@@ -228,7 +235,7 @@ Pickup lays out the bars itself. A note that crosses a bar line is split and tie
 
 ## Tuning
 - **Choosing a tuning** plays its six open strings, lowest first, a quarter of a second apart, on the instrument you've picked.
-- **Under the title**, the score shows the tuning (for example "Tuning: Drop D (D A D G B E)") whenever it isn't standard, plus the capo if there is one. Settings → Score → **Show the sound on the score** adds the instrument there too. Both appear in PDFs.
+- **Under the title**, the score shows the tuning (for example "Tuning: Drop D (D A D G B E)") whenever it isn't standard, plus the capo if there is one. When a tuning's name is its notes, such as DADGAD, it shows just "Tuning: DADGAD". Turn the line off with Settings → Score → **Show the tuning under the title**. Settings → Score → **Show the sound on the score** adds the instrument there too. Both appear in PDFs.
 
 The tablature uses full string spacing, and its fret numbers are as tall as the space between strings. The numbers are larger and easy to read, and the stacked numbers of a chord never touch.
 
