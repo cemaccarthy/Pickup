@@ -1,4 +1,4 @@
-# Pickup · v2.8
+# Pickup · v2.9
 
 Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 36 themes (Neuro-Chroma Light and Dark among them), 24 typefaces (monospaced, sans serif, rounded and serif, Comfortaa among them), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
@@ -27,7 +27,7 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
   | **A**–**G** | Writes that note in the key, in the piano's octave |
   | **Shift**+letter | Writes the note sharp |
   | **Tab** (held) + letter | Writes the note flat |
-  | **Tab** (tapped on its own) | Chord on / off |
+  | **Tab** (tapped on its own) | Chord on / off. It changes only when Tab is released, and only if no letter was played with it, so holding Tab for a flat never touches Chord |
   | **⌘Z** / **⌘⇧Z** | Undo / redo |
   | **Control** + **A**–**G** | Writes the note natural, whatever the key signature says |
   | **Control** + **Shift** + letter | Writes the note double sharp |
@@ -127,6 +127,8 @@ The palette button, just left of Add/Remove Internal Measures in the score bar, 
 1. Choose **Join beams** or **Split beams**.
 2. Tap a quaver (or shorter note).
 3. Choose a direction: **Left**, **Right** or **Both**. Pickup joins or splits that note's beam on that side.
+
+Two notes with a single rest between them (a quaver rest or shorter) can be joined too: the beam runs straight over the rest.
 
 **← →** move the highlight to the note before or after. **Voice** (bottom left) chooses whose notes you're tapping; holding **X** and pressing **1**–**3** does the same. **Done** (bottom right), or **Return**, brings everything back.
 

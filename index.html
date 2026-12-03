@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v2.8
+  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v2.9
   ─────────────────────────────────────────────────────────────
   Built on the codeABC skeleton: the same themes, typefaces, settings, PDF export and GitHub sync
   (up to three repositories). One view only: the score, with tablature in the tuning you choose.
@@ -1601,7 +1601,7 @@ input.so-num:focus{border-color:var(--accent);}
 <div id="app" data-mode="score" class="sb-closed">
   <aside id="sidebar" aria-label="Tunes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v2.8">v2.8</span></div>
+      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v2.9">v2.9</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1958,7 +1958,7 @@ input.so-num:focus{border-color:var(--accent);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all tunes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">Pickup v2.8 · tunes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">Pickup v2.9 · tunes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -2322,7 +2322,7 @@ function scopeNotes(){
    copy in IndexedDB so it opens instantly and works offline; changes are committed back in
    batches (one commit per pause), and edits made elsewhere are merged in on every sync. */
 const GH_KEY="pickup.github",GH_SESSION="pickup.session",LEGACY_KEY="pickup.legacy";
-const APP_VERSION="v2.8";
+const APP_VERSION="v2.9";
 let ghCfg=(()=>{try{return{auto:true,delay:4,...JSON.parse(localStorage.getItem(GH_KEY)||"{}")};}catch(e){return{auto:true,delay:4};}})();
 const GH={db:null,linked:false,base:{},dirs:[],files:{},head:null,tree:null,pendingAssets:[],assets:new Map(),
   syncing:false,again:false,timer:null,online:true,error:"",lastSync:0,saveT:null};
@@ -4929,7 +4929,7 @@ function writeVoice(P,ev,vnum,mchg,kchg,N,ovl){
   const preOf=x=>!x?"":vnum===2?x.replace(TXT_ARTS,'"_$2"'):x;
   const item=(x,t)=>{const L=lenText(t,unit);
     if(x.k==="n")return accText(x)+pitchText(x)+L;if(x.k==="c")return "["+x.notes.map(q=>accText(q)+pitchText(q)).join("")+"]"+L;if(x.k==="s")return "x"+L;return "z"+L;};
-  ev.forEach(e=>{
+  ev.forEach((e,ei)=>{
     if(e.k==="g"){grace+="{"+e.notes.map(g=>graceAcc(g)+pitchText(g)).join("")+"}";return;}
     if(e.k==="t"){
       /* a tuplet stays in one bar: if it doesn't fit, the rest of the bar is left empty */
@@ -4942,6 +4942,9 @@ function writeVoice(P,ev,vnum,mchg,kchg,N,ovl){
       while(pos>=cap()){const over=pos-cap();endBar();pos=over;}
       return;}
     let rem=e.t,first=true;
+    /* a single rest (shorter than a crotchet) between two notes whose beam is joined across it: written
+       touching them, so abcjs draws the beam straight through the rest */
+    const nx=ev[ei+1],bridge=e.k==="r"&&e.t<32&&prevShort&&!!nx&&(nx.k==="n"||nx.k==="c")&&nx.t<32&&(prevJR||/!beam-l!/.test(nx.pre||""))&&pos>0&&pos+e.t<cap();
     while(rem>0){
       const take=Math.min(rem,cap()-pos);
       const parts=e.k==="s"?[take]:splitTicks(take);
@@ -4950,16 +4953,18 @@ function writeVoice(P,ev,vnum,mchg,kchg,N,ovl){
         {const before=cur.length;keyCheck();if(cur.length!==before)prevShort=false;}
         /* beams follow the beat, unless a note says to join or split them */
         const jL=first&&(/!beam-l!/.test(e.pre||"")||prevJR),sL=first&&(/!split-l!/.test(e.pre||"")||prevSR);
-        const join=short&&prevShort&&pos>0&&!grace&&!sL&&(jL||bt===prevBeat);
+        const br=bridge&&parts.length===1&&take===rem;
+        const join=(short||br)&&prevShort&&pos>0&&!grace&&!sL&&(jL||bt===prevBeat||br);
         cur+=join?"":" ";
         if(first){cur+=preOf(e.pre)+grace;grace="";}
         cur+=item(e,t);
         const more=pi<parts.length-1||rem-take>0;
         if((e.k==="n"||e.k==="c")&&(more||(e.tie&&rem-take<=0&&pi===parts.length-1)))cur+="-";
         if(e.sl&&!more)cur+=")".repeat(e.sl);
-        prevShort=short;prevBeat=bt;pos+=t;
+        prevShort=short||br;prevBeat=bt;pos+=t;
         prevJR=pi===parts.length-1&&rem-take<=0&&/!beam-r!/.test(e.pre||"");prevSR=pi===parts.length-1&&rem-take<=0&&/!split-r!/.test(e.pre||"");
         if(!(pi===parts.length-1&&rem-take<=0))prevJR=prevSR=false;
+        if(br)prevJR=true;
         first=false;
       });
       rem-=take;
@@ -5161,15 +5166,21 @@ function deleteBefore(){
   ev.splice(cur-1,1);
   commitMusic(P,ev,cur-1);sfx("tap");
 }
-const KB={tab:false,used:false};
+const KB={tab:false,used:false,tabPend:null};
+/* Tab and a letter: held together, or the letter a moment after Tab is let go, the letter wins and Chord stays as it was */
+const tabDown=e=>{e.preventDefault();if(!KB.tab){KB.tab=true;KB.tabUsed=false;}};
+const tabHeld=()=>{if(KB.tabPend){clearTimeout(KB.tabPend);KB.tabPend=null;return true;}if(KB.tab){KB.tabUsed=true;return true;}return false;};
 document.addEventListener("keyup",e=>{
   /* Tab tapped on its own toggles Chord; held with a letter it makes the note flat */
-  if(e.key==="Tab"){if(KB.tab&&!KB.tabUsed&&NT.on){setChord(!NT.chord);sfx("toggle");toast(NT.chord?"Chord on":"Chord off",{icon:IC.music,dur:900});}KB.tab=false;}
+  /* Chord only changes once Tab is released, and only if no letter was played with it */
+  if(e.key==="Tab"){if(KB.tab&&!KB.tabUsed&&NT.on){clearTimeout(KB.tabPend);
+      KB.tabPend=setTimeout(()=>{KB.tabPend=null;if(!NT.on)return;setChord(!NT.chord);sfx("toggle");toast(NT.chord?"Chord on":"Chord off",{icon:IC.music,dur:900});},180);}
+    KB.tab=false;}
   if(e.code==="KeyZ")KB.z=false;
   /* X tapped on its own is palm mute; held with 1–3 it chooses the voice */
   if(e.code==="KeyX"){if(KB.x&&!KB.xUsed&&!STY.on&&(NT.on||SEL.ev>=0)){const a=ARTICS.find(x=>x.id==="pm");if(a)pressArt(a);}KB.x=false;}
 });
-window.addEventListener("blur",()=>{KB.tab=false;KB.z=false;KB.x=false;});
+window.addEventListener("blur",()=>{KB.tab=false;clearTimeout(KB.tabPend);KB.tabPend=null;KB.z=false;KB.x=false;});
 /* the arrow keys move the cursor note by note; on an earlier note, new notes build a chord */
 function moveCursor(d){
   NT.fresh=true;NT.tapEv=null;
@@ -6846,10 +6857,16 @@ function applyBeam(dir){
   if(e.t>=32){toast("Only quavers and shorter notes have beams",{icon:IC.warn,dur:2000});sfx("error");return;}
   const join=STY.mode==="join",sides=dir==="b"?["l","r"]:[dir];
   const strip=(pre,side)=>String(pre||"").split("!beam-"+side+"!").join("").split("!split-"+side+"!").join("");
-  const ev=P.ev.slice();let pre=e.pre||"";
+  const ev=P.ev.slice();let pre=e.pre||"",warn=null;
   sides.forEach(sd=>{pre=strip(pre,sd)+BEAM_TOK[join?"join":"split"][sd];
     /* the neighbour's opposite side mustn't say otherwise */
-    const ni=sd==="l"?SEL.ev-1:SEL.ev+1,nb=ev[ni];if(nb&&(nb.k==="n"||nb.k==="c"))ev[ni]={...nb,pre:strip(nb.pre,sd==="l"?"r":"l")};});
+    let ni=sd==="l"?SEL.ev-1:SEL.ev+1,nb=ev[ni];
+    /* across a single rest: joined to the note on its far side */
+    if(nb&&nb.k==="r"){const fi=sd==="l"?ni-1:ni+1,far=ev[fi];if(far&&(far.k==="n"||far.k==="c")){
+      if(join&&(nb.t>=32||far.t>=32)){warn=nb.t>=32?"Beams can join across a quaver rest or shorter":"Only quavers and shorter notes have beams";}
+      ni=fi;nb=far;}}
+    if(nb&&(nb.k==="n"||nb.k==="c"))ev[ni]={...nb,pre:strip(nb.pre,sd==="l"?"r":"l")};});
+  if(warn){toast(warn,{icon:IC.warn,dur:2200});sfx("error");return;}
   ev[SEL.ev]={...e,pre};
   const keep=SEL.ev;editPiece(null,()=>ev);SEL.ev=keep;requestAnimationFrame(()=>selectEvent(keep));
   sfx("tick");toast(`${join?"Joined":"Split"} ${dir==="b"?"on both sides":dir==="l"?"to the left":"to the right"}`,{kind:"ok",icon:IC.check,dur:1200});
@@ -8304,7 +8321,7 @@ function flushSave(){if(saveT){clearTimeout(saveT);saveT=null;persist();}}
 function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} tunes · ${folders.length} folders · ${kb} KB`;
-  $("setStats").textContent=`Pickup v2.8 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
+  $("setStats").textContent=`Pickup v2.9 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
 }
 function updateCounts(){
   const n=activeNote();
@@ -9466,13 +9483,13 @@ function wire(){
         if(e.code==="KeyZ"&&!mod){e.preventDefault();KB.z=true;KB.zUsed=false;return;}
         if(mod&&(e.key==="ArrowLeft"||e.key==="ArrowRight")){e.preventDefault();pianoOctave(e.key==="ArrowLeft"?-1:1);return;}
         /* Control + a letter A–G writes the note natural, whatever the key signature says */
-        if(e.key==="Tab"&&mod){e.preventDefault();if(!e.repeat){KB.tab=true;KB.tabUsed=false;}return;}
+        if(e.key==="Tab"&&mod){tabDown(e);return;}
         if(e.ctrlKey&&!e.metaKey){const cm=(e.code||"").match(/^Key([A-G])$/);if(cm){e.preventDefault();if(!e.repeat){
-          const m=e.shiftKey?"dsharp":KB.tab?"dflat":"natural";if(KB.tab)KB.tabUsed=true;enterLetter(cm[1],m);KB.used=true;}return;}}
+          const m=e.shiftKey?"dsharp":tabHeld()?"dflat":"natural";enterLetter(cm[1],m);KB.used=true;}return;}}
         if(!mod){
           if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();if(curPop)closePop();if(t&&t.blur&&t!==document.body)t.blur();moveCursor(e.key==="ArrowLeft"?-1:1);return;}
-          if(e.key==="Tab"){e.preventDefault();if(!e.repeat){KB.tab=true;KB.tabUsed=false;}return;}
-          {const cm=(e.code||"").match(/^Key([A-G])$/);if(cm&&!e.repeat){e.preventDefault();if(KB.tab)KB.tabUsed=true;enterLetter(cm[1],e.shiftKey?"sharp":KB.tab?"flat":null);KB.used=true;return;}}
+          if(e.key==="Tab"){tabDown(e);return;}
+          {const cm=(e.code||"").match(/^Key([A-G])$/);if(cm&&!e.repeat){e.preventDefault();const fl=tabHeld();enterLetter(cm[1],e.shiftKey?"sharp":fl?"flat":null);KB.used=true;return;}}
           if(e.code==="KeyR"&&!e.repeat){e.preventDefault();insertRest();return;}
           {const a=!e.repeat&&artForKey(e);if(a){e.preventDefault();if(a==="grace")pressGrace();else pressArt(a);return;}}
           if(e.key==="Backspace"){e.preventDefault();deleteBefore();return;}
