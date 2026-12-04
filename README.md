@@ -1,4 +1,4 @@
-# Pickup · v2.9
+# Pickup · v3.0
 
 Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 36 themes (Neuro-Chroma Light and Dark among them), 24 typefaces (monospaced, sans serif, rounded and serif, Comfortaa among them), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
@@ -139,7 +139,7 @@ Two notes with a single rest between them (a quaver rest or shorter) can be join
   - Outside Notate, tap a note, then a dynamic. Choose the same one again to take it off.
   - While notating, the dynamic goes on the next note you write. If you've tapped an earlier note, it goes on that note.
 - **Where dynamics go**: every dynamic and hairpin, whichever voice it's written in, sits on one line between the staff and the tablature, just below the lowest note. Two that would touch get a second row, and the tab moves down to make room.
-- **Dynamics and hairpins apply to every voice**: a dynamic, crescendo or diminuendo written in voice 1, 2 or 3 sets the loudness of all the voices from that point. A hairpin swells or fades toward the next dynamic (or one big step if there isn't one). If two voices have a dynamic at the same moment, voice 1's wins.
+- **Dynamics and hairpins apply to every voice**: a dynamic, crescendo or diminuendo written in voice 1, 2 or 3 sets the loudness of all the voices from that point. One marking is enough: there's no need to write the same dynamic again in the other voices. Each voice keeps its own accents and beat emphasis on top. A hairpin swells or fades toward the next dynamic (or one big step if there isn't one). If two voices have a dynamic at the same moment, voice 1's wins.
 - **Changing a dynamic**: tap it on the score (the *mf*, *ff* and so on) for a menu that changes it to another dynamic or deletes it.
 - **Hairpins**: the Dynamics menu also has **Crescendo** (<) and **Diminuendo** (>). Press one, tap the note it starts on, then the note it ends on. **Cancel** or Esc stops.
 - **Slur** works the same way: press it, tap the first note, then the last. The banner above the score says which step you're on: **1 · Tap the first note** (in the theme colour), then **2 · Now tap the last note** (in green).
@@ -211,6 +211,7 @@ The bar under the player has staccato, staccatissimo, tenuto, accent, marcato, f
   - A harmonic sounds an octave up and pure.
   - Palm mute is short and dark, and let ring rings on.
   - Downstroke is a little stronger and upstroke a little lighter.
+- **Two voices on one staff**: the upper voice's articulations go above its stems and beams, and the lower voice's below its own, clear of the beam even where it slopes, so an accent never lands between a notehead and its beam.
 - In voice 2, the guitar markings (H, P, P.M. and so on) go below the staff.
 
 ## Playback

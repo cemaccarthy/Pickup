@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v2.9
+  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v3.0
   ─────────────────────────────────────────────────────────────
   Built on the codeABC skeleton: the same themes, typefaces, settings, PDF export and GitHub sync
   (up to three repositories). One view only: the score, with tablature in the tuning you choose.
@@ -1601,7 +1601,7 @@ input.so-num:focus{border-color:var(--accent);}
 <div id="app" data-mode="score" class="sb-closed">
   <aside id="sidebar" aria-label="Tunes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v2.9">v2.9</span></div>
+      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v3.0">v3.0</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1958,7 +1958,7 @@ input.so-num:focus{border-color:var(--accent);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all tunes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">Pickup v2.9 · tunes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">Pickup v3.0 · tunes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -2322,7 +2322,7 @@ function scopeNotes(){
    copy in IndexedDB so it opens instantly and works offline; changes are committed back in
    batches (one commit per pause), and edits made elsewhere are merged in on every sync. */
 const GH_KEY="pickup.github",GH_SESSION="pickup.session",LEGACY_KEY="pickup.legacy";
-const APP_VERSION="v2.9";
+const APP_VERSION="v3.0";
 let ghCfg=(()=>{try{return{auto:true,delay:4,...JSON.parse(localStorage.getItem(GH_KEY)||"{}")};}catch(e){return{auto:true,delay:4};}})();
 const GH={db:null,linked:false,base:{},dirs:[],files:{},head:null,tree:null,pendingAssets:[],assets:new Map(),
   syncing:false,again:false,timer:null,online:true,error:"",lastSync:0,saveT:null};
@@ -4191,9 +4191,12 @@ function fixArticulations(root){
       const sn=nums(stemEl.getAttribute("d")),sx=sn[0],sy=[sn[1],sn[3]];
       const hc=(H.y0+H.y1)/2,up=hc-Math.min(...sy)>Math.max(...sy)-hc;   /* the stem runs further on its own side, chords included */
       let tip=up?Math.min(...sy):Math.max(...sy);
-      for(const bm of beams){if(sx<bm.x0-1||sx>bm.x1+1)continue;const r=bm.at(sx);if(!r)continue;
-        if(up&&r[1]<=hc&&Math.abs(r[1]-tip)<14)tip=Math.min(tip,r[0]);
-        if(!up&&r[0]>=hc&&Math.abs(r[0]-tip)<14)tip=Math.max(tip,r[1]);}
+      /* the beam is measured across the mark's whole width (it slopes), not just at the stem */
+      for(const bm of beams){if(sx<bm.x0-1||sx>bm.x1+1)continue;const r0=bm.at(sx);if(!r0)continue;
+        if(up&&!(r0[1]<=hc&&Math.abs(r0[1]-tip)<14))continue;
+        if(!up&&!(r0[0]>=hc&&Math.abs(r0[0]-tip)<14))continue;
+        for(const x of [sx,H.x0-3,H.x1+3,(H.x0+H.x1)/2]){const r=bm.at(clamp(x,bm.x0,bm.x1));if(!r)continue;
+          if(up)tip=Math.min(tip,r[0]);else tip=Math.max(tip,r[1]);}}
       const hcx=(H.x0+H.x1)/2,hw=H.x1-H.x0;
       const decos=[];
       g.querySelectorAll(":scope > path:not([class])").forEach(el=>{
@@ -4201,11 +4204,12 @@ function fixArticulations(root){
         const cx=(b.x0+b.x1)/2;
         if(Math.abs(cx-hcx)>hw*.9)return;                                     /* accidentals, dots, up-flags */
         if(b.y1>H.y0-.5&&b.y0<H.y1+.5)return;                                  /* level with the head */
-        if(b.y1-b.y0>6&&b.x0<=sx+.6&&b.x1>=sx-.6&&b.y0>=Math.min(...sy)-2&&b.y1<=Math.max(...sy)+2)return;   /* a flag */
+        /* a flag: it starts at the stem and runs out to one side (an accent straddles the stem) */
+        if(b.y1-b.y0>6&&(Math.abs(b.x0-sx)<1.5||Math.abs(b.x1-sx)<1.5)&&b.x0<=sx+1.5&&b.x1>=sx-1.5&&b.y0>=Math.min(...sy)-2&&b.y1<=Math.max(...sy)+2)return;
         decos.push({el,b});
       });
       if(!decos.length)return;
-      const pad=2.2;
+      const pad=2.8;
       if(up){
         let limit=Math.min(tip,s.top)-pad;
         decos.sort((a,b)=>b.b.y1-a.b.y1).forEach(d=>{
@@ -7651,7 +7655,19 @@ function buildPerf(){
         if(hp){if(ws>=hp.e-1e-6)return hp.to;return hp.from+(hp.to-hp.from)*(ws-hp.s)/Math.max(1e-6,hp.e-hp.s);}
         return cur;};
       const cache=new Map(),lv=(ws,tr)=>{const key=tr+"|"+ws;if(!cache.has(key))cache.set(key,levelAt(ws,tr));return cache.get(key);};
-      out.forEach(n=>{const g=lv(n.ws,null),o=lv(n.ws,n.tr);if(Math.abs(g-o)>.5)n.v=clamp(Math.round(n.v*g/o),1,127);});
+      /* abcjs carries its loudness from one voice into the next (an overlay voice starts at wherever voice 1
+         ended), so a voice's own level can't be trusted. The tune is heard once more with every dynamic and
+         hairpin blanked out (same length, so each note keeps its place): every voice then sits at abcjs's
+         plain level, with its accents and beat emphasis, and is moved from there to the shared level. */
+      let base=null;
+      try{const blank=ptext.replace(/!(?:pppp|ppp|pp|p|mp|mf|f|ff|fff|ffff|[<>][()]|(?:crescendo|diminuendo)[()])!/g,m=>" ".repeat(m.length));
+        const fv=ABCJS.renderAbc(Array(tuneCountOf(blank)).fill("*"),blank,{})[PB.tune];
+        const ff=fv&&fv.setUpAudio({chordsOff:true});
+        if(ff){base=new Map();(ff.tracks||[]).forEach((track,tr)=>track.forEach(e=>{if(e.cmd==="note"&&Number.isFinite(e.pitch))base.set(tr+":"+e.startChar+":"+e.pitch,e.volume==null?90:e.volume);}));}}catch(e){base=null;}
+      const PLAIN=LV.f;
+      out.forEach(n=>{const g=lv(n.ws,null),b0=base&&base.get(n.tr+":"+n.sc+":"+n.p);
+        if(b0!=null){n.v=clamp(Math.round(b0*g/PLAIN),1,127);return;}
+        const o=lv(n.ws,n.tr);if(Math.abs(g-o)>.5)n.v=clamp(Math.round(n.v*g/o),1,127);});
     }}
   /* swing: move the off-beat of every pair, then the accents and a little looseness */
   const swAt=swingFor(ptext,ta,tb);let swingW=null,swingLabel="";
@@ -8321,7 +8337,7 @@ function flushSave(){if(saveT){clearTimeout(saveT);saveT=null;persist();}}
 function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} tunes · ${folders.length} folders · ${kb} KB`;
-  $("setStats").textContent=`Pickup v2.9 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
+  $("setStats").textContent=`Pickup v3.0 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
 }
 function updateCounts(){
   const n=activeNote();
