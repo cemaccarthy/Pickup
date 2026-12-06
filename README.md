@@ -1,4 +1,4 @@
-# Pickup · v3.4
+# Pickup · v3.5
 
 Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 36 themes (Neuro-Chroma Light and Dark among them), 24 typefaces (monospaced, sans serif, rounded and serif, Comfortaa among them), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
@@ -302,3 +302,8 @@ You can link up to three repositories, each with a name you choose. Pieces are `
 - [abcjs](https://github.com/paulrosen/abcjs) by Paul Rosen and Gregory Dyke, MIT licence.
 - Guitar samples from [tonejs-instruments](https://github.com/Makefully-Studios/tonejs-instruments) (MIT) and GeneralUser GS by S. Christian Collins (licence in `sounds/`).
 - [jsPDF](https://github.com/parallax/jsPDF) and [svg2pdf.js](https://github.com/yWorks/svg2pdf.js), MIT licence.
+
+## If it won't open
+Pickup shows a **Loading Pickup…** screen from the very first moment instead of a blank page. If it takes longer than 5 seconds, a **Reload** link appears; if the app still hasn't started after 8 seconds, a screen explains what went wrong with **Reload** and **Start fresh** buttons. When you open it, Pickup waits at most 4 seconds for GitHub before using the copy saved on your device, so a slow connection no longer leaves the screen stuck; with no connection and no saved copy you get a **Retry** button.
+
+If it still won't open, clear only these apps' saved data rather than everything: Settings → Apps → Safari → Advanced → Website Data, search for **github.io** and delete it. Your files are in GitHub, so only the offline copies and any changes not yet synced are lost.
