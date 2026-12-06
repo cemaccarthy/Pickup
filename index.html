@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v3.1
+  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v3.2
   ─────────────────────────────────────────────────────────────
   Built on the codeABC skeleton: the same themes, typefaces, settings, PDF export and GitHub sync
   (up to three repositories). One view only: the score, with tablature in the tuning you choose.
@@ -1148,6 +1148,14 @@ html[data-theme^="neuro-"] #score .abc-sel .abcjs-notehead[data-pc],html[data-th
 
 /* ---------- Pickup: bar line menu ---------- */
 #popBar{width:340px;}
+#popMeas{width:280px;}
+#score .ms-hl{fill:var(--accent);fill-opacity:.16;stroke:var(--accent);stroke-opacity:.55;stroke-width:1.2;pointer-events:none;}
+.ms-sub{padding:0 12px 8px;font-size:12px;color:var(--muted);}
+.ms-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:0 10px 4px;}
+.ms-b{display:flex;align-items:center;justify-content:center;gap:7px;height:44px;border-radius:11px;border:1px solid var(--accent);background:var(--sel);color:var(--accent);font:inherit;font-size:14px;font-weight:700;cursor:pointer;}
+.ms-b svg{width:17px;height:17px;}
+.ms-b:disabled{opacity:.4;cursor:default;border-color:var(--border);color:var(--muted);background:transparent;}
+.ms-b:not(:disabled):active{transform:scale(.97);}
 .bp-ic{flex:none;min-width:30px;height:24px;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-weight:700;font-size:12px;color:var(--accent);}
 .bp-ic svg{height:22px;width:auto;}
 .bp-styles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:4px;}
@@ -1601,7 +1609,7 @@ input.so-num:focus{border-color:var(--accent);}
 <div id="app" data-mode="score" class="sb-closed">
   <aside id="sidebar" aria-label="Tunes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v3.1">v3.1</span></div>
+      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v3.2">v3.2</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1959,7 +1967,7 @@ input.so-num:focus{border-color:var(--accent);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all tunes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">Pickup v3.1 · tunes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">Pickup v3.2 · tunes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -1976,6 +1984,7 @@ input.so-num:focus{border-color:var(--accent);}
 <div id="popDyn" class="pop" hidden></div>
 <div id="popSpan" class="pop" hidden></div>
 <div id="popBar" class="pop" hidden></div>
+<div id="popMeas" class="pop" hidden></div>
 
 <div id="gate" hidden>
   <div id="gateTitle"></div>
@@ -2062,6 +2071,7 @@ const IC={
   check:I('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
   trash:I('<path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/>'),
   copy:I('<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5.5 14.5V6A1.5 1.5 0 0 1 7 4.5h8.5"/>'),
+  paste:I('<rect x="5" y="4.5" width="14" height="16" rx="2"/><path d="M9 4.5V3.5h6v1"/><rect x="9" y="2.8" width="6" height="3.4" rx="1"/><path d="M9 11h6M9 15h4"/>'),
   sliders:I('<path d="M5 4v6M5 14v6M12 4v2M12 10v10M19 4v10M19 18v2"/><circle cx="5" cy="12" r="2"/><circle cx="12" cy="8" r="2"/><circle cx="19" cy="16" r="2"/>'),
   tab:I('<path d="M3 6.5h18M3 10.5h18M3 14.5h18M3 18.5h18"/><rect x="6.5" y="8" width="4" height="5" rx="1" fill="currentColor" stroke="none"/><rect x="14" y="12" width="4" height="5" rx="1" fill="currentColor" stroke="none"/>'),
   dl:I('<path d="M12 4v11M7.5 11 12 15.5 16.5 11M4.5 19.5h15"/>'),
@@ -2323,7 +2333,7 @@ function scopeNotes(){
    copy in IndexedDB so it opens instantly and works offline; changes are committed back in
    batches (one commit per pause), and edits made elsewhere are merged in on every sync. */
 const GH_KEY="pickup.github",GH_SESSION="pickup.session",LEGACY_KEY="pickup.legacy";
-const APP_VERSION="v3.1";
+const APP_VERSION="v3.2";
 let ghCfg=(()=>{try{return{auto:true,delay:4,...JSON.parse(localStorage.getItem(GH_KEY)||"{}")};}catch(e){return{auto:true,delay:4};}})();
 const GH={db:null,linked:false,base:{},dirs:[],files:{},head:null,tree:null,pendingAssets:[],assets:new Map(),
   syncing:false,again:false,timer:null,online:true,error:"",lastSync:0,saveT:null};
@@ -3417,6 +3427,7 @@ function renderScore(force){
   if(typeof syncMuteUI==="function")syncMuteUI();
   else if(SEL.ev>=0){const keep=selSet();requestAnimationFrame(()=>selectEvent(SEL.ev,keep));}
   if(IM.on)drawSpots();
+  if(MS.set.length)drawMeasSel();
 }
 function showWarnings(ws){
   const box=$("scoreWarn");
@@ -5073,6 +5084,8 @@ function padVoice(P,ev,cur){
   if(NT.padTo==null)return cur;
   const total=ev.reduce((a,x)=>a+x.t,0);
   if(cur===ev.length&&NT.padTo>total){ev.push({k:"s",t:NT.padTo-total,pre:"",r:[]});cur++;}
+  else{const st=ev.slice(0,cur).reduce((a,x)=>a+x.t,0),sp=ev[cur];
+    if(sp&&sp.k==="s"&&NT.padTo>st&&NT.padTo<st+sp.t){ev.splice(cur,1,{...sp,t:NT.padTo-st},{...sp,t:st+sp.t-NT.padTo});cur++;}}
   NT.padTo=null;NT.hint=null;return cur;
 }
 function insertEvent(e){
@@ -5421,7 +5434,7 @@ function onScoreTap(e){
          on its right half, just after it */
       const before=lp.x<(bestAll.x1+bestAll.x2)/2;
       const tick=tickAt(P.voices[bestAll.voice],bestAll.ev+(before?0:1)),c=cursorForTick(P,tick);
-      NT.cur=c.cur;if(c.pad>0||(before&&!P.ev.length)){NT.padTo=c.pad>0?tick:null;NT.hint={svg,x:before?bestAll.x1-5:bestAll.x2+4};}
+      NT.cur=c.cur;if(c.pad>0||c.mid||(before&&!P.ev.length)){NT.padTo=c.pad>0||c.mid?tick:null;NT.hint={svg,x:before?bestAll.x1-5:bestAll.x2+4};}
       NT.picked=NT.cur<P.ev.length;ART.down.clear();GR.on=false;TUP.on=false;syncArtBar();syncTupBtn();NT.fresh=true;NT.tapEv=null;
       drawCaret(P);sfx("tick");return;}}
   const here=els.filter(x=>x.svg===svg);
@@ -5462,6 +5475,7 @@ function setNotate(on){
   app.classList.toggle("notating",NT.on);placeNbFoot();
   ART.down.clear();NT.picked=false;SEL.ev=-1;GR.on=false;TUP.on=false;DYN.pend=null;ACC.mode=null;if(typeof syncAccUI==="function"&&$("nbAcc"))syncAccUI();if(typeof syncTupBtn==="function")syncTupBtn();
   if(SP.on)stopSpanPick();
+  if(MS.set.length)clearMeasSel();
   if(typeof setChord==="function")setChord(false);
   const b=$("btnNotate");b.classList.toggle("on",NT.on);b.setAttribute("aria-pressed",NT.on);
   if(NT.on){
@@ -6045,7 +6059,8 @@ function selectTap(e){
   /* the nearest note in any voice; vertically too, so a voice's own note wins */
   const dist=x=>(lp.x<x.x1?x.x1-lp.x:lp.x>x.x2?lp.x-x.x2:0);
   const best=here.length?here.reduce((a,b)=>dist(b)<dist(a)||(dist(b)===dist(a)&&yDist(b,lp,svg)<yDist(a,lp,svg))?b:a):null;
-  if(best&&dist(best)<=14){
+  /* a note is hit near it, up and down too: elsewhere in the measure (the tab included) the tap picks the measure */
+  if(best&&dist(best)<=14&&(STY.on||yDist(best,lp,svg)<=22)){
     const key=STY.on?best.ev:uKey(best.ev,best.it);
     if(e.shiftKey&&!STY.on&&SEL.ev>=0&&best.voice===VC.cur){
       const set=selSet().slice(),k=set.indexOf(key);
@@ -6053,11 +6068,110 @@ function selectTap(e){
       else{if(k<0)set.push(key);selectEvent(key,set);}
       sfx("tick");return;}
     if(best.voice!==VC.cur)setVoice(best.voice,true);selectEvent(key);}
-  else if(!e.shiftKey)selectEvent(-1);
+  else if(!STY.on&&measureTap(e,svg,P,lp)){selectEvent(-1,null,true);}
+  else if(!e.shiftKey){selectEvent(-1);clearMeasSel();}
   if(STY.on)renderStyleBar();
 }
+/* ============================== MEASURES: SELECT, COPY, PASTE ==============================
+   Outside Notate, a tap on a measure (away from its notes) selects it and opens Copy / Paste; each
+   further measure tapped joins the selection (tap one again to take it out). Copy takes every voice
+   of the selected measures, in order; Paste writes them over the measures from the first selected one. */
+const MS={set:[],clip:null,anchor:null};
+const cloneEv=e=>{const o=JSON.parse(JSON.stringify(e));o.r=[];return o;};
+const evLen=ev=>ev.reduce((a,x)=>a+x.t,0);
+/* the music of one voice between two moments, exactly that long: notes crossing the edges are cut to fit */
+function sliceTicks(ev,T0,T1){
+  const out=[];let t=0;
+  for(const e of ev){const s0=t;t+=e.t;
+    if(!e.t){if(s0>=T0&&s0<T1)out.push(cloneEv(e));continue;}
+    if(t<=T0||s0>=T1)continue;
+    if(s0>=T0&&t<=T1){out.push(cloneEv(e));continue;}
+    const len=Math.min(t,T1)-Math.max(s0,T0);
+    if(e.k==="n"||e.k==="c"||e.k==="r"){const o=cloneEv(e);o.t=len;if(t>T1)o.tie=false;if(s0<T0){o.pre="";delete o.sl;}out.push(o);}
+    else out.push({k:"s",t:len,pre:"",r:[]});}
+  const got=evLen(out);if(got<T1-T0)out.push({k:"s",t:T1-T0-got,pre:"",r:[]});
+  return out;
+}
+/* which measure a tap is in: between the bar lines either side of it on that line */
+function measureAt(svg,lp,P){
+  const bars=scoreBars(P).filter(b=>b.svg===svg).map(b=>{const bx=boxIn(svg,[b.nd]);return bx?{b:b.b,x:(bx.x1+bx.x2)/2,last:b.last}:null;}).filter(Boolean).sort((a,c)=>a.x-c.x);
+  const st=boxIn(svg,[...svg.querySelectorAll("g.abcjs-staff")]);if(!st||!bars.length)return -1;
+  if(lp.y<st.y1-24||lp.y>st.y2+12)return -1;
+  const right=bars.find(b=>b.x>lp.x+1);if(!right)return -1;
+  /* counted on the bar lines drawn (empty measures at the end are drawn, though no voice reaches them) */
+  const m=right.b-1;
+  return m>=0?m:-1;
+}
+function measureTap(e,svg,P,lp){
+  const m=measureAt(svg,lp,P);if(m<0)return false;
+  if(e.shiftKey||MS.set.length){const k=MS.set.indexOf(m);if(k>=0){if(MS.set.length>1)MS.set.splice(k,1);}else MS.set.push(m);}
+  else MS.set=[m];
+  drawMeasSel();openMeasPop();sfx("tick");return true;
+}
+/* the selected measures, shaded behind the music (staff and tab) */
+function drawMeasSel(){
+  scoreEl.querySelectorAll(".ms-hl").forEach(x=>x.remove());MS.anchor=null;
+  if(!MS.set.length)return;
+  const n=activeNote();if(!n)return;const P=parsePiece(n.content);if(P.err)return;
+  const bars=scoreBars(P);const on=new Set(MS.set);
+  const svgs=[...new Set(bars.map(b=>b.svg))];
+  svgs.forEach(svg=>{
+    const here=bars.filter(b=>b.svg===svg).map(b=>{const bx=boxIn(svg,[b.nd]);return bx?{b:b.b,x:(bx.x1+bx.x2)/2}:null;}).filter(Boolean).sort((a,c)=>a.x-c.x);
+    const st=boxIn(svg,[...svg.querySelectorAll("g.abcjs-staff")]);if(!st||!here.length)return;
+    here.forEach((r,i)=>{const m=r.b-1;if(!on.has(m))return;
+      const x1=i>0?here[i-1].x:st.x1,x2=r.x;
+      const rc=document.createElementNS("http://www.w3.org/2000/svg","rect");
+      /* top to bottom of the whole system: notes high above the staff and the tab included */
+      const vb=svg.viewBox&&svg.viewBox.baseVal,y1=vb&&vb.height?vb.y+2:st.y1-6,y2=vb&&vb.height?vb.y+vb.height-2:st.y2+6;
+      rc.setAttribute("class","ms-hl");rc.setAttribute("x",(x1+1).toFixed(1));rc.setAttribute("y",y1.toFixed(1));
+      rc.setAttribute("width",Math.max(4,x2-x1-2).toFixed(1));rc.setAttribute("height",(y2-y1).toFixed(1));rc.setAttribute("rx","5");
+      svg.insertBefore(rc,svg.firstChild.nextSibling);
+      if(m===MS.set[MS.set.length-1])MS.anchor=rc;});
+  });
+}
+function clearMeasSel(){if(!MS.set.length)return;MS.set=[];drawMeasSel();if(curPop&&curPop.el===$("popMeas"))closePop();}
+const mLabel=k=>`${k} measure${k===1?"":"s"}`;
+function openMeasPop(){
+  const pop=$("popMeas"),k=MS.set.length,first=Math.min(...MS.set);
+  const sorted=[...MS.set].sort((a,b)=>a-b);
+  pop.innerHTML=`<div class="pop-title">${k===1?`MEASURE ${first+1}`:`${k} MEASURES SELECTED`}</div>
+    <div class="ms-sub">${k===1?"Tap more measures to add them":"Measures "+sorted.map(m=>m+1).join(", ")}</div>
+    <div class="ms-btns"><button type="button" class="ms-b" data-ms="copy">${IC.copy||""}<span>Copy${k>1?` ${k}`:""}</span></button>
+    <button type="button" class="ms-b" data-ms="paste"${MS.clip?"":" disabled"}>${IC.paste||""}<span>Paste${MS.clip?` ${MS.clip.n>1?MS.clip.n:""}`:""}</span></button></div>
+    <div class="pop-foot">${MS.clip?`Paste writes the ${mLabel(MS.clip.n)} you copied over measure ${first+1}${MS.clip.n>1?` and on`:""}, in every voice.`:"Copy takes every voice of the selected measures."}</div>
+    <button class="menu-row" type="button" data-ms="clear">${IC.x}<span class="mlab">Clear the selection</span></button>`;
+  pop.querySelectorAll("[data-ms]").forEach(b=>b.addEventListener("click",()=>{const a=b.dataset.ms;
+    if(a==="copy")copyMeasures();else if(a==="paste")pasteMeasures();else{clearMeasSel();sfx("tick");}}));
+  if(curPop&&curPop.el===pop)closePop();
+  const anchor=MS.anchor||scoreEl;
+  openPop(pop,anchor.getBoundingClientRect(),"left");refitPop(pop);
+}
+function copyMeasures(){
+  const n=activeNote();if(!n||!MS.set.length)return;const P=parsePiece(n.content);if(P.err)return;
+  const ms=[...MS.set].sort((a,b)=>a-b),clip={n:ms.length,len:0,voices:{1:[],2:[],3:[]}};
+  ms.forEach(m=>{const a=boundaryTick(P,m,P.mchg),b=boundaryTick(P,m+1,P.mchg);
+    [1,2,3].forEach(v=>clip.voices[v].push(...sliceTicks(P.voices[v]||[],a,b)));clip.len+=b-a;});
+  MS.clip=clip;openMeasPop();
+  toast(`Copied ${mLabel(clip.n)}`,{kind:"ok",icon:IC.check,dur:1400});sfx("tick");
+}
+function pasteMeasures(){
+  const n=activeNote();if(!n||!MS.clip||!MS.set.length)return;const P=parsePiece(n.content);if(P.err)return;
+  const clip=MS.clip,m0=Math.min(...MS.set),T0=boundaryTick(P,m0,P.mchg),L=clip.len,V={};
+  const real=ev=>ev.some(e=>e.k!=="s");
+  [1,2,3].forEach(v=>{const ev=P.voices[v]||[],cv=clip.voices[v]||[];
+    if(v>1&&!real(ev)&&!real(cv)){V[v]=ev;return;}
+    const tot=evLen(ev);
+    let nv=[...(T0>0?sliceTicks(ev,0,T0):[]),...cv.map(cloneEv),...(tot>T0+L?sliceTicks(ev,T0+L,tot):[])];
+    while(nv.length&&nv[nv.length-1].k==="s")nv.pop();
+    V[v]=v>1&&!real(nv)?[]:nv;});
+  closePop();
+  if(editPiece(null,()=>({voices:V}))){
+    MS.set=[];drawMeasSel();
+    toast(`Pasted ${mLabel(clip.n)} at measure ${m0+1}`,{kind:"ok",icon:IC.check,dur:1600});sfx("tick");}
+}
 /* outside Notate: a tapped note is the one articulations go on */
-function selectEvent(idx,set){
+function selectEvent(idx,set,keepMeas){
+  if(!keepMeas&&idx>=0&&MS.set.length){MS.set=[];drawMeasSel();}
   SEL.ev=idx;SEL.set=idx<0?[]:set&&set.length?set.slice():[idx];if(!set)SEL.anchor=idx;
   syncArtBar();
   scoreEl.querySelectorAll(".pk-sel").forEach(x=>x.classList.remove("pk-sel"));
@@ -6233,7 +6347,11 @@ function yDist(x,lp,svg){const b=boxIn(svg,x.nodes);if(!b)return 1e9;return lp.y
 const tickAt=(ev,idx)=>ev.slice(0,idx).reduce((a,e)=>a+e.t,0);
 function cursorForTick(P,tick){
   const ev=P.ev;let acc=0;
-  for(let i=0;i<ev.length;i++){if(acc>=tick)return {cur:i,pad:0};acc+=ev[i].t;if(acc>tick)return {cur:i+1,pad:0};}
+  for(let i=0;i<ev.length;i++){if(acc>=tick)return {cur:i,pad:0};
+    /* inside an empty stretch of this voice: the cursor goes there, and the space is split when a note is written
+       (going past it put the note after the whole stretch, sometimes at the very end of the piece) */
+    if(ev[i].k==="s"&&tick>acc&&tick<acc+ev[i].t)return {cur:i,pad:0,mid:true};
+    acc+=ev[i].t;if(acc>tick)return {cur:i+1,pad:0};}
   return {cur:ev.length,pad:Math.max(0,tick-acc)};
 }
 function setVoice(v,silent){
@@ -6246,7 +6364,7 @@ function setVoice(v,silent){
   if(n&&NT.on){const P=parsePiece(n.content);NT.padTo=null;NT.hint=null;
     /* a voice with nothing in it yet, while the cursor sits at the very end of the piece: it starts at the beginning */
     if(tick!=null&&!P.err&&!P.ev.some(e=>e.k!=="s")){const tot=Math.max(...[1,2,3].map(v=>(P.voices[v]||[]).reduce((a,e)=>a+e.t,0)));if(tick>=tot)tick=0;}
-    if(P.err)NT.cur=0;else if(tick==null)NT.cur=P.ev.length;else{const c=cursorForTick(P,tick);NT.cur=c.cur;if(c.pad>0)NT.padTo=tick;}
+    if(P.err)NT.cur=0;else if(tick==null)NT.cur=P.ev.length;else{const c=cursorForTick(P,tick);NT.cur=c.cur;if(c.pad>0||c.mid)NT.padTo=tick;}
     NT.picked=false;TUP.on=false;syncTupBtn();}
   SEL.ev=-1;
   if(n)renderScore(true);
@@ -8358,7 +8476,7 @@ function flushSave(){if(saveT){clearTimeout(saveT);saveT=null;persist();}}
 function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} tunes · ${folders.length} folders · ${kb} KB`;
-  $("setStats").textContent=`Pickup v3.1 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
+  $("setStats").textContent=`Pickup v3.2 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
 }
 function updateCounts(){
   const n=activeNote();
@@ -9463,6 +9581,10 @@ function wire(){
   /* keyboard shortcuts — shared with mdnotes where they mean the same thing, plus music ones */
   document.addEventListener("keydown",e=>{
     const k=(e.key||"").toLowerCase(),code=e.code||"",mod=e.metaKey||e.ctrlKey;
+    /* measures selected: ⌘C copies them, ⌘V pastes over them */
+    if(MS.set.length&&(e.metaKey||e.ctrlKey)&&!e.shiftKey&&!e.altKey&&(e.code==="KeyC"||e.code==="KeyV")){
+      const t=e.target,typing=t&&(t.isContentEditable||/^(TEXTAREA|SELECT|INPUT)$/.test(t.tagName));
+      if(!typing&&window.getSelection&&!String(window.getSelection())){e.preventDefault();if(e.code==="KeyC")copyMeasures();else pasteMeasures();return;}}
     if(e.key==="Escape"){
       if(!infoWrap.hidden){closeInfo();return;}
       if(!dlgWrap.hidden){closeDlg();return;}
@@ -9470,6 +9592,7 @@ function wire(){
       if(PB.playing){pause();return;}
       if(IM.on){stopPickSpot();return;}
       if(SP.on){stopSpanPick();return;}
+      if(MS.set.length){clearMeasSel();return;}
       if(STY.on){setStyling(false);return;}
       if(NT.on){setNotate(false);return;}
       if(ui.selectMode){setSelectMode(false);return;}

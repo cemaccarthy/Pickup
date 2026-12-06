@@ -1,4 +1,4 @@
-# Pickup · v3.1
+# Pickup · v3.2
 
 Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 36 themes (Neuro-Chroma Light and Dark among them), 24 typefaces (monospaced, sans serif, rounded and serif, Comfortaa among them), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
@@ -121,6 +121,14 @@ Tap a bar line on the score for its menu:
   Notes written into an empty measure fill it up, so the music after it doesn't move.
 - **Ending from measure n**: **None**, **1st** or **2nd**. A 1st ending puts a bracket marked 1 over the measure after the bar line; a 2nd ending marks the measure played instead on the way through again. Pickup adds the repeat-end bar before a 2nd ending, and a double bar after it so its bracket closes after one measure. Playback takes the 1st ending the first time and the 2nd the second time.
 
+## Copy and paste measures
+Outside Notate, tap a measure away from its notes (the tab is an easy place) to select it. It's shaded, and a pop-up shows **Copy** and **Paste**.
+
+- Tap more measures to add them to the selection; the pop-up counts them and lists their numbers. Tap a selected measure again to take it out.
+- **Copy** takes every voice of the selected measures, in order (dynamics, articulations and fingerings come too).
+- **Paste** writes what you copied over the measures starting at the first selected one, in every voice. Pasting past the end adds measures.
+- **⌘C** / **⌘V** do the same with a keyboard, and **Esc** clears the selection. Tapping a note selects the note instead.
+
 ## Styling: beams
 The palette button, just left of Add/Remove Internal Measures in the score bar, opens the styling screen. Only the score, the list of pieces and the title stay on screen.
 
@@ -238,6 +246,7 @@ Chord symbols (such as "G" or "D7" above the staff) are shown but never played: 
   - octave dial · Insert rest · Tuplet · **Keys | Frets**
 
   The status line steps aside while notating, and everything fits on every iPhone, the iPhone SE included.
+- Writing in voice 2 or 3 where that voice has a gap (notes earlier and later, but nothing here) puts the note exactly where you tapped.
 - **Press and hold** a note to add it to the selection (or take it out again). It's the touch version of Shift-tapping.
 
 ## Layout
