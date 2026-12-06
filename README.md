@@ -1,4 +1,4 @@
-# Pickup · v3.2
+# Pickup · v3.3
 
 Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 36 themes (Neuro-Chroma Light and Dark among them), 24 typefaces (monospaced, sans serif, rounded and serif, Comfortaa among them), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
@@ -229,7 +229,7 @@ Chord symbols (such as "G" or "D7" above the staff) are shown but never played: 
 
 ## On iPhone
 - The title, subtitle, composer and arranger are laid out to fit the screen: the composer and arranger at the right and the tuning at the left. If they'd touch, the tuning gets a little smaller or moves onto its own line below.
-- The music is one continuous line of staff and tab. Each measure is as wide as the notes in it need (all the voices together), so semiquavers and quavers get room to breathe and their fret numbers don't run into each other; a bar of minims stays short. Swipe left and right to move through it; there's no scroll bar under the score. The title stays put.
+- The music is one continuous line of staff and tab. Each measure is as wide as the notes in it need (all the voices together), however long the piece is, so semiquavers and quavers get room to breathe and their fret numbers don't run into each other; a bar of minims stays short. Swipe left and right to move through it; there's no scroll bar under the score. The title stays put.
 - **Score size** (Settings → Score) goes up to 300% on iPhone, instead of 160%, so the music can be made much larger.
 - While music plays, the line glides along with it, keeping the playing note about a third of the way across. Turn this off with Settings → Score → Follow playback.
 - While notating, the line scrolls to keep the cursor in sight.

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v3.2
+  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v3.3
   ─────────────────────────────────────────────────────────────
   Built on the codeABC skeleton: the same themes, typefaces, settings, PDF export and GitHub sync
   (up to three repositories). One view only: the score, with tablature in the tuning you choose.
@@ -1609,7 +1609,7 @@ input.so-num:focus{border-color:var(--accent);}
 <div id="app" data-mode="score" class="sb-closed">
   <aside id="sidebar" aria-label="Tunes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v3.2">v3.2</span></div>
+      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v3.3">v3.3</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1967,7 +1967,7 @@ input.so-num:focus{border-color:var(--accent);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all tunes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">Pickup v3.2 · tunes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">Pickup v3.3 · tunes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -2333,7 +2333,7 @@ function scopeNotes(){
    copy in IndexedDB so it opens instantly and works offline; changes are committed back in
    batches (one commit per pause), and edits made elsewhere are merged in on every sync. */
 const GH_KEY="pickup.github",GH_SESSION="pickup.session",LEGACY_KEY="pickup.legacy";
-const APP_VERSION="v3.2";
+const APP_VERSION="v3.3";
 let ghCfg=(()=>{try{return{auto:true,delay:4,...JSON.parse(localStorage.getItem(GH_KEY)||"{}")};}catch(e){return{auto:true,delay:4};}})();
 const GH={db:null,linked:false,base:{},dirs:[],files:{},head:null,tree:null,pendingAssets:[],assets:new Map(),
   syncing:false,again:false,timer:null,online:true,error:"",lastSync:0,saveT:null};
@@ -3357,7 +3357,8 @@ function scoreOptions(width,extra){
   const scale=clamp(+prefs.scoreScale||100,60,scaleMax())/100;
   return Object.assign({
     responsive:"resize",add_classes:true,
-    staffwidth:Math.max(540,Math.min(1600,Math.round(width/scale)-30)),
+    /* iPhone's one long line can be as long as the music needs (a cap here squeezed every note together) */
+    staffwidth:Math.max(540,Math.min(oneLine()?40000:1600,Math.round(width/scale)-30)),
     paddingtop:4,paddingbottom:8,paddingleft:15,paddingright:15,
     foregroundColor:"currentColor",selectionColor:"currentColor",dragColor:"currentColor",
     jazzchords:true,clickListener:onScoreClick
@@ -3372,10 +3373,10 @@ function phoneLineW(P,bars){
   Object.values(P.voices||{}).forEach(ev=>{if(!Array.isArray(ev))return;let t=0;
     ev.forEach(e=>{
       if(e.k==="g")add(t-.01,.55*e.notes.length);
-      else if(e.k==="t"){const tot=e.items.reduce((a,x)=>a+x.t,0)||1;let u=t;e.items.forEach(x=>{add(u,x.t*e.t/tot<=8?1.3:1);u+=x.t*e.t/tot;});}
-      else if(e.k!=="s")add(t,1+(e.k==="c"&&e.notes.some(q=>q.alt))*.3+(e.t<=8?.3:0));   /* semiquavers and shorter carry beams and wider fret numbers */
+      else if(e.k==="t"){const tot=e.items.reduce((a,x)=>a+x.t,0)||1;let u=t;e.items.forEach(x=>{add(u,x.t*e.t/tot<=8?1.2:1);u+=x.t*e.t/tot;});}
+      else if(e.k!=="s")add(t,1+(e.k==="c"&&e.notes.some(q=>q.alt))*.3+(e.t<=8?.2:0));   /* semiquavers and shorter carry beams and wider fret numbers */
       t+=e.t;});});
-  let w=70;for(let b=0;b<bars;b++){let n=0;on[b].forEach(v=>n+=v);w+=Math.max(104,42+28*n);}
+  let w=70;for(let b=0;b<bars;b++){let n=0;on[b].forEach(v=>n+=v);w+=Math.max(104,42+25*n);}
   return w;
 }
 function renderScore(force){
@@ -8476,7 +8477,7 @@ function flushSave(){if(saveT){clearTimeout(saveT);saveT=null;persist();}}
 function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} tunes · ${folders.length} folders · ${kb} KB`;
-  $("setStats").textContent=`Pickup v3.2 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
+  $("setStats").textContent=`Pickup v3.3 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
 }
 function updateCounts(){
   const n=activeNote();
