@@ -3706,9 +3706,8 @@ function onScoreClick(abcelem,tuneNumber,classes){
   }
   if(tuneNumber!==PB.tune&&scoreVis[tuneNumber]){selectTune(tuneNumber);}
   const ev=PB.events.find(e=>e.sc<=abcelem.startChar&&abcelem.startChar<e.ec)||PB.events.find(e=>e.sc===abcelem.startChar);
-  if(ev){seekTo(ev.t);sfx("step");}
-  const pitches=(abcelem.midiPitches||[]).filter(p=>p.cmd==="note");
-  if(!PB.playing&&pitches.length)auditionNotes(pitches);
+  if(ev)seekTo(ev.t);
+  /* the note itself is played by the tap's own selection (selectTap), so it never sounds twice */
 }
 
 /* ============================== INSTRUMENTS ==============================
@@ -5471,18 +5470,18 @@ function moveCursor(d){
     if(g&&g.k==="t"){
       const f=TUP.fill+d;NT.padTo=null;NT.hint=null;
       if(f>=1&&f<=g.items.length-1)TUP.fill=f;else{TUP.on=false;NT.cur=d<0?TUP.idx:TUP.idx+1;NT.picked=d<0&&NT.cur>0;}
-      ART.down.clear();GR.on=false;syncArtBar();syncTupBtn();drawCaret(P);sfx("step");return;}
+      ART.down.clear();GR.on=false;syncArtBar();syncTupBtn();drawCaret(P);hearEv(TUP.on?g.items[TUP.fill-1]:P.ev[NT.cur-1]);return;}
     const ti=d<0?NT.cur-1:NT.cur,g2=P.ev[ti];
     if(g2&&g2.k==="t"&&g2.items.length>1){
       TUP.on=true;TUP.idx=ti;TUP.p=g2.p;TUP.fill=d<0?g2.items.length-1:1;NT.cur=ti+1;NT.picked=false;NT.padTo=null;NT.hint=null;
-      ART.down.clear();GR.on=false;syncArtBar();syncTupBtn();drawCaret(P);sfx("step");return;}}
+      ART.down.clear();GR.on=false;syncArtBar();syncTupBtn();drawCaret(P);hearEv(g2.items[TUP.fill-1]);return;}}
   const was=NT.cur;NT.cur=clamp(NT.cur+d,0,P.ev.length);NT.padTo=null;NT.hint=null;
   /* empty space and grace notes have no place of their own on the score: step over them */
   const skip=i=>i>0&&P.ev[i-1]&&(P.ev[i-1].k==="s"||P.ev[i-1].k==="g");
   {let c=NT.cur;while(skip(c)){const nc=c+d;if(nc<0||nc>P.ev.length)break;c=nc;}NT.cur=c;}
   NT.picked=!(d>0&&was===NT.cur)&&NT.cur>0&&!(d>0&&NT.cur===P.ev.length);
   ART.down.clear();GR.on=false;TUP.on=false;syncArtBar();syncTupBtn();
-  drawCaret(P);sfx("step");
+  drawCaret(P);if(NT.cur!==was)hearEv(P.ev[NT.cur-1]);
 }
 /* ---- where each note is on the score, for the cursor and for taps ---- */
 function notateAfterRender(){
@@ -5684,7 +5683,7 @@ function onScoreTap(e){
       const tick=tickAt(P.voices[bestAll.voice],bestAll.ev+(before?0:1)),c=cursorForTick(P,tick);
       NT.cur=c.cur;if(c.pad>0||c.mid||(before&&!P.ev.length)){NT.padTo=c.pad>0||c.mid?tick:null;NT.hint={svg,x:before?bestAll.x1-5:bestAll.x2+4};}
       NT.picked=NT.cur<P.ev.length;ART.down.clear();GR.on=false;TUP.on=false;syncArtBar();syncTupBtn();NT.fresh=true;NT.tapEv=null;
-      drawCaret(P);sfx("step");return;}}
+      drawCaret(P);hearEv((P.voices[bestAll.voice]||[])[bestAll.ev]);return;}}
   const here=els.filter(x=>x.svg===svg);
   let cur,tin=null;
   if(here.length){
@@ -5705,7 +5704,7 @@ function onScoreTap(e){
   if(here.length){const dist=x=>lp.x<x.x1?x.x1-lp.x:lp.x>x.x2?lp.x-x.x2:0;const b=here.reduce((a,c)=>dist(c)<dist(a)?c:a);if(dist(b)<=8)NT.tapEv={v:P.vc,ev:b.ev};}
   if(tin){const g=P.ev[tin.idx];TUP.on=true;TUP.idx=tin.idx;TUP.fill=tin.fill;TUP.p=g.p;NT.cur=tin.idx+1;NT.picked=false;}
   syncArtBar();syncTupBtn();
-  drawCaret(P);sfx("step");
+  drawCaret(P);if(NT.tapEv)hearEv(P.ev[NT.tapEv.ev]);
 }
 /* ---- turning notation on and off ---- */
 /* iPhone, while notating: Notate · Voice · Play · Undo sit at the very bottom, under the keys,
@@ -6317,9 +6316,11 @@ function selectTap(e){
     if(e.shiftKey&&!STY.on&&SEL.ev>=0&&best.voice===VC.cur){
       const set=selSet().slice(),k=set.indexOf(key);
       if(k>=0&&set.length>1){set.splice(k,1);selectEvent(set[set.length-1],set);}
-      else{if(k<0)set.push(key);selectEvent(key,set);}
-      sfx("tick");return;}
-    if(best.voice!==VC.cur)setVoice(best.voice,true);selectEvent(key);}
+      else{if(k<0)set.push(key);selectEvent(key,set);if(k<0)hearEv(uGet(P.ev,key)||P.ev[uEv(key)]);}
+      return;}
+    if(best.voice!==VC.cur)setVoice(best.voice,true);selectEvent(key);
+    /* the tapped note plays, and playback will start from it */
+    selFeedback(parsePiece(n.content),key);}
   else if(!STY.on&&measureTap(e,svg,P,lp)){selectEvent(-1,null,true);}
   else if(!e.shiftKey){selectEvent(-1);clearMeasSel();}
   if(STY.on)renderStyleBar();
@@ -6463,7 +6464,6 @@ function selFeedback(P,i){
     const ps=e.k==="n"?[e]:e.k==="c"?e.notes:[];if(ps.length)auditionNotes(ps.map(q=>({pitch:pitchMidi(q)})));}
   {const nd=scoreEl.querySelector(".pk-sel");if(nd&&nd.scrollIntoView)nd.scrollIntoView({block:"nearest",inline:"nearest"});}
   if(STY.on)renderStyleBar();
-  sfx("step");
 }
 
 /* ============================== FRETBOARD (Pickup) ==============================
@@ -8285,6 +8285,10 @@ function invalidatePerf(){
   PB.perf=null;PB.perfKey="";PB.events=[];PB.pos=0;clearLit();markPlayLine(-1);
 }
 /* tapping a note while stopped lets you hear it */
+/* the note (or chord) an event sounds; a tuplet sounds its last note. Rests and spaces: nothing */
+function evPitches(e){if(!e)return[];if(e.k==="t")return evPitches(e.items&&e.items[e.items.length-1]);return e.k==="n"?[e]:e.k==="c"?e.notes:[];}
+/* selecting a note, or stepping onto it with the arrows, plays just that note: no interface sound with it */
+function hearEv(e){const ps=evPitches(e);if(ps.length&&!PB.playing)auditionNotes(ps.map(q=>({pitch:pitchMidi(q)})));}
 function auditionNotes(pitches){
   unlockAudio();if(!AC)return;
   const go=()=>{

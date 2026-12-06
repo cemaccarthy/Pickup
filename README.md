@@ -18,6 +18,8 @@ This is a testing version. You can link repositories, make and organise pieces, 
 
 **Export as .abc** (⌘⇧A, or Export ⤓ → Export as .abc, or ⋯): saves the tune as a standard ABC file, exactly as Pickup keeps it, so it opens in codeABC and other ABC programs. Pickup's own `%%` lines (tuning, measures and so on) are ABC directives other programs simply skip. **Settings → Export all tunes as .abc** saves every tune in one ABC tune book, numbered X:1, X:2 and so on.
 
+**Notes play themselves.** Tapping a note on the score, or moving to one with the arrow keys (← →, with or without Notate on), plays just that note (or chord), with no interface sound on top. Rests are silent.
+
 **More varied sounds.** The interface sounds that were already there now vary with what you do, and never sound machine-identical twice in a row. Nothing that was silent makes a sound now (Play, the timeline, the tempo slider and the tune list's page turn are as before).
 
 | Action | Sound |
@@ -28,7 +30,7 @@ This is a testing version. You can link repositories, make and organise pieces, 
 | Switching something on / off | A small switch; the release springs up for on and settles lower for off |
 | Confirmations | A ceramic tick, on one of three cups in turn |
 | Choosing from a list (lengths, themes, instruments, tunings) | A fingernail on a small glass |
-| Moving through the music (cursor, timeline taps, transposing) | A tiny woodblock |
+| Moving along the fretboard, transposing, the tempo buttons | A tiny woodblock |
 | Turning to another side of a panel | A flick of card |
 | Octave up / down | The big clock: a bright tick up, a dark tock down |
 | Adding a measure, a tuplet, pasting | A woodblock and one marimba note |
