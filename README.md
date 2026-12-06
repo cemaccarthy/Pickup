@@ -1,10 +1,49 @@
-# Pickup · v3.5
+# Pickup · v4.0
 
 Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 36 themes (Neuro-Chroma Light and Dark among them), 24 typefaces (monospaced, sans serif, rounded and serif, Comfortaa among them), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
 This is a testing version. You can link repositories, make and organise pieces, choose tunings, write music with the on-screen piano and export PDFs.
 
 ---
+
+
+## New in v4.0
+**A tidier layout, with one look for every button.**
+- **Top bar**, left to right: what you play (**Tuning · Guitar · TAB**), then what you do with this tune (**Export ⤓ · More ⋯**), then the app (**sounds · shortcuts · settings**), with a thin line between the groups.
+- **Export** now lives in the top bar and opens one menu with every format: PDF, **.abc**, .midi, MusicXML and audio. The player keeps only the playback controls.
+- **Score bar**: Score options and Styling sit together on the left; adding a measure at the end, removing the last one and adding or removing measures **inside** the piece are one **Measures** group on the right.
+- **Notation bar** on iPad: two rows. **Notate · Voice · Octave ··· ⌫ · Undo**, then **note · rest · Insert rest · Tuplet · Chord · ♭ ♮ ♯ ··· Keyboard | Fretboard**.
+- Every writing tool (Insert rest, Tuplet, Chord, the accidentals, delete and Undo) has the same raised, outlined style; a tool that's switched on fills with the theme's accent colour. The orange, purple and cyan buttons are gone.
+- **iPhone on its side** now has its own layout: thin bars, the score in the middle, Score options and the player behind the ⌄ button (as upright), and while notating one row of writing tools above the keys, with Notate · Voice · Octave · Keys|Frets · Play · Undo along the bottom.
+
+**Export as .abc** (⌘⇧A, or Export ⤓ → Export as .abc, or ⋯): saves the tune as a standard ABC file, exactly as Pickup keeps it, so it opens in codeABC and other ABC programs. Pickup's own `%%` lines (tuning, measures and so on) are ABC directives other programs simply skip. **Settings → Export all tunes as .abc** saves every tune in one ABC tune book, numbered X:1, X:2 and so on.
+
+**More varied sounds.** The interface sounds that were already there now vary with what you do, and never sound machine-identical twice in a row. Nothing that was silent makes a sound now (Play, the timeline, the tempo slider and the tune list's page turn are as before).
+
+| Action | Sound |
+|---|---|
+| Buttons | A fingertip on a wooden desk, in three touches that take turns (pad, nail, knuckle) |
+| Closing a panel or cancelling | A softer, lower tap |
+| Opening a menu | A felt-tipped key and a flick of card |
+| Switching something on / off | A small switch; the release springs up for on and settles lower for off |
+| Confirmations | A ceramic tick, on one of three cups in turn |
+| Choosing from a list (lengths, themes, instruments, tunings) | A fingernail on a small glass |
+| Moving through the music (cursor, timeline taps, transposing) | A tiny woodblock |
+| Turning to another side of a panel | A flick of card |
+| Octave up / down | The big clock: a bright tick up, a dark tock down |
+| Adding a measure, a tuplet, pasting | A woodblock and one marimba note |
+| Making a new tune or folder | Two soft marimba notes |
+| Exporting a file | Three marimba notes rising |
+| Importing files | Two marimba notes falling, set down on wood |
+| Removing a measure or a key / time change | A strip of paper torn off |
+| Deleting a note, a slur, a dynamic | A pencil eraser |
+| Inserting a rest | A felt-covered tap |
+| Undo / redo | A swish of paper, back or forward |
+| Opening the sidebar or the shortcuts | A small wooden drawer sliding out |
+| Dropping a dragged tune | A soft thud |
+| Deleting a tune or folder | Paper crumpled and dropped in a bin |
+| Not possible here (the end of the music, the lowest octave, nothing to undo) | One muted knock |
+| Something went wrong (an export failed) | Two muted knocks |
 
 ## One view
 Pickup has no separate Write and Score pages. Each piece opens as its score, with tablature when **TAB** is on.
@@ -14,7 +53,7 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
 
 **Notate** is at the bottom left of the screen whenever a piece is open (or press **⌘E**). It's a filled button: pressing it sinks it in and brings up the piano below, and pressing it again raises it back out.
 
-- **The piano** runs from C up to the next C. Each key plays its note and writes it at the cursor. Change the octave with the **octave dial** above the keys (or ⇧← ⇧→ on a keyboard).
+- **The piano** runs from C up to the next C. Each key plays its note and writes it at the cursor. Change the octave with the **octave stepper** (‹ ›) in the notation bar (or ⇧← ⇧→ on a keyboard).
 - **Note length** (the first button above the keys) shows the length you've chosen; crotchet is the default. Its menu lists the semibreve, minim, crotchet, quaver, semiquaver, demisemiquaver and hemidemisemiquaver, each with its picture. **Make dotted** stays at the top of the menu while you scroll.
 - **Rest length** works the same way for rests. **Insert rest** writes one at the cursor.
 - **Tap the staff** to move the cursor, or use ← and → on a keyboard. The blinking line shows where the next note goes.
@@ -79,9 +118,9 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
 - **Fretboard fingerings**: a note played on the fretboard keeps the string you played it on, and the tab shows that exact fret instead of the usual fingering. This works for chords too. Change the tuning and the tab falls back to the usual fingering; change back and your fingering returns.
 - **Note names**: every fret on the fretboard shows its note, large, on a see-through tag.
 
-**The octave dial**, in the middle of the notation bar, shows which of the keyboard's five octaves you're writing in. Octave 1 is at the left and 5 at the right, with the range (for example C4–C5) underneath. Tap its left half to go down an octave, its right half to go up. Every octave change on the keyboard sounds a big, quick tick, like a very large clock. The dial and the tick are for the keyboard only; the fretboard moves along the neck as before.
+**The octave stepper**, beside the voice buttons, shows which of the keyboard's five octaves you're writing in: five small bars light up to the current octave, and the keyboard's range (for example **C4**–C5) sits beneath them. Tap **‹** to go down an octave and **›** to go up; an arrow dims when there's no further to go. Every octave change sounds a big, quick tick, like a very large clock: brighter going up, darker going down. The stepper is for the keyboard only; the fretboard moves along the neck as before.
 
-While notating, **Keyboard** and **Fretboard** sit at the right of the buttons above the keys. The one you choose stays pressed in, and Pickup remembers it the next time you notate.
+While notating, **Keyboard** and **Fretboard** sit at the right of the writing tools, just above the keys. The one you choose stays pressed in, and Pickup remembers it the next time you notate.
 
 - **Keyboard** is the piano.
 - **Fretboard** is a guitar neck in the piece's tuning, with the high e string at the top as in tab.
@@ -243,14 +282,14 @@ Chord symbols (such as "G" or "D7" above the staff) are shown but never played: 
 - The menus fold away: only the title row and the articulation bar show until you tap the **⌄** button at the right of the title, which brings the other menus down (and tapping it again folds them away). The articulation bar always stays on screen.
 - Every button shows its full name.
 - The top bar has two rows: the title, then **Tuning**, **Guitar** and **TAB**.
-- The score bar has two rows of buttons.
+- The score bar has **Score options** and **Styling** on its first row, and the **Measures** group (Add · Remove · Inside…) on the second.
 - Swipe the articulation bar sideways to see the rest of the articulations.
 - While you notate, the player and the score bar step aside so the music has more room.
 - **Play / pause** is at the bottom of the screen, next to the voice buttons, whether or not you're notating. **Undo** is there too, as an arrow.
 - Starting **voice 2 or 3** in an empty voice begins it at the start of the piece, so the first note lines up with beat one.
 - **While notating**, the bar at the very bottom of the screen is **Notate · Voice · Play · Undo**, the same bar as outside Notate, so it never moves. The keys or fretboard sit just above it, and above them are two rows of writing tools:
   - note length · rest length · chord · ♭ ♮ ♯ · delete
-  - octave dial · Insert rest · Tuplet · **Keys | Frets**
+  - octave stepper · Insert rest · Tuplet · **Keys | Frets**
 
   The status line steps aside while notating, and everything fits on every iPhone, the iPhone SE included.
 - Writing in voice 2 or 3 where that voice has a gap (notes earlier and later, but nothing here) puts the note exactly where you tapped.
