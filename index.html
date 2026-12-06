@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v3.0
+  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v3.1
   ─────────────────────────────────────────────────────────────
   Built on the codeABC skeleton: the same themes, typefaces, settings, PDF export and GitHub sync
   (up to three repositories). One view only: the score, with tablature in the tuning you choose.
@@ -1601,7 +1601,7 @@ input.so-num:focus{border-color:var(--accent);}
 <div id="app" data-mode="score" class="sb-closed">
   <aside id="sidebar" aria-label="Tunes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v3.0">v3.0</span></div>
+      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v3.1">v3.1</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1894,6 +1894,7 @@ input.so-num:focus{border-color:var(--accent);}
     <div class="set-row"><span class="slab">Instrument</span><span class="selwrap"><select id="setInst" class="libsel"></select></span></div>
     <div class="set-row"><span class="slab">Volume</span><input type="range" id="setVol" min="0" max="100" step="1" value="80"><span class="sval" id="setVolVal">80%</span></div>
     <div class="set-row"><span class="slab">Concert hall reverb</span><input type="range" id="setRev" min="0" max="100" step="1" value="28"><span class="sval" id="setRevVal">28%</span></div>
+    <div class="set-row"><span class="slab">Play alongside other audio<small>keeps sounding with a picture-in-picture video or music. The ring/silent switch then mutes Pickup</small></span><label class="switch"><input type="checkbox" id="setMixAudio"><i></i></label></div>
     <div class="set-row"><span class="slab">Count-in click</span><label class="switch"><input type="checkbox" id="setCount"><i></i></label></div>
     <button class="menu-row" id="setOffline" type="button"><span id="setOfflineIco"></span><span class="mlab">Keep all instruments for offline use</span></button>
     <div class="pop-foot" id="pianoStat"></div>
@@ -1958,7 +1959,7 @@ input.so-num:focus{border-color:var(--accent);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all tunes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">Pickup v3.0 · tunes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">Pickup v3.1 · tunes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -2165,7 +2166,7 @@ function ensureWebFonts(){
 
 /* ============================== STATE ============================== */
 const KEY="pickup.v1";
-const DEF_PREFS={theme:"midnight",mode:"write",fontSize:15,lineNumbers:true,autoPair:true,followLine:true,crt:true,sound:true,type:false,sort:"edited",filter:"folder",font:"sf",lastFolder:null,
+const DEF_PREFS={theme:"midnight",mode:"write",fontSize:15,lineNumbers:true,autoPair:true,followLine:true,crt:true,sound:true,type:false,mixAudio:true,sort:"edited",filter:"folder",font:"sf",lastFolder:null,
   scoreScale:100,readMargin:6,scoreColors:"theme",autoScroll:true,showSound:false,sysGap:100,tabGap:100,
   instrument:"guitar",tab:true,tuning:[40,45,50,55,59,64],tuningFavs:[{name:"Standard",midi:[40,45,50,55,59,64]}],inputMode:"keys",noteLen:32,noteDot:false,restLen:32,restDot:false,pianoOct:4,volume:80,reverb:28,chords:true,countIn:false,tempo:100,loop:false,
   pdfSize:"letter",pdfMargin:"normal",pdfPaper:"white",pdfScale:100,pdfGap:8,pdfNewPage:false,pdfFooter:true,pdfNums:true};
@@ -2322,7 +2323,7 @@ function scopeNotes(){
    copy in IndexedDB so it opens instantly and works offline; changes are committed back in
    batches (one commit per pause), and edits made elsewhere are merged in on every sync. */
 const GH_KEY="pickup.github",GH_SESSION="pickup.session",LEGACY_KEY="pickup.legacy";
-const APP_VERSION="v3.0";
+const APP_VERSION="v3.1";
 let ghCfg=(()=>{try{return{auto:true,delay:4,...JSON.parse(localStorage.getItem(GH_KEY)||"{}")};}catch(e){return{auto:true,delay:4};}})();
 const GH={db:null,linked:false,base:{},dirs:[],files:{},head:null,tree:null,pendingAssets:[],assets:new Map(),
   syncing:false,again:false,timer:null,online:true,error:"",lastSync:0,saveT:null};
@@ -2962,7 +2963,7 @@ function ensureAudio(){
   const Ctx=window.AudioContext||window.webkitAudioContext;
   if(!Ctx)return;
   try{
-    AC=new Ctx({latencyHint:"interactive"});
+    AC=new Ctx({latencyHint:"interactive"});setAudioSession();
     const comp=AC.createDynamicsCompressor();
     comp.threshold.value=-20;comp.knee.value=18;comp.ratio.value=3;comp.attack.value=.003;comp.release.value=.2;
     comp.connect(AC.destination);
@@ -3352,6 +3353,21 @@ function scoreOptions(width,extra){
     jazzchords:true,clickListener:onScoreClick
   },extra||{});
 }
+/* iPhone's one long line: each measure gets room for the notes that start in it (every voice together),
+   so a bar of semiquavers is wider than a bar of minims and no note is squeezed against the next */
+function phoneLineW(P,bars){
+  const ends=[];for(let b=0;b<=bars;b++)ends.push(boundaryTick(P,b,P.mchg));
+  const on=Array.from({length:bars},()=>new Map());
+  const add=(t,w)=>{let b=0;while(b<bars-1&&t>=ends[b+1]-1e-6)b++;const k=Math.round(t*8);on[b].set(k,Math.max(on[b].get(k)||0,w));};
+  Object.values(P.voices||{}).forEach(ev=>{if(!Array.isArray(ev))return;let t=0;
+    ev.forEach(e=>{
+      if(e.k==="g")add(t-.01,.55*e.notes.length);
+      else if(e.k==="t"){const tot=e.items.reduce((a,x)=>a+x.t,0)||1;let u=t;e.items.forEach(x=>{add(u,x.t*e.t/tot<=8?1.3:1);u+=x.t*e.t/tot;});}
+      else if(e.k!=="s")add(t,1+(e.k==="c"&&e.notes.some(q=>q.alt))*.3+(e.t<=8?.3:0));   /* semiquavers and shorter carry beams and wider fret numbers */
+      t+=e.t;});});
+  let w=70;for(let b=0;b<bars;b++){let n=0;on[b].forEach(v=>n+=v);w+=Math.max(104,42+28*n);}
+  return w;
+}
 function renderScore(force){
   syncUndo();
   const n=activeNote();
@@ -3369,7 +3385,7 @@ function renderScore(force){
   /* iPhone: one line, as wide as the music needs (about 125 units a measure), shown larger */
   const one=oneLine();app.classList.toggle("oneline",one);
   const text=one?oneLineText(prep.text):prep.text;
-  if(one){const P=parsePiece(src),bars=P.err?16:shownBars(P);w=(Math.max(440,bars*90+60)+30)*clamp(+prefs.scoreScale||100,60,scaleMax())/100;}
+  if(one){const P=parsePiece(src),bars=P.err?16:shownBars(P);w=(Math.max(440,P.err?bars*110+60:phoneLineW(P,bars))+30)*clamp(+prefs.scoreScale||100,60,scaleMax())/100;}
   try{
     if(tabOn()){
       /* one tune at a time, so each can have its own tuning and capo */
@@ -7784,9 +7800,14 @@ function setLoading(on,f){
   if(on)$("tpInfo").innerHTML=`loading ${esc(PB.perf?instSummary(PB.perf):curInst().name.toLowerCase())} <b>${Math.round((f||0)*100)}%</b>`;
   else paintInfo();
 }
+/* iPhone / iPad (Safari 16.4+): "playback" takes the audio over, so a picture-in-picture video pauses or
+   Pickup goes quiet; "ambient" plays alongside other apps (but follows the ring/silent switch) */
+function setAudioSession(){
+  try{const want=prefs.mixAudio!==false?"ambient":"playback";if(navigator.audioSession&&navigator.audioSession.type!==want)navigator.audioSession.type=want;}catch(_){}
+}
 function unlockAudio(){
   ensureAudio();
-  try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback";}catch(_){}
+  setAudioSession();
   if(AC&&AC.state!=="running")try{AC.resume();}catch(_){}
 }
 async function play(){
@@ -8337,7 +8358,7 @@ function flushSave(){if(saveT){clearTimeout(saveT);saveT=null;persist();}}
 function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} tunes · ${folders.length} folders · ${kb} KB`;
-  $("setStats").textContent=`Pickup v3.0 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
+  $("setStats").textContent=`Pickup v3.1 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
 }
 function updateCounts(){
   const n=activeNote();
@@ -8887,7 +8908,7 @@ function sanitizePrefs(){
   prefs.sysGap=Math.round(prefs.sysGap/5)*5;prefs.tabGap=Math.round(prefs.tabGap/5)*5;
 }
 const RANGES=[["setSysGap","sysGap","%"],["setTabGap","tabGap","%"],["setSize","fontSize","px"],["setScale","scoreScale","%"],["setMargin","readMargin","%"],["setVol","volume","%"],["setRev","reverb","%"],["pdfScale","pdfScale","%"],["pdfGap","pdfGap","pt"]];
-const SWITCHES=[["setLn","lineNumbers"],["setPair","autoPair"],["setFollow","followLine"],["setCrt","crt"],["setType","type"],["setAutoScroll","autoScroll"],["setShowSound","showSound"],["setCount","countIn"],["pdfNewPage","pdfNewPage"],["pdfFooter","pdfFooter"],["pdfNums","pdfNums"]];
+const SWITCHES=[["setLn","lineNumbers"],["setPair","autoPair"],["setFollow","followLine"],["setCrt","crt"],["setType","type"],["setAutoScroll","autoScroll"],["setShowSound","showSound"],["setMixAudio","mixAudio"],["setCount","countIn"],["pdfNewPage","pdfNewPage"],["pdfFooter","pdfFooter"],["pdfNums","pdfNums"]];
 const SELECTS=[["setColors","scoreColors"],["pdfSize","pdfSize"],["pdfMargin","pdfMargin"],["pdfPaper","pdfPaper"]];
 function syncChips(){
   $("chipFolder").classList.toggle("active",prefs.filter==="folder");
@@ -9379,6 +9400,7 @@ function wire(){
     prefs[k]=e.target.checked;markDirty();sfx("toggle");
     if(k==="lineNumbers"){editorPane.classList.toggle("no-ln",!prefs.lineNumbers);if(activeNote())buildHighlight();}
     if(k==="showSound"&&activeNote())renderScore(true);
+    if(k==="mixAudio")setAudioSession();
     if(k==="crt")document.documentElement.classList.toggle("no-crt",!prefs.crt);
     if(k==="type")ensureAudio();
     if(k==="chords")invalidatePerf();
