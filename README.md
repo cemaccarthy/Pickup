@@ -1,4 +1,4 @@
-# Pickup · v3.3
+# Pickup · v3.4
 
 Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 36 themes (Neuro-Chroma Light and Dark among them), 24 typefaces (monospaced, sans serif, rounded and serif, Comfortaa among them), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
@@ -120,6 +120,13 @@ Tap a bar line on the score for its menu:
 
   Notes written into an empty measure fill it up, so the music after it doesn't move.
 - **Ending from measure n**: **None**, **1st** or **2nd**. A 1st ending puts a bracket marked 1 over the measure after the bar line; a 2nd ending marks the measure played instead on the way through again. Pickup adds the repeat-end bar before a 2nd ending, and a double bar after it so its bracket closes after one measure. Playback takes the 1st ending the first time and the 2nd the second time.
+
+## Duplicate a tune
+Make a copy of a whole piece to try ideas on without touching the original.
+
+- **••• → Duplicate** (or **⌘D**) copies the open tune and opens the copy.
+- To copy several, tap the select button in the list, pick the tunes, and tap the **Duplicate** button (the copy icon on iPhone).
+- A copy is saved as “Name copy.abc”, and its title gets “(copy)”. It keeps the original's view settings and folder.
 
 ## Copy and paste measures
 Outside Notate, tap a measure away from its notes (the tab is an easy place) to select it. It's shaded, and a pop-up shows **Copy** and **Paste**.

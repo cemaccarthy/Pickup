@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v3.3
+  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v3.4
   ─────────────────────────────────────────────────────────────
   Built on the codeABC skeleton: the same themes, typefaces, settings, PDF export and GitHub sync
   (up to three repositories). One view only: the score, with tablature in the tuning you choose.
@@ -485,6 +485,7 @@ mark{background:var(--sel);color:inherit;border-radius:3px;padding:0 2px;}
 .selwrap::after{content:"▾";position:absolute;right:7px;font-size:10px;color:var(--muted);pointer-events:none;}
 #sortSel{appearance:none;-webkit-appearance:none;background:var(--raised);border:1px solid var(--border);border-radius:8px;font-size:10.5px;color:var(--muted);padding:5px 20px 5px 8px;max-width:104px;}
 .sb-selbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 12px 8px;font-size:11px;color:var(--accent);}
+@media (max-width:639.98px){.sb-selbar{gap:4px;padding:0 8px 8px;}.sb-selbar .mini{padding:4px 6px;gap:3px;}.sb-selbar .sel-lab{display:none;}.sb-selbar #selDup,.sb-selbar #selDel{padding:4px 7px;}}
 .mini{font-size:10.5px;border:1px solid var(--border);border-radius:7px;padding:4px 8px;color:var(--text);display:inline-flex;align-items:center;gap:5px;}
 .mini:hover{border-color:var(--muted);}
 .mini.danger{color:var(--red);border-color:var(--red);}
@@ -1609,7 +1610,7 @@ input.so-num:focus{border-color:var(--accent);}
 <div id="app" data-mode="score" class="sb-closed">
   <aside id="sidebar" aria-label="Tunes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v3.3">v3.3</span></div>
+      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v3.4">v3.4</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1639,8 +1640,9 @@ input.so-num:focus{border-color:var(--accent);}
       <span class="spacer"></span>
       <button id="selAll" class="mini">All</button>
       <button id="selMove" class="mini">Move</button>
+      <button id="selDup" class="mini" title="Duplicate the selected tunes" aria-label="Duplicate"><span id="selDupIco"></span><span class="sel-lab">Duplicate</span></button>
       <button id="selPDF" class="mini">PDF</button>
-      <button id="selDel" class="mini danger" data-sfx><span id="selDelIco"></span>Delete</button>
+      <button id="selDel" class="mini danger" data-sfx aria-label="Delete"><span id="selDelIco"></span><span class="sel-lab">Delete</span></button>
     </div>
     <div class="listhead">
       <span id="noteCount">0 TUNES</span>
@@ -1967,7 +1969,7 @@ input.so-num:focus{border-color:var(--accent);}
     <button class="menu-row" id="setExportPDF" type="button"><span id="setPdfIco"></span><span class="mlab">Export all tunes as PDF</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">Pickup v3.3 · tunes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">Pickup v3.4 · tunes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -2333,7 +2335,7 @@ function scopeNotes(){
    copy in IndexedDB so it opens instantly and works offline; changes are committed back in
    batches (one commit per pause), and edits made elsewhere are merged in on every sync. */
 const GH_KEY="pickup.github",GH_SESSION="pickup.session",LEGACY_KEY="pickup.legacy";
-const APP_VERSION="v3.3";
+const APP_VERSION="v3.4";
 let ghCfg=(()=>{try{return{auto:true,delay:4,...JSON.parse(localStorage.getItem(GH_KEY)||"{}")};}catch(e){return{auto:true,delay:4};}})();
 const GH={db:null,linked:false,base:{},dirs:[],files:{},head:null,tree:null,pendingAssets:[],assets:new Map(),
   syncing:false,again:false,timer:null,online:true,error:"",lastSync:0,saveT:null};
@@ -8477,7 +8479,7 @@ function flushSave(){if(saveT){clearTimeout(saveT);saveT=null;persist();}}
 function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} tunes · ${folders.length} folders · ${kb} KB`;
-  $("setStats").textContent=`Pickup v3.3 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
+  $("setStats").textContent=`Pickup v3.4 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
 }
 function updateCounts(){
   const n=activeNote();
@@ -8716,13 +8718,22 @@ function togglePin(id){
   const n=byId(id);if(!n)return;
   n.pinned=!n.pinned;persist();renderList();sfx("toggle");
 }
-function duplicateNote(id){
-  const n=byId(id);if(!n)return;
-  const c={...n,id:uid(),file:uniqueFile(n.folderId,fileStem(n.file||contentTitle(n.content))+" copy.abc"),created:now(),updated:now(),pinned:false,order:minOrder()-1};
-  c.content=c.content.replace(/^(T:.*)$/m,"$1 (copy)");
-  notes.unshift(c);openNote(c.id,{silent:true});sfx("create");
-  toast("Tune duplicated",{kind:"ok",icon:IC.copy,dur:2200});
+/* a copy of a piece, next to it in the same folder: "Waltz copy.abc", titled "Waltz (copy)"; saved (and sent
+   to GitHub) straight away. Several at once from the list's selection; the last one made is opened. */
+function duplicateNotes(ids){
+  flushSave();
+  const made=[];
+  ids.map(byId).filter(Boolean).forEach(n=>{
+    const c={...n,id:uid(),file:uniqueFile(n.folderId,fileStem(n.file||contentTitle(n.content))+" copy.abc"),created:now(),updated:now(),pinned:false,order:minOrder()-1};
+    c.content=c.content.replace(/^(T:.*)$/m,"$1 (copy)");
+    {const v=VIEWS[viewKey(n)];if(v){VIEWS[viewKey(c)]=JSON.parse(JSON.stringify(v));saveViewsSoon();}}
+    notes.unshift(c);made.push(c);});
+  if(!made.length)return;
+  persist();renderList();
+  openNote(made[made.length-1].id,{silent:true});sfx("create");
+  toast(made.length===1?`Duplicated as “${made[0].file}”`:`${made.length} tunes duplicated`,{kind:"ok",icon:IC.copy,dur:2400});
 }
+function duplicateNote(id){duplicateNotes([id]);}
 async function copyText(text){
   try{await navigator.clipboard.writeText(text);return true;}
   catch(_){
@@ -8961,7 +8972,7 @@ function buildNoteMenu(id){
     {ic:IC.pin,lab:n.pinned?"Unpin tune":"Pin tune",fn:()=>togglePin(id)},
     {ic:IC.pen,lab:"Rename file…",fn:()=>renameNoteDialog(id)},
     {ic:IC.folder,lab:"Move to folder…",fn:()=>buildMovePop([id],$("btnMore"))},
-    {ic:IC.copy,lab:"Duplicate",fn:()=>duplicateNote(id)},
+    {ic:IC.copy,lab:"Duplicate",k:"⌘D",fn:()=>duplicateNote(id)},
     {ic:IC.copy,lab:"Copy ABC",fn:()=>copyNote(id)},
     {div:1},
     {ic:IC.up,lab:"Transpose up a semitone",k:"⌘]",fn:()=>transposeSemis(1)},
@@ -9288,6 +9299,7 @@ ${row(K("⌘⇧O"),"Next guitar sound")}
 ${row(K("⌘↵"),"Play / pause")}
 ${row(K("⌘."),"Stop and rewind")}
 ${row(K("⌘S"),"Save to GitHub now")}
+${row(K("⌘D"),"Duplicate this tune")}
 ${row(K("⌘⇧P"),"Export sheet music as PDF")}
 ${row(K("Esc"),"Close a menu · stop notating")}
 ${row(K("⌘I"),"These shortcuts")}
@@ -9330,7 +9342,7 @@ const closeInfo=()=>{infoWrap.hidden=true;};
 function setIcons(){
   const map={
     btnMenu:IC.menu,sbClose:IC.chevL,searchIco:IC.search,btnNewFolder:IC.folderPlus,btnNew:IC.plus,
-    crumbBack:IC.chevL,selToggle:IC.checkSq,selCancel:IC.x,selDelIco:IC.trash,
+    crumbBack:IC.chevL,selToggle:IC.checkSq,selCancel:IC.x,selDelIco:IC.trash,selDupIco:IC.copy,
     btnBackup:IC.dl,btnImport:IC.ul,btnSettings:IC.gear,btnMore:IC.dots,btnPdf:IC.pdf,btnInfo:IC.info,
     emptyPlus:IC.plus,setUploadIco:IC.ul,setExportIco:IC.dl,setPdfIco:IC.pdf,setResetIco:IC.undo,setResetAllIco:IC.undo,setViewResetIco:IC.undo,setOfflineIco:IC.cloud,ghNowIco:IC.ul,ghGuideIco:IC.plus,ghLegacyUpIco:IC.ul,ghLegacyDlIco:IC.dl,ghLegacyDelIco:IC.trash,
     instIco:IC.music,tabIco:IC.tab,tuningIco:IC.fork,notateIco:IC.pen,nbDel:IC.bksp,scoreOptsIco:IC.sliders,measIco:IC.grip,addBarIco:IC.plus,delBarIco:IC.minus,mixIco:IC.sliders,tpPlay:IC.play,nbPlay:IC.play,tpStop:IC.stop,tpLoop:IC.loop,tpExport:IC.dl,warnIco:IC.warn,infoClose:IC.x
@@ -9381,6 +9393,7 @@ function wire(){
   $("selAll").addEventListener("click",()=>{scopeNotes().forEach(n=>ui.selection.add(n.id));renderList();});
   $("selMove").addEventListener("click",()=>{if(ui.selection.size)buildMovePop([...ui.selection],$("selMove"));});
   $("selPDF").addEventListener("click",()=>{if(ui.selection.size)exportPDF(scopeNotes().filter(n=>ui.selection.has(n.id)).map(n=>n.id));});
+  $("selDup").addEventListener("click",()=>{if(ui.selection.size){const ids=[...ui.selection];setSelectMode(false);duplicateNotes(ids);}});
   $("selDel").addEventListener("click",()=>{if(ui.selection.size){const ids=[...ui.selection];setSelectMode(false);removeNotes(ids);}});
   $("btnBackup").addEventListener("click",backupAll);
   $("btnImport").addEventListener("click",()=>$("fileInput").click());
@@ -9682,6 +9695,7 @@ function wire(){
     if(k==="enter"){e.preventDefault();play();return;}
     if(k==="."&&!e.shiftKey){e.preventDefault();stopPlayback();return;}
     if(e.shiftKey&&k==="p"){e.preventDefault();exportPDF([activeId]);return;}
+    if(k==="d"&&!e.shiftKey&&!e.altKey){e.preventDefault();duplicateNote(activeId);return;}
     if(e.shiftKey&&k==="m"){e.preventDefault();exportMidi();return;}
     if(e.shiftKey&&k==="x"){e.preventDefault();exportMusicXML();return;}
     if(e.shiftKey&&k==="u"){e.preventDefault();exportWav();return;}
