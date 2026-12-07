@@ -1,11 +1,22 @@
-# Pickup · v4.0
+# Pickup · v5.0
 
-Write **guitar sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 36 themes (Neuro-Chroma Light and Dark among them), 24 typefaces (monospaced, sans serif, rounded and serif, Comfortaa among them), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
+Write **guitar and piano sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 36 themes (Neuro-Chroma Light and Dark among them), 24 typefaces (monospaced, sans serif, rounded and serif, Comfortaa among them), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
 This is a testing version. You can link repositories, make and organise pieces, choose tunings, write music with the on-screen piano and export PDFs.
 
 ---
 
+
+## New in v5.0
+**Piano scores as well as guitar scores.**
+- **Every new tune asks what it's for**: *Piano* or *Guitar*. Nothing is picked for you; tap one, then Create. The choice is saved in the tune's header as `%%writing-for piano` (or `guitar`). Tunes without the line are guitar scores, as every tune was before.
+- **The tunes list shows which is which**: a purple **PIANO** or orange **GUITAR** label, and a matching stripe down the left edge. The open tune has the same label beside its title, and in the status bar.
+- **Piano scores play on the grand piano from codeABC** (Salamander Grand, three velocity layers, in `piano/`), and the ♫ menu offers **only the keyboards**. Guitar scores offer only the guitars. Each kind remembers the sound you picked last.
+- **Ten more keyboard sounds**: felt piano, honky-tonk piano, electric piano, suitcase e.piano (tremolo), FM electric piano, harpsichord, clavichord, drawbar organ, celesta and music box.
+- **Pedal notation on piano scores**: **Pedal** (Ped.) and **Release** (✱) in the articulation bar, or Y and ⇧Y while notating. Each one marks only the next note. Playback holds notes while the pedal is down, on the instruments that have one.
+- **Piano scores have two staves**, joined by a brace: the upper staff (right hand, treble clef) and the lower staff (left hand, bass clef). While notating, **Staff: Upper | Lower** picks the one you write on. Tapping a note on a staff picks it too, and the keyboard moves to that hand's usual octave. Each staff has its own voices 1–3. Both staves always have the same measures, time signatures, key signatures and bar lines: adding or removing measures changes both.
+- **Clefs you can change**: tap a clef on a piano score to choose treble, bass, alto or tenor for that staff. The first clef sets how the staff starts. A clef later in the piece, or **Change clef** in a bar line's menu, changes it from that measure on, as a key signature change does. Notes keep their pitch; only how they're drawn changes. In the file: `V:RH clef=treble`, `V:LH clef=bass`, and `[K:clef=bass]` for a change.
+- Piano scores have no tablature, tuning or fretboard, and the guitar-only marks (strokes, hammer-on, bend, palm mute…) are hidden.
 
 ## New in v4.0
 **A tidier layout, with one look for every button.**

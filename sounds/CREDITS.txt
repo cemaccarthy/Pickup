@@ -40,3 +40,11 @@ Saxophones (sounds/soprano-sax, alto-sax, tenor-sax, baritone-sax)
   https://creativecommons.org/licenses/by/4.0/
   Changes: trimmed, tuned with the library's corrections, re-looped with phase-matched loops,
   level-matched between dynamics and converted to MP3.
+
+Keyboards (v5.0, for piano scores)
+  The grand piano (piano/) is the Salamander Grand from codeABC: see piano/CREDITS.txt (CC BY 3.0).
+  The honky-tonk and felt pianos play those same recordings, detuned or muffled live in the app.
+  sounds/epiano, harpsichord and clavichord are described above. sounds/celesta and music-box are
+  rendered note by note from GeneralUser GS v1.471 by S. Christian Collins (programs 8 and 10),
+  licence in GeneralUser-GS-LICENSE.txt, the same way as in codeABC.
+  The drawbar organ and the FM electric piano are generated live by the synth engine (no samples).

@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Pickup — guitar sheet music and tablature for iPhone and iPad  ·  v4.0
+  Pickup — guitar and piano sheet music and tablature for iPhone and iPad  ·  v5.0
   ─────────────────────────────────────────────────────────────
   Built on the codeABC skeleton: the same themes, typefaces, settings, PDF export and GitHub sync
   (up to three repositories). One view only: the score, with tablature in the tuning you choose.
@@ -1777,6 +1777,65 @@ input.so-num:focus{border-color:var(--accent);}
   #app.notating .nb-tools #nbChord{width:40px;}
   #app.notating .acc-b,#app.notating .acc-d{width:32px;}
 }
+
+/* ============================== v5.0: piano and guitar scores ============================== */
+:root{--k-piano:var(--purple);--k-guitar:var(--orange);}
+.t-row{display:flex;align-items:center;gap:7px;min-width:0;}
+.t-row #tTitle{min-width:0;}
+.kind-badge{flex:none;font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;border-radius:99px;padding:2px 7px;line-height:1.3;border:1px solid currentColor;}
+.kind-badge[hidden]{display:none;}
+.k-piano{--kc:var(--k-piano);} .k-guitar{--kc:var(--k-guitar);}
+.kind-badge{color:var(--kc);background:color-mix(in srgb,var(--kc) 14%,transparent);}
+.ni-top{display:flex;align-items:center;gap:6px;min-width:0;}
+.ni-top .ni-title{flex:1 1 auto;min-width:0;}
+.ni-kind{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;
+  color:var(--kc);background:color-mix(in srgb,var(--kc) 15%,transparent);border:1px solid color-mix(in srgb,var(--kc) 55%,transparent);border-radius:99px;padding:1px 7px 1px 5px;line-height:1.35;}
+.ni-kind svg{width:11px;height:11px;}
+.note-item{position:relative;}
+.note-item::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:0 3px 3px 0;background:var(--kc);opacity:.85;}
+/* the new-tune dialog: piano or guitar */
+#dlgKind{margin-top:12px;}
+#dlgKind[hidden]{display:none;}
+.dk-q{font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--muted);margin-bottom:7px;}
+.dk-row{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.dk{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:10px 11px;border-radius:11px;background:var(--panel);
+  border:1.5px solid var(--border);color:var(--text);transition:border-color .15s,background .15s,transform .1s;}
+.dk:hover{border-color:color-mix(in srgb,var(--kc) 60%,var(--border));}
+.dk:active{transform:scale(.97);}
+.dk .dk-ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:var(--kc);background:color-mix(in srgb,var(--kc) 16%,transparent);margin-bottom:3px;}
+.dk .dk-ico svg{width:17px;height:17px;}
+.dk b{font-size:13px;}
+.dk span:last-child{font-size:10.5px;color:var(--muted);line-height:1.3;}
+.dk.on{border-color:var(--kc);background:color-mix(in srgb,var(--kc) 13%,var(--panel));box-shadow:0 0 0 3px color-mix(in srgb,var(--kc) 22%,transparent);}
+.dk.on b{color:var(--kc);}
+#dlgKind.shake{animation:shake .35s;}
+.dlg:has(#dlgKind:not([hidden])){width:min(380px,92vw);}
+/* piano scores: no tuning, tablature or fretboard; guitar-only articulations hidden, pedal shown */
+#app.piano-score #btnTuning,#app.piano-score #btnTab,#app.piano-score .nb-mode{display:none !important;}
+#app.piano-score #artbar .only-guitar,#app:not(.piano-score) #artbar .only-piano{display:none;}
+#artbar .only-piano .art-t{font-family:Georgia,"Times New Roman",serif;font-style:italic;font-weight:700;}
+
+/* ============================== v5.0: grand staff and clefs ============================== */
+.nb-staff{display:none;}
+#app.grand.notating .nb-staff{display:flex;}
+.nb-staff button{width:auto !important;min-width:0;padding:0 9px 0 4px !important;display:inline-flex;align-items:center;gap:3px;}
+.nb-staff button b{font-size:12px;font-weight:700;}
+.nb-staff .st-clef{display:inline-flex;width:16px;height:30px;overflow:hidden;font-style:normal;}
+.nb-staff .st-clef svg{height:30px;width:auto;margin-left:-3px;}
+.nb-staff .st-clef svg rect{opacity:.35;}
+.cp-clefs .so-keypick{flex-direction:column;gap:2px;height:104px;}
+.cp-clefs .so-keypick span{display:flex;height:72px;}
+.cp-clefs .so-keypick svg{height:72px;}
+.cp-clefs .so-keypick b{font-size:11px;font-weight:600;}
+#popClef{width:min(300px,92vw);}
+#app.grand #score .abcjs-clef{cursor:pointer;}
+/* phones: the staff switch shows just the two clefs */
+@media (max-width:639.98px), (max-height:500px) and (pointer:coarse){
+  .nb-staff span,.nb-staff button b{display:none;}
+  #app.notating .nb-staff button{width:36px !important;height:36px;padding:0 !important;justify-content:center;}
+  .nb-staff .st-clef{width:18px;}
+}
+@media (max-width:639.98px){ #app.notating .nb-staff{order:11;} }
 </style>
 </head>
 <body>
@@ -1789,7 +1848,7 @@ input.so-num:focus{border-color:var(--accent);}
 <div id="app" data-mode="score" class="sb-closed">
   <aside id="sidebar" aria-label="Tunes and folders">
     <div class="sb-top">
-      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v4.0">v4.0</span></div>
+      <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v5.0">v5.0</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
     </div>
     <div class="sb-tools">
@@ -1842,7 +1901,7 @@ input.so-num:focus{border-color:var(--accent);}
   <main id="main">
     <header id="topbar">
       <button id="btnMenu" class="ib" aria-label="Open tunes list"></button>
-      <div class="tblock"><div id="tTitle">Pickup</div><div id="tSub">guitar music &amp; tablature</div></div>
+      <div class="tblock"><div class="t-row"><div id="tTitle">Pickup</div><span id="kindBadge" class="kind-badge" hidden></span></div><div id="tSub">guitar music &amp; tablature</div></div>
       <button id="btnTuning" class="ib tuningbtn" type="button" aria-label="Tuning" title="Tuning — choose how the guitar is tuned"><span id="tuningIco"></span><span class="tlabel">TUNING</span><span id="tuningName" class="tname">E A D G B E</span></button>
       <button id="btnInst" class="ib inst" type="button" aria-label="Choose instrument"><span id="instIco"></span><span id="instLabel">Piano</span></button>
       <button id="btnTab" class="ib tabtg" type="button" aria-label="Tablature" aria-pressed="false" hidden><span id="tabIco"></span><span>TAB</span></button>
@@ -1980,6 +2039,7 @@ input.so-num:focus{border-color:var(--accent);}
         <button id="btnNotate" class="notatebtn" type="button" aria-pressed="false" aria-label="Notate" title="Notate — write music with the piano (⌘E)"><span id="notateIco"></span><span class="nlabel">Notate</span></button>
         <div class="nb-voices" id="nbVoices" role="radiogroup" aria-label="Voice — with notes selected, tap another voice to move them there" title="The voice you're writing in. With notes selected, tap another voice to move them there (X + 1–3)"><span>Voice</span><button type="button" role="radio" data-voice="1">1</button><button type="button" role="radio" data-voice="2">2</button><button type="button" role="radio" data-voice="3">3</button></div>
         <div class="nb-ntools">
+        <div class="nb-voices nb-staff" id="nbStaff" role="radiogroup" aria-label="Staff you're writing on" title="The staff you're writing on: upper (right hand) or lower (left hand). Tapping a note on a staff also picks it."><span>Staff</span><button type="button" role="radio" data-staff="0"><i class="st-clef"></i><b>Upper</b></button><button type="button" role="radio" data-staff="1"><i class="st-clef"></i><b>Lower</b></button></div>
         <button id="nbNote" class="nb-len" type="button" aria-label="Note length" title="Note length"><span class="nb-gl" id="nbNoteGl"></span><span class="nb-dd"></span></button>
         <button id="nbRest" class="nb-len" type="button" aria-label="Rest length" title="Rest length"><span class="nb-gl" id="nbRestGl"></span><span class="nb-dd"></span></button>
         <button id="nbInsRest" class="nb-pill" type="button">Insert rest</button>
@@ -2028,7 +2088,7 @@ input.so-num:focus{border-color:var(--accent);}
     <footer id="statusbar">
       <span class="st-left">
         <span id="saveDot"></span><span id="saveText">saved</span>
-        <span class="st-sep">·</span><span class="badge">GUITAR</span>
+        <span class="st-sep">·</span><span class="badge" id="stKind">GUITAR</span>
         <span id="stWarnWrap" hidden><span class="st-sep">·</span> <span id="stWarn">⚠ 0</span></span>
         <span class="st-sep">·</span><span id="stTheme">midnight</span>
       </span>
@@ -2156,7 +2216,7 @@ input.so-num:focus{border-color:var(--accent);}
     <button class="menu-row" id="setExportABC" type="button"><span id="setAbcIco"></span><span class="mlab">Export all tunes as .abc</span></button>
     <div class="pop-div"></div>
     <button class="menu-row" id="setReset" type="button"><span id="setResetIco"></span><span class="mlab">Reset preferences</span></button>
-    <div class="pop-foot" id="setStats">Pickup v4.0 · tunes stored in GitHub</div>
+    <div class="pop-foot" id="setStats">Pickup v5.0 · tunes stored in GitHub</div>
   </div>
 </div>
 <div id="popNote" class="pop" hidden></div>
@@ -2173,6 +2233,7 @@ input.so-num:focus{border-color:var(--accent);}
 <div id="popDyn" class="pop" hidden></div>
 <div id="popSpan" class="pop" hidden></div>
 <div id="popBar" class="pop" hidden></div>
+<div id="popClef" class="pop" hidden></div>
 <div id="popMeas" class="pop" hidden></div>
 
 <div id="gate" hidden>
@@ -2184,6 +2245,13 @@ input.so-num:focus{border-color:var(--accent);}
   <div class="dlg" role="dialog" aria-modal="true">
     <h3><span id="dlgIco"></span><span id="dlgTitle">New folder</span></h3>
     <input id="dlgInput" maxlength="48" autocorrect="off" autocapitalize="words" autocomplete="off" spellcheck="false" placeholder="Folder name">
+    <div id="dlgKind" role="radiogroup" aria-label="What is this score for?" hidden>
+      <div class="dk-q">Writing for</div>
+      <div class="dk-row">
+        <button type="button" class="dk k-piano" data-kind="piano" role="radio" aria-checked="false"><span class="dk-ico" id="dkPianoIco"></span><b>Piano</b><span>Grand piano &amp; keyboards · pedal</span></button>
+        <button type="button" class="dk k-guitar" data-kind="guitar" role="radio" aria-checked="false"><span class="dk-ico" id="dkGuitarIco"></span><b>Guitar</b><span>Guitars · tablature · fretboard</span></button>
+      </div>
+    </div>
     <div id="dlgHint" hidden></div>
     <div class="dlg-btns">
       <button id="dlgCancel" class="mini" type="button">Cancel</button>
@@ -2233,6 +2301,8 @@ const fmtTime=s=>{s=Math.max(0,s||0);const m=Math.floor(s/60),r=Math.floor(s%60)
 /* ============================== ICONS ============================== */
 const I=(p,extra="")=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" ${extra}>${p}</svg>`;
 const IC={
+  keys:I('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 4v16M13 4v16M18 4v16"/><path d="M6.5 4v9h3V4M11.5 4v9h3V4M16.5 4v9h3V4" fill="currentColor" stroke="none"/>'),
+  guitar:I('<path d="M19.5 3.5 21 5l-1 1-1.5-1.5zM18.5 5.5l-6.2 6.2"/><path d="M11 9.5c-1.6-1.3-4.3-1.3-6 .6-1.9 2-2 5 .1 7.1 2.1 2.1 5.1 2 7.1.1 1.9-1.7 1.9-4.4.6-6"/><circle cx="9" cy="15" r="1.4"/><path d="m11.5 10.5 2 2"/>'),
   minus:I('<path d="M5 12h14"/>'),
   palette:I('<path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.8-.8 1.8-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.2 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.2" fill="currentColor"/><circle cx="10" cy="7" r="1.2" fill="currentColor"/><circle cx="14.5" cy="7" r="1.2" fill="currentColor"/><circle cx="17" cy="10.5" r="1.2" fill="currentColor"/>'),
   chevD:I('<path d="m6 9 6 6 6-6"/>'),
@@ -2456,14 +2526,16 @@ function pathOf(n){const c=folderChain(n.folderId);return c.length?c.map(f=>f.na
 const FIELD_RX=/^([A-Za-z+]):(.*)$/;
 function abcInfo(src){
   const o={title:"",titles:[],composer:"",key:"",meter:"",unit:"",tempo:"",rhythm:"",tunes:0,bars:0};
-  let inBody=false,tuneTitled=false;
+  let inBody=false,tuneTitled=false,firstV=null,skipV=false;
   for(const raw of String(src).split("\n")){
     const l=raw.replace(/\r$/,"");
     if(/^\s*%/.test(l))continue;
     const m=l.match(FIELD_RX);
     if(m){
       const f=m[1],v=m[2].replace(/%.*$/,"").trim();
-      if(f==="X"){o.tunes++;inBody=false;tuneTitled=false;continue;}
+      if(f==="X"){o.tunes++;inBody=false;tuneTitled=false;firstV=null;skipV=false;continue;}
+      /* several staves (a piano's two): the bars are counted on the first one only */
+      if(f==="V"){const id=v.split(/\s+/)[0];if(firstV==null)firstV=id;skipV=id!==firstV;continue;}
       if(f==="T"&&!tuneTitled&&v){o.titles.push(v);tuneTitled=true;if(!o.title)o.title=v;}
       if(f==="C"&&!o.composer)o.composer=v;
       if(f==="R"&&!o.rhythm)o.rhythm=v;
@@ -2476,6 +2548,7 @@ function abcInfo(src){
       continue;
     }
     if(!l.trim()){inBody=false;continue;}
+    if(skipV)continue;
     const body=l.replace(/"[^"]*"/g,"").replace(/![^!\s]*!/g,"").replace(/%.*$/,"").replace(/\[[A-Za-z]:[^\]]*\]/g,"");
     o.bars+=(body.match(/:*\|[\]|:]*\d*|::/g)||[]).length;
   }
@@ -2523,7 +2596,7 @@ function scopeNotes(){
    copy in IndexedDB so it opens instantly and works offline; changes are committed back in
    batches (one commit per pause), and edits made elsewhere are merged in on every sync. */
 const GH_KEY="pickup.github",GH_SESSION="pickup.session",LEGACY_KEY="pickup.legacy";
-const APP_VERSION="v4.0";
+const APP_VERSION="v5.0";
 let ghCfg=(()=>{try{return{auto:true,delay:4,...JSON.parse(localStorage.getItem(GH_KEY)||"{}")};}catch(e){return{auto:true,delay:4};}})();
 const GH={db:null,linked:false,base:{},dirs:[],files:{},head:null,tree:null,pendingAssets:[],assets:new Map(),
   syncing:false,again:false,timer:null,online:true,error:"",lastSync:0,saveT:null};
@@ -3630,6 +3703,7 @@ function renderScore(force){
   syncUndo();
   const n=activeNote();
   if(!n){scoreEl.innerHTML="";scoreVis=[];scoreSrc=null;return;}
+  syncKind();syncStaffUI();   /* the header's %%writing-for line (and the staves) can be edited by hand */
   if(!hasABC()){scoreEl.innerHTML=`<p class="sc-empty">The score engine didn’t load. Check your connection and reload Pickup.</p>`;return;}
   const src=n.content;let w=scoreEl.clientWidth||scoreScroll.clientWidth||800;
   if(!force&&src===scoreSrc&&Math.abs(w-scoreW)<2&&scoreVis.length)return;
@@ -3724,6 +3798,33 @@ const TUNING={"soprano-sax":{"v70_56":13.0,"v70_57":11.0,"v70_58":13.0,"v70_59":
 /* bowed strings: [loopStart, loopEnd, attack time] in seconds — a seamless sustain loop */
 const LOOPS={"soprano-sax":{"70_56":[1.1245,2.2147,0.004],"70_57":[1.9241,2.7912,0.004],"70_58":[2.174,3.026,0.004],"70_59":[0.9995,1.8519,0.004],"70_60":[1.0245,1.9655,0.004],"70_61":[1.5493,2.4093,0.004],"70_62":[1.4743,2.35,0.004],"70_63":[0.4998,1.3514,0.004],"70_64":[0.9246,2.0727,0.004],"70_65":[1.1245,1.9751,0.004],"70_66":[0.9995,2.0435,0.004],"70_67":[1.1495,2.0028,0.004],"70_68":[0.8246,1.8293,0.004],"70_69":[0.7996,1.6508,0.004],"70_70":[0.9746,2.1168,0.004],"70_71":[0.6497,1.6024,0.004],"70_72":[1.2994,2.1511,0.004],"70_73":[0.5997,1.6982,0.004],"70_74":[1.1995,2.0499,0.004],"70_75":[1.1495,2.0112,0.004],"70_76":[1.0495,1.992,0.004],"70_77":[1.2744,2.4244,0.004],"70_78":[0.9246,1.7843,0.004],"70_79":[1.2244,2.211,0.004],"70_80":[1.3744,2.2297,0.004],"70_81":[0.4498,1.3674,0.004],"70_82":[1.5743,2.6331,0.004],"70_83":[0.7247,1.7468,0.004],"70_84":[1.2244,2.1645,0.004],"70_85":[0.8996,2.0493,0.004],"70_86":[1.2494,2.1849,0.004],"70_87":[0.7996,1.8791,0.004],"70_88":[0.5997,1.7084,0.004],"110_56":[0.5997,1.4534,0.004],"110_57":[1.5993,2.67,0.004],"110_58":[1.3244,2.1767,0.004],"110_59":[1.4244,2.286,0.004],"110_60":[0.7247,1.8351,0.004],"110_61":[0.4498,1.3032,0.004],"110_62":[2.0741,3.2217,0.004],"110_63":[1.4993,2.6456,0.004],"110_64":[0.9995,2.1256,0.004],"110_65":[1.5243,2.5156,0.004],"110_66":[1.4743,2.3246,0.004],"110_67":[1.8242,2.8919,0.004],"110_68":[2.249,3.1796,0.004],"110_69":[0.7746,1.6361,0.004],"110_70":[1.4743,2.3293,0.004],"110_71":[1.7242,2.6595,0.004],"110_72":[1.0245,1.9697,0.004],"110_73":[0.8496,1.9332,0.004],"110_74":[1.2744,2.3601,0.004],"110_75":[0.8996,1.7579,0.004],"110_76":[1.9491,2.989,0.004],"110_77":[1.3494,2.2019,0.004],"110_78":[2.174,3.2616,0.004],"110_79":[1.7492,2.6246,0.004],"110_80":[0.8996,1.8388,0.004],"110_81":[1.9491,3.0276,0.004],"110_82":[0.4498,1.3589,0.004],"110_83":[1.6243,2.7136,0.004],"110_84":[1.7242,2.8524,0.004],"110_85":[1.5493,2.6041,0.004],"110_86":[0.4498,1.5746,0.004],"110_87":[0.8496,1.7985,0.004],"110_88":[1.7992,2.7241,0.004]},"alto-sax":{"70_49":[0.4498,1.4285,0.004],"70_50":[0.4498,1.5908,0.004],"70_51":[0.4748,1.5171,0.004],"70_52":[0.8246,1.7931,0.004],"70_53":[0.4498,1.4932,0.004],"70_54":[1.9741,2.8286,0.004],"70_55":[1.9491,2.8334,0.004],"70_56":[1.7742,2.8225,0.004],"70_57":[0.4498,1.5511,0.004],"70_58":[1.4743,2.3289,0.004],"70_59":[1.2494,2.299,0.004],"70_60":[1.5993,2.7211,0.004],"70_61":[1.5993,2.4512,0.004],"70_62":[1.8242,2.6755,0.004],"70_63":[1.2744,2.2236,0.004],"70_64":[1.3744,2.3379,0.004],"70_65":[0.5747,1.4274,0.004],"70_66":[0.4998,1.3502,0.004],"70_67":[1.3744,2.2351,0.004],"70_68":[0.7996,1.7719,0.004],"70_69":[0.4498,1.302,0.004],"70_70":[0.8996,1.7502,0.004],"70_71":[1.8242,2.7533,0.004],"70_72":[0.4498,1.301,0.004],"70_73":[2.174,3.2637,0.004],"70_74":[2.149,3.0027,0.004],"70_75":[1.1745,2.0257,0.004],"70_76":[1.8741,2.9679,0.004],"70_77":[0.6747,1.7922,0.004],"70_78":[1.2994,2.1528,0.004],"70_79":[2.0241,2.8893,0.004],"70_80":[1.6742,2.6046,0.004],"70_81":[0.4498,1.5417,0.004],"110_49":[0.4498,1.5961,0.004],"110_50":[1.1245,2.2409,0.004],"110_51":[0.4498,1.5869,0.004],"110_52":[2.0491,2.935,0.004],"110_53":[1.4493,2.4038,0.004],"110_54":[1.2994,2.1725,0.004],"110_55":[0.4998,1.4115,0.004],"110_56":[0.7247,1.8739,0.004],"110_57":[2.0241,3.071,0.004],"110_58":[2.224,3.0754,0.004],"110_59":[0.9246,2.0658,0.004],"110_60":[0.8996,1.9375,0.004],"110_61":[1.6493,2.7932,0.004],"110_62":[1.2994,2.4491,0.004],"110_63":[1.8991,2.7864,0.004],"110_64":[1.5743,2.6013,0.004],"110_65":[1.6742,2.7074,0.004],"110_66":[1.7242,2.6237,0.004],"110_67":[1.6493,2.5583,0.004],"110_68":[0.6747,1.7718,0.004],"110_69":[0.4748,1.3249,0.004],"110_70":[1.8741,2.7746,0.004],"110_71":[1.6493,2.5019,0.004],"110_72":[2.0741,3.0137,0.004],"110_73":[1.1995,2.1379,0.004],"110_74":[1.9991,2.9674,0.004],"110_75":[1.5243,2.3751,0.004],"110_76":[1.8242,2.6743,0.004],"110_77":[1.3244,2.3382,0.004],"110_78":[1.7992,2.6555,0.004],"110_79":[2.124,2.9827,0.004],"110_80":[1.2244,2.28,0.004],"110_81":[0.5997,1.7471,0.004]},"tenor-sax":{"70_44":[0.5747,1.6352,0.004],"70_45":[1.5743,2.4861,0.004],"70_46":[0.9246,1.8107,0.004],"70_47":[0.4998,1.4798,0.004],"70_48":[1.0995,2.0044,0.004],"70_49":[0.6247,1.4776,0.004],"70_50":[1.4993,2.4419,0.004],"70_51":[0.6997,1.5695,0.004],"70_52":[0.4498,1.3039,0.004],"70_53":[0.4498,1.4031,0.004],"70_54":[1.4743,2.328,0.004],"70_55":[0.4498,1.5408,0.004],"70_56":[0.4498,1.5805,0.004],"70_57":[1.4743,2.4964,0.004],"70_58":[0.9746,1.9861,0.004],"70_59":[0.4498,1.4458,0.004],"70_60":[0.4498,1.5971,0.004],"70_61":[0.6247,1.6489,0.004],"70_62":[0.6997,1.7044,0.004],"70_63":[1.4244,2.4969,0.004],"70_64":[1.1245,1.999,0.004],"70_65":[1.0245,2.1233,0.004],"70_66":[0.8246,1.8482,0.004],"70_67":[0.4498,1.4783,0.004],"70_68":[0.4498,1.3137,0.004],"70_69":[0.7247,1.7537,0.004],"70_70":[1.5493,2.5524,0.004],"70_71":[1.1995,2.3307,0.004],"70_72":[0.8996,1.7503,0.004],"70_73":[2.0241,2.9635,0.004],"70_74":[1.1745,2.0277,0.004],"70_75":[1.0495,2.1747,0.004],"70_76":[1.8492,2.816,0.004],"110_44":[0.7746,1.6545,0.004],"110_45":[1.3244,2.4014,0.004],"110_46":[1.9991,2.9559,0.004],"110_47":[0.8996,1.8324,0.004],"110_48":[0.7996,1.6904,0.004],"110_49":[0.5498,1.6844,0.004],"110_50":[1.8741,2.7696,0.004],"110_51":[1.2244,2.2993,0.004],"110_52":[1.6992,2.5841,0.004],"110_53":[0.6747,1.655,0.004],"110_54":[1.4493,2.3074,0.004],"110_55":[0.4498,1.3048,0.004],"110_56":[0.4498,1.5965,0.004],"110_57":[0.4498,1.5494,0.004],"110_58":[0.4498,1.5994,0.004],"110_59":[0.4998,1.534,0.004],"110_60":[1.4244,2.3894,0.004],"110_61":[1.6243,2.4825,0.004],"110_62":[1.5743,2.5346,0.004],"110_63":[0.5248,1.3773,0.004],"110_64":[1.3494,2.2549,0.004],"110_65":[0.4748,1.4314,0.004],"110_66":[0.5248,1.6079,0.004],"110_67":[0.4498,1.441,0.004],"110_68":[0.7746,1.6279,0.004],"110_69":[1.1995,2.3487,0.004],"110_70":[1.7242,2.7116,0.004],"110_71":[1.3744,2.2254,0.004],"110_72":[1.8492,2.775,0.004],"110_73":[1.4743,2.5072,0.004],"110_74":[1.5243,2.5971,0.004],"110_75":[0.8996,2.0286,0.004],"110_76":[0.8746,1.9872,0.004]},"baritone-sax":{"55_36":[0.4748,1.3648,0.004],"55_37":[0.4748,1.3648,0.004],"55_38":[1.2494,2.1071,0.004],"55_39":[1.2494,2.1071,0.004],"55_40":[0.6997,1.6566,0.004],"55_41":[0.6997,1.591,0.004],"55_42":[0.8746,2.0203,0.004],"55_43":[0.7247,1.7145,0.004],"55_44":[0.8496,1.8156,0.004],"55_45":[0.6747,1.6262,0.004],"55_46":[0.4498,1.5948,0.004],"55_47":[0.4498,1.5964,0.004],"55_48":[0.7247,1.5775,0.004],"55_49":[0.7746,1.6486,0.004],"55_50":[0.4498,1.3062,0.004],"55_51":[0.4498,1.3343,0.004],"55_52":[0.6497,1.5132,0.004],"55_53":[0.7247,1.8476,0.004],"55_54":[0.4498,1.3035,0.004],"55_55":[0.6997,1.6898,0.004],"55_56":[0.6747,1.5593,0.004],"55_57":[0.7497,1.6022,0.004],"55_58":[0.4498,1.4854,0.004],"55_59":[0.5747,1.4934,0.004],"55_60":[0.5997,1.6173,0.004],"55_61":[0.9246,1.785,0.004],"55_62":[0.4748,1.5112,0.004],"55_63":[0.8746,1.7262,0.004],"55_64":[0.4498,1.4358,0.004],"55_65":[0.4498,1.5095,0.004],"55_66":[0.5498,1.6936,0.004],"55_67":[0.4498,1.5251,0.004],"55_68":[0.6497,1.6678,0.004],"55_69":[0.8246,1.8957,0.004],"85_36":[0.4498,1.3144,0.004],"85_37":[0.7746,1.6781,0.004],"85_38":[0.7996,1.7273,0.004],"85_39":[0.6497,1.5082,0.004],"85_40":[0.7746,1.8647,0.004],"85_41":[0.5248,1.5573,0.004],"85_42":[0.7746,1.6298,0.004],"85_43":[0.6997,1.7518,0.004],"85_44":[0.4498,1.3013,0.004],"85_45":[0.8746,1.9721,0.004],"85_46":[0.4498,1.3731,0.004],"85_47":[0.4498,1.4834,0.004],"85_48":[0.6497,1.5183,0.004],"85_49":[0.4498,1.5632,0.004],"85_50":[0.4498,1.356,0.004],"85_51":[0.5498,1.4011,0.004],"85_52":[0.4498,1.3008,0.004],"85_53":[0.7746,1.7035,0.004],"85_54":[1.0745,1.9842,0.004],"85_55":[0.7996,1.6507,0.004],"85_56":[0.6497,1.5845,0.004],"85_57":[0.6247,1.7249,0.004],"85_58":[0.6497,1.7464,0.004],"85_59":[0.4748,1.3445,0.004],"85_60":[0.4748,1.3702,0.004],"85_61":[0.9746,1.8678,0.004],"85_62":[0.7497,1.7007,0.004],"85_63":[0.4498,1.4305,0.004],"85_64":[0.7746,1.6541,0.004],"85_65":[0.5248,1.4312,0.004],"85_66":[1.0745,1.9906,0.004],"85_67":[0.4498,1.4517,0.004],"85_68":[0.8746,1.7738,0.004],"85_69":[0.5747,1.5128,0.004],"115_36":[1.1245,2.0525,0.004],"115_37":[0.5498,1.4111,0.004],"115_38":[0.4498,1.3629,0.004],"115_39":[1.0495,2.1392,0.004],"115_40":[1.0495,1.9357,0.004],"115_41":[0.6247,1.5531,0.004],"115_42":[0.4498,1.5633,0.004],"115_43":[1.0495,1.9403,0.004],"115_44":[0.7247,1.6627,0.004],"115_45":[1.1995,2.1766,0.004],"115_46":[0.6997,1.7582,0.004],"115_47":[0.7746,1.662,0.004],"115_48":[0.6247,1.5475,0.004],"115_49":[0.6997,1.7905,0.004],"115_50":[0.5747,1.44,0.004],"115_51":[0.4498,1.3214,0.004],"115_52":[0.5997,1.6486,0.004],"115_53":[0.4998,1.4774,0.004],"115_54":[0.4498,1.5944,0.004],"115_55":[0.4998,1.4926,0.004],"115_56":[0.4748,1.3376,0.004],"115_57":[0.5997,1.5777,0.004],"115_58":[0.4498,1.5803,0.004],"115_59":[0.4498,1.5273,0.004],"115_60":[0.4498,1.4274,0.004],"115_61":[0.4498,1.3931,0.004],"115_62":[0.4498,1.3484,0.004],"115_63":[0.4498,1.3896,0.004],"115_64":[0.4498,1.3029,0.004],"115_65":[0.4498,1.3023,0.004],"115_66":[0.4498,1.4027,0.004],"115_67":[0.4498,1.4437,0.004],"115_68":[0.4498,1.3557,0.004],"115_69":[0.4498,1.3011,0.004]},"trumpet":{"110_53":[1.4493,2.4515,0.004],"70_53":[2.7488,3.751,0.004],"110_57":[0.8746,1.8746,0.004],"70_57":[1.7992,2.7992,0.004],"110_60":[2.8487,3.8501,0.004],"70_60":[1.8741,2.8756,0.004],"110_63":[2.6238,3.6234,0.004],"70_63":[0.9995,1.9991,0.004],"110_67":[1.9241,2.9241,0.004],"70_67":[2.149,3.149,0.004],"110_70":[1.7992,2.7988,0.004],"70_70":[0.5498,1.5494,0.004],"110_74":[1.7242,2.7237,0.004],"70_74":[1.2494,2.2489,0.004],"110_77":[2.5488,3.5482,0.004],"70_77":[2.8487,3.848,0.004],"110_81":[1.4743,2.4743,0.004],"70_81":[2.3739,3.3739,0.004],"110_84":[2.8487,3.8492,0.004],"70_84":[1.7742,2.7747,0.004]},"trombone":{"110_34":[0.8746,1.87,0.004],"70_34":[1.9241,2.9195,0.004],"110_37":[2.199,3.1947,0.004],"70_37":[2.5988,3.5946,0.004],"110_39":[1.2744,2.2772,0.004],"70_39":[2.6488,3.6516,0.004],"110_41":[1.6742,2.6707,0.004],"70_41":[2.8487,3.8452,0.004],"110_46":[2.7238,3.7277,0.004],"70_46":[0.7746,1.7786,0.004],"110_50":[2.174,3.1751,0.004],"70_50":[2.0491,3.0502,0.004],"110_53":[1.0245,2.0267,0.004],"70_53":[2.6488,3.651,0.004],"110_60":[2.3489,3.3504,0.004],"70_60":[0.5248,1.5262,0.004],"110_61":[2.3489,3.3483,0.004],"70_61":[1.7242,2.7236,0.004],"110_63":[0.5248,1.5244,0.004],"70_63":[1.3994,2.399,0.004],"110_65":[1.0995,2.0988,0.004],"70_65":[2.4989,3.4982,0.004]},"horn":{"110_33":[2.0741,3.0741,0.004],"70_33":[2.0741,3.0741,0.004],"110_36":[1.5743,2.5681,0.004],"70_36":[0.8996,1.8934,0.004],"110_39":[1.7992,2.802,0.004],"70_39":[2.8487,3.8515,0.004],"110_43":[2.0241,3.0241,0.004],"70_43":[2.099,3.0991,0.004],"110_46":[1.7492,2.7532,0.004],"70_46":[0.6497,1.6537,0.004],"110_50":[0.5747,1.5759,0.004],"70_50":[1.3244,2.3255,0.004],"110_53":[2.6238,3.626,0.004],"70_53":[2.6988,3.701,0.004],"110_57":[2.5738,3.5738,0.004],"70_57":[2.4989,3.4989,0.004],"110_60":[2.7737,3.7752,0.004],"70_60":[2.4239,3.4253,0.004],"110_63":[2.3739,3.3735,0.004],"70_63":[1.9991,2.9987,0.004],"110_66":[2.299,3.299,0.004],"70_66":[2.274,3.274,0.004],"110_69":[2.4489,3.4489,0.004],"70_69":[2.4489,3.4489,0.004],"110_71":[2.4489,3.4491,0.004],"70_71":[2.4489,3.4491,0.004],"110_74":[1.1745,2.1739,0.004],"70_74":[1.1745,2.1739,0.004],"110_77":[1.6992,2.6986,0.004],"70_77":[1.6992,2.6986,0.004]},"tuba":{"110_29":[0.4998,1.5077,0.004],"70_29":[0.4998,1.5077,0.004],"110_34":[0.5997,1.5951,0.004],"70_34":[2.8237,3.8191,0.004],"110_39":[0.7247,1.7275,0.004],"70_39":[1.5743,2.5771,0.004],"110_41":[0.4998,1.4963,0.004],"70_41":[0.9995,1.996,0.004],"110_46":[0.4498,1.4537,0.004],"70_46":[2.174,3.178,0.004],"110_50":[1.1995,2.2006,0.004],"70_50":[2.224,3.2251,0.004],"110_53":[0.4748,1.477,0.004],"70_53":[2.0241,3.0263,0.004],"110_58":[1.3994,2.399,0.004],"70_58":[0.4498,1.4495,0.004],"110_62":[0.7247,1.7258,0.004],"70_62":[0.7247,1.7258,0.004]},"overdrive-guitar":{"40":[0.6247,2.0167,0.004],"43":[1.2494,2.6188,0.004],"46":[1.2744,2.6518,0.004],"49":[0.5498,1.1538,0.004],"52":[1.7742,3.1347,0.004],"55":[0.8246,2.1871,0.004],"58":[0.6497,1.8495,0.004],"61":[2.5488,3.9415,0.004],"64":[0.6497,1.7578,0.004],"67":[1.4493,2.7359,0.004],"70":[0.4998,1.8473,0.004],"73":[0.4998,1.2892,0.004],"76":[2.8987,4.2706,0.004],"79":[2.8737,3.9629,0.004],"82":[2.3989,3.7644,0.004],"85":[2.3239,3.6961,0.004],"88":[0.7247,2.0883,0.004]},"distortion-guitar":{"40":[1.8242,2.43,0.004],"43":[2.8487,3.4499,0.004],"46":[0.9496,1.5579,0.004],"49":[1.9241,3.3211,0.004],"52":[1.5743,2.973,0.004],"55":[2.9986,4.2056,0.004],"58":[0.9246,2.1323,0.004],"61":[0.6997,1.7045,0.004],"64":[0.9496,1.5824,0.004],"67":[0.9746,1.5778,0.004],"70":[0.7746,1.9779,0.004],"73":[0.8496,2.0523,0.004],"76":[0.6747,1.6785,0.004],"79":[1.0495,1.6502,0.004],"82":[0.6747,1.8744,0.004],"85":[0.7497,1.3526,0.004],"88":[0.4998,1.1029,0.004]},"violin":{"55":[1.0995,2.0995,0.003],"57":[2.099,3.099,0.003],"60":[1.7992,2.8006,0.003],"64":[4.8478,5.8489,0.003],"67":[1.9241,2.9241,0.003],"69":[4.7728,5.7728,0.003],"72":[0.6497,1.6492,0.003],"76":[3.0736,4.0732,0.003],"79":[0.3998,1.3998,0.003],"81":[4.1731,5.1731,0.003],"84":[3.1736,4.174,0.003],"88":[2.4489,3.4493,0.003],"91":[3.3735,4.3735,0.003],"93":[3.7983,4.7983,0.003],"96":[1.3244,2.3244,0.003]},"viola":{"48":[0.6747,1.6761,0.003],"52":[0.9496,1.9507,0.003],"55":[1.1245,2.1245,0.003],"59":[1.2744,2.2746,0.003],"62":[0.4998,1.5009,0.003],"65":[0.7996,1.799,0.003],"69":[1.2994,2.2994,0.003],"72":[0.8246,1.8241,0.003],"76":[1.1495,2.1491,0.003],"79":[0.3998,1.3998,0.003],"83":[0.9496,1.9498,0.003]},"cello":{"36":[0.4748,1.4686,0.003],"38":[1.1745,2.1688,0.003],"39":[0.6747,1.6775,0.003],"40":[0.8246,1.8197,0.003],"41":[0.8246,1.8211,0.003],"43":[1.0495,2.0495,0.003],"44":[0.4498,1.4515,0.003],"45":[1.3244,2.3244,0.003],"46":[0.3998,1.4038,0.003],"47":[0.7497,1.7459,0.003],"48":[0.3998,1.4012,0.003],"49":[0.6997,1.7026,0.003],"50":[0.6497,1.6508,0.003],"51":[0.9746,1.9774,0.003],"52":[1.0745,2.0756,0.003],"53":[0.8996,1.9018,0.003],"54":[0.6247,1.6247,0.003],"55":[0.8496,1.8496,0.003],"56":[0.8496,1.8513,0.003],"57":[0.8496,1.8496,0.003],"58":[0.5248,1.5244,0.003],"59":[0.4998,1.5,0.003],"60":[0.4748,1.4762,0.003],"61":[0.8496,1.849,0.003],"62":[0.7497,1.7508,0.003],"63":[0.7247,1.7243,0.003],"64":[0.6747,1.6758,0.003],"65":[0.7996,1.799,0.003],"66":[0.9246,1.9246,0.003],"67":[0.8496,1.8496,0.003],"68":[0.8496,1.8489,0.003],"69":[0.7247,1.7247,0.003],"70":[0.8496,1.8493,0.003],"71":[1.2744,2.2746,0.003],"72":[2.099,3.0986,0.003]},"bass":{"30":[1.4993,2.4939,0.003],"31":[4.6729,5.6729,0.003],"34":[1.5493,2.5446,0.003],"36":[3.8732,4.867,0.003],"38":[1.8492,2.8435,0.003],"40":[3.7733,4.7683,0.003],"42":[4.323,5.3176,0.003],"44":[4.0232,5.0249,0.003],"45":[4.6479,5.6479,0.003],"49":[0.4998,1.5027,0.003],"52":[4.7728,5.774,0.003],"56":[2.0491,3.0507,0.003],"59":[1.0495,2.0498,0.003]},"flute":{"60":[3.5734,4.5748,0.003],"64":[3.8732,4.8744,0.003],"69":[1.5243,2.5243,0.003],"72":[3.0736,4.0731,0.003],"76":[2.9487,3.9483,0.003],"81":[0.5747,1.5747,0.003],"84":[4.8478,5.8483,0.003],"88":[3.9982,4.9985,0.003],"93":[0.9496,1.9496,0.003],"96":[1.8991,2.8991,0.003]},"clarinet":{"50":[1.8741,2.8753,0.003],"53":[2.9986,4.0008,0.003],"58":[2.3489,3.3486,0.003],"62":[4.298,5.2992,0.003],"65":[2.8737,3.873,0.003],"70":[0.3998,1.3995,0.003],"74":[1.1995,2.1989,0.003],"77":[4.6229,5.6222,0.003],"82":[3.9232,4.9229,0.003],"86":[3.0486,4.0489,0.003],"90":[1.0495,2.0495,0.003]},"oboe":{"58":[1.1995,2.1991,0.003],"62":[0.7746,1.7758,0.003],"65":[1.5493,2.5486,0.003],"70":[1.6243,2.6239,0.003],"74":[1.3494,2.3488,0.003],"77":[1.2244,2.2238,0.003],"82":[1.3494,2.349,0.003],"86":[1.5743,2.5746,0.003],"89":[0.8496,1.8497,0.003]},"bassoon":{"34":[1.3494,2.3447,0.003],"37":[1.3994,2.3951,0.003],"41":[0.7247,1.7212,0.003],"43":[0.3998,1.3998,0.003],"45":[1.8242,2.8242,0.003],"48":[3.9482,4.9496,0.003],"55":[4.423,5.423,0.003],"57":[0.6247,1.6247,0.003],"60":[1.7742,2.7756,0.003],"64":[0.3998,1.401,0.003],"67":[2.8237,3.8237,0.003],"69":[0.9995,1.9995,0.003],"72":[2.0241,3.0236,0.003]}};
 const INSTR=[
+  /* keyboards, for piano scores: the Salamander grand from codeABC and ten more */
+  {id:"piano",name:"Grand piano",short:"Piano",gm:0,grp:"Pianos",kind:"piano",desc:"Salamander Grand · Yamaha C5 · 3 velocity layers · sustain pedal",
+   path:(L,p)=>`piano/v${L}/${p}.mp3`,layers:[5,10,14],ref:{5:46,10:86,14:118},pick:v=>v<=60?5:v<=108?10:14,
+   pitches:P3(21,108),pedal:true,dyn:1.3,gain:.42,rel:p=>p<45?.55:p<62?.42:p<78?.3:.22},
+  {id:"felt-piano",name:"Felt piano",short:"Felt",gm:0,grp:"Pianos",kind:"piano",desc:"The grand with felt on the hammers: soft, warm and close · sustain pedal",sid:"piano",
+   path:(L,p)=>`piano/v${L}/${p}.mp3`,layers:[5,10],ref:{5:46,10:86},pick:v=>v<=84?5:10,
+   pitches:P3(21,108),pedal:true,dyn:1.1,gain:.62,rel:p=>p<62?.6:.45,
+   fx:[{t:"lowpass",freq:1500,q:.4},{t:"spring",dur:2.4,mix:.28,smooth:true}]},
+  {id:"honky-tonk",name:"Honky-tonk piano",short:"Honky-tonk",gm:3,grp:"Pianos",kind:"piano",desc:"An old upright out of tune with itself: two strings a few cents apart · sustain pedal",sid:"piano",honky:true,
+   path:(L,p)=>`piano/v${L}/${p}.mp3`,layers:[10,14],ref:{10:86,14:118},pick:v=>v<=96?10:14,
+   pitches:P3(21,108),pedal:true,dyn:1.2,gain:.3,rel:p=>p<62?.4:.26,
+   fx:[{t:"lowpass",freq:5200,q:.7}]},
+  {id:"epiano",name:"Electric piano",short:"E.piano",gm:4,grp:"Electric pianos",kind:"piano",desc:"Tine electric piano · 2 velocity layers · sustain pedal",
+   layers:[90,120],ref:{90:88,120:118},pick:v=>v<=108?90:120,pitches:P3(28,100),pedal:true,dyn:1.2,gain:0.075,rel:p=>p<60?.4:.3},
+  {id:"suitcase-epiano",name:"Suitcase e.piano",short:"Suitcase",gm:4,grp:"Electric pianos",kind:"piano",desc:"Tine piano through its stereo tremolo amp, with a touch of chorus · sustain pedal",sid:"epiano",
+   path:(L,p)=>`sounds/epiano/v${L}/${p}.mp3`,layers:[90,120],ref:{90:88,120:118},pick:v=>v<=108?90:120,pitches:P3(28,100),pedal:true,dyn:1.2,gain:0.085,rel:p=>p<60?.45:.35,
+   fx:[{t:"tremolo",rate:4.6,depth:.45},{t:"chorus",rate:.6,depth:.0018,delay:.01,mix:.3}]},
+  {id:"fm-piano",name:"FM electric piano",short:"FM piano",gm:5,grp:"Electric pianos",kind:"piano",desc:"Classic 80s FM tine piano · bright bell-like attack · no download",osc:true,layers:[],pedal:true,dyn:1,gain:.1},
+  {id:"harpsichord",name:"Harpsichord",short:"Harpsi",gm:6,grp:"Early keyboards",kind:"piano",desc:"Plucked quills · damped on release (no pedal)",
+   layers:[100],ref:{100:100},pitches:P3(29,92),pedal:false,dyn:.25,gain:0.21,rel:()=>.1},
+  {id:"clavichord",name:"Clavichord",short:"Clavi",gm:7,grp:"Early keyboards",kind:"piano",desc:"Modelled tangent-struck strings · soft & intimate (no pedal)",
+   layers:[100],ref:{100:96},pitches:P3(36,87),pedal:false,dyn:1.1,gain:0.18,rel:()=>.09},
+  {id:"organ",name:"Drawbar organ",short:"Organ",gm:16,grp:"Organ & bells",kind:"piano",desc:"Tonewheel drawbar organ with rotary speaker · no download",osc:true,layers:[],pedal:true,dyn:.5,gain:.1},
+  {id:"celesta",name:"Celesta",short:"Celesta",gm:8,grp:"Organ & bells",kind:"piano",desc:"Hammered steel plates · sweet and bell-like · rings out",
+   layers:[100],ref:{100:96},pitches:[48,51,54,57,60,63,66,69,72,75,78,81,84,87,90,93,96,99,102,105],pedal:false,ring:true,dyn:1.1,gain:0.176,rel:()=>0.3},
+  {id:"music-box",name:"Music box",short:"Music box",gm:10,grp:"Organ & bells",kind:"piano",desc:"Tiny steel comb plucked by a turning drum · rings out",
+   layers:[100],ref:{100:96},pitches:[48,51,54,57,60,63,66,69,72,75,78,81,84,87,90,93,96],pedal:false,ring:true,dyn:1.1,gain:0.243,rel:()=>0.3},
   {id:"guitar",name:"Classical guitar",short:"Guitar",gm:24,grp:"Acoustic guitars",desc:"Recorded nylon-string guitar · tablature",
    layers:[100],ref:{100:96},pitches:[35, 38, 40, 42, 44, 45, 47, 49, 50, 52, 54, 55, 57, 59, 61, 63, 64, 66, 68, 69, 71, 73, 74, 76, 78, 79, 80, 81, 82],pedal:false,dyn:1.1,gain:.3,rel:p=>p<52?.3:.22,
    tab:true,soft:true,spread:true,oct:-12},
@@ -3777,11 +3878,13 @@ const INSTR=[
    layers:[100],ref:{100:96},pitches:[40,43,46,49,52,55,58,61,64,67,70,73,76,79,82,85,88],pedal:false,dyn:1.1,gain:0.17,rel:p=>p<52?.25:.2,tab:true,soft:true,spread:true,oct:-12,
    fx:[{t:"drive",amount:1.8,tone:6000,level:.95},{t:"delay",time:.11,fb:.08,mix:.38,tone:4200},{t:"spring",dur:1.4,mix:.22}]}
 ];
-const INST_GRPS=["Acoustic guitars","Electric guitars","Pedalboard guitars","Guitars","Keyboards","Strings","Woodwinds","Brass","Mallets","Synths","Retro"];
+const INST_GRPS=["Pianos","Electric pianos","Early keyboards","Organ & bells","Acoustic guitars","Electric guitars","Pedalboard guitars","Guitars","Keyboards","Strings","Woodwinds","Brass","Mallets","Synths","Retro"];
 INSTR.forEach(it=>{if(it.tab&&!it.tabKind)it.tabKind="guitar";});
+/* every sound belongs to one kind of score: piano scores offer only the keyboards, guitar scores only the guitars */
+INSTR.forEach(it=>{if(!it.kind)it.kind=it.tab?"guitar":"piano";});
 INSTR.forEach(it=>{if(!it.grp)it.grp=/^(guitar|steel)$/.test(it.id)?"Guitars":/^(violin|viola|cello|bass|pizzicato)(pizz)?$/.test(it.id)?"Strings":/^(flute|oboe|clarinet|bassoon)$/.test(it.id)?"Woodwinds":/^(vibraphone|marimba|xylophone)$/.test(it.id)?"Mallets":"Keyboards";});
 INSTR.forEach(it=>{if(!it.path)it.path=(L,p)=>`sounds/${it.sid||it.id}/v${L}/${p}.mp3`;if(!it.pick)it.pick=()=>it.layers[0];});
-const instOf=id=>INSTR.find(i=>i.id===id)||INSTR[0];
+const instOf=id=>INSTR.find(i=>i.id===id)||INSTR.find(i=>i.id==="guitar");
 /* General MIDI programs (from %%MIDI program, or %%instrument) → the nearest Pickup sound.
    Program 0 means "not assigned": that voice uses the instrument picked with ♫. */
 const GM_TO_INST=p=>{
@@ -3811,6 +3914,42 @@ function effInst(n){
   return (n.pz||(n.ins&&n.ins.pizz))&&base.pizz?instOf(base.pizz):base;
 }
 const curInst=()=>instOf(prefs.instrument);
+/* ============================== PIANO OR GUITAR SCORE ==============================
+   Every new tune is written for piano or for guitar, recorded in its header as %%writing-for piano
+   (or guitar); tunes without the line are guitar scores, as every tune was before v5.0. A piano score
+   plays and offers only the keyboards, has no tablature, tuning or fretboard, and gets the sustain
+   pedal in the articulation bar; a guitar score offers only the guitars. The sound picked last for
+   each kind is remembered and comes back when a tune of that kind is opened. */
+const KIND_RX=/^%%writing-for[ \t]+(piano|guitar)\b/im;
+const kindOf=src=>{const m=String(src||"").match(KIND_RX);return m?m[1].toLowerCase():"guitar";};
+const KIND_NAME={piano:"Piano",guitar:"Guitar"};
+let curKind="guitar";
+const instsFor=k=>INSTR.filter(i=>!i.hidden&&i.kind===k);
+function syncKind(){
+  const n=activeNote();const k=n?kindOf(n.content):curKind;
+  const changed=k!==curKind;curKind=k;
+  app.classList.toggle("piano-score",k==="piano");app.classList.toggle("guitar-score",k!=="piano");
+  if(curInst().kind!==k){
+    const want=instOf(prefs["inst_"+k]);
+    if(PB.playing)pause();
+    prefs.instrument=want.kind===k&&!want.hidden?want.id:k==="piano"?"piano":"guitar";
+    if(typeof freeOtherInstruments==="function")freeOtherInstruments([prefs.instrument]);
+    syncInstUI();updateSoundStat();markDirty();
+  }
+  /* a piano has no frets: write with the keyboard, and go back to the fretboard on the next guitar score */
+  if(k==="piano"&&prefs.inputMode==="frets"){ui.fretsWas=true;setInputMode("keys",true);}
+  else if(k!=="piano"&&ui.fretsWas){ui.fretsWas=false;setInputMode("frets",true);}
+  if(changed){buildSetInst();if(NT.on){[...ART.down].forEach(id=>{const a=ARTICS.find(x=>x.id===id);if(a&&!artShown(a))ART.down.delete(id);});}if($("artbar").children.length)syncArtBar();}
+  if(changed&&typeof syncTuningUI==="function")syncTuningUI();
+  const sk=$("stKind");if(sk)sk.textContent=KIND_NAME[k].toUpperCase();
+  const kb=$("kindBadge");if(kb){kb.textContent=KIND_NAME[k];kb.className="kind-badge k-"+k;kb.hidden=!n;kb.title=`${KIND_NAME[k]} score`;}
+  return changed;
+}
+function buildSetInst(){
+  const sel=$("setInst");if(!sel)return;
+  sel.innerHTML=instsFor(curKind).map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join("");
+  sel.value=curInst().id;
+}
 const SND={buf:{},loading:{}};
 const sndKey=(it,L)=>it.id+":"+L;
 function decodeAudio(ctx,ab){
@@ -3931,6 +4070,12 @@ const noteEnd=(it,n)=>it.pedal&&n.pe>n.e?n.pe:n.e;
 function voice(ctx,dest,n,when,warp,it){
   it=it||effInst(n);
   const a=voice1(ctx,dest,n,when,warp,it);
+  if(it.honky&&a){
+    /* a honky-tonk upright: each note's strings a few cents apart, so they beat against each other */
+    const b=voice1(ctx,dest,{...n,c:(n.c||0)+13,v:Math.max(1,n.v*.8)},when+.004,warp,it);
+    if(!b)return a;
+    return {src:{stop:t=>{try{a.src.stop(t);}catch(_){}try{b.src.stop(t);}catch(_){}}},g:a.g,end:Math.max(a.end,b.end)};
+  }
   if(!it.twelve||!a)return a;
   /* a 12-string: the low four courses pair each string with one an octave up, the top two with a unison */
   const low=n.p+(it.oct||0)<59;
@@ -4067,6 +4212,9 @@ function pedal(ctx,src,f){
       mix(f.mix);const d=ctx.createDelay(2),fb=ctx.createGain(),lp=ctx.createBiquadFilter();
       d.delayTime.value=f.time;fb.gain.value=f.fb;lp.type="lowpass";lp.frequency.value=f.tone;
       src.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(wet);break;}
+    case"lowpass":{
+      /* a tone control: felt hammers, or an old upright's worn ones */
+      const lp=ctx.createBiquadFilter();lp.type="lowpass";lp.frequency.value=f.freq;lp.Q.value=f.q||.7;src.connect(lp);lp.connect(out);break;}
     case"spring":{
       mix(f.mix);const cv=ctx.createConvolver();cv.buffer=springIR(ctx,f.dur,f.smooth);src.connect(cv);cv.connect(wet);break;}
     default:src.connect(out);
@@ -4319,7 +4467,7 @@ function setInstrument(id,silent){
   const was=PB.playing,pos=curPos();
   if(was){silence(true);PB.playing=false;clearInterval(PB.timer);PB.pos=pos;}
   const tabWas=tabOn();
-  prefs.instrument=it.id;
+  prefs.instrument=it.id;prefs["inst_"+it.kind]=it.id;
   freeOtherInstruments(PB.perf?[it.id,...usedInstruments(PB.perf)]:[it.id]);
   syncInstUI();updateSoundStat();markDirty();
   /* the tab changes with the instrument: guitar, ukulele and bass each have their own strings */
@@ -4339,6 +4487,7 @@ function syncInstUI(){
   $("instLabel").textContent=it.short;
   $("btnInst").title=`Instrument: ${it.name} (⌘⇧O for the next one)`;
   const sel=$("setInst");if(sel)sel.value=it.id;
+  if(curKind==="piano"&&!NT.on){const st=$("stPos");if(st)st.textContent=it.name;}
   paintInfo();
 }
 
@@ -4388,7 +4537,7 @@ function prepAbc(src){
     out+=rep;last=m.index+m[0].length;
   }
   out+=src.slice(last);
-  out=out.replace(/^%%(?=(?:(?:guitar-|uke-|ukulele-|bass-)?(?:tuning|capo)|pickup|measures|barlines|showtuning)\b)/gim,"% ");
+  out=out.replace(/^%%(?=(?:(?:guitar-|uke-|ukulele-|bass-)?(?:tuning|capo)|pickup|measures|barlines|showtuning|writing-for)\b)/gim,"% ");
   /* %%swing (a Pickup extension): kept in place as a marked comment so its position still counts */
   {const rx=/^%%swing\b(.*)$/gim;let m;
     while(m=rx.exec(out)){if(!parseSwing(m[1]))errs.push({line:out.slice(0,m.index).split("\n").length-1,col:1,msg:"Swing needs on, off, light, medium, hard, a ratio like 2:1, a percentage like 64%, or 16 for sixteenths — e.g. %%swing or %%swing 2:1"});}
@@ -4937,7 +5086,7 @@ const tabOn=()=>!!prefs.tab&&!!curInst().tab;
    and rests, then written back with bar lines from the time signature, notes that cross a bar line
    split and tied, and the last bar (and at least four) filled with invisible rests.
    Lengths are counted in ticks: a semibreve (whole note) is 128. */
-const GLYPH={"accidentals.sharp": "M5.73 -11.19c0.21 -0.12 0.54 -0.03 0.66 0.24c0.06 0.12 0.06 0.21 0.06 2.31c0 1.23 0 2.22 0.03 2.22c0 0 0.27 -0.12 0.6 -0.24c0.69 -0.27 0.78 -0.3 0.96 -0.15c0.21 0.15 0.21 0.18 0.21 1.38c0 1.02 0 1.11 -0.06 1.2c-0.03 0.06 -0.09 0.12 -0.12 0.15c-0.06 0.03 -0.42 0.21 -0.84 0.36l-0.75 0.33l-0.03 2.43c0 1.32 0 2.43 0.03 2.43c0 0 0.27 -0.12 0.6 -0.24c0.69 -0.27 0.78 -0.3 0.96 -0.15c0.21 0.15 0.21 0.18 0.21 1.38c0 1.02 0 1.11 -0.06 1.2c-0.03 0.06 -0.09 0.12 -0.12 0.15c-0.06 0.03 -0.42 0.21 -0.84 0.36l-0.75 0.33l-0.03 2.52c0 2.28 -0.03 2.55 -0.06 2.64c-0.21 0.36 -0.72 0.36 -0.93 0c-0.03 -0.09 -0.06 -0.33 -0.06 -2.43l0 -2.31l-1.29 0.51l-1.26 0.51l0 2.43c0 2.58 0 2.52 -0.15 2.67c-0.06 0.09 -0.27 0.18 -0.36 0.18c-0.12 0 -0.33 -0.09 -0.39 -0.18c-0.15 -0.15 -0.15 -0.09 -0.15 -2.43c0 -1.23 0 -2.22 -0.03 -2.22c0 0 -0.27 0.12 -0.6 0.24c-0.69 0.27 -0.78 0.3 -0.96 0.15c-0.21 -0.15 -0.21 -0.18 -0.21 -1.38c0 -1.02 0 -1.11 0.06 -1.2c0.03 -0.06 0.09 -0.12 0.12 -0.15c0.06 -0.03 0.42 -0.21 0.84 -0.36l0.78 -0.33l0 -2.43c0 -1.32 0 -2.43 -0.03 -2.43c0 0 -0.27 0.12 -0.6 0.24c-0.69 0.27 -0.78 0.3 -0.96 0.15c-0.21 -0.15 -0.21 -0.18 -0.21 -1.38c0 -1.02 0 -1.11 0.06 -1.2c0.03 -0.06 0.09 -0.12 0.12 -0.15c0.06 -0.03 0.42 -0.21 0.84 -0.36l0.78 -0.33l0 -2.52c0 -2.28 0.03 -2.55 0.06 -2.64c0.21 -0.36 0.72 -0.36 0.93 0c0.03 0.09 0.06 0.33 0.06 2.43l0.03 2.31l1.26 -0.51l1.26 -0.51l0 -2.43c0 -2.28 0 -2.43 0.06 -2.55c0.06 -0.12 0.12 -0.18 0.27 -0.24zm-0.33 10.65l0 -2.43l-1.29 0.51l-1.26 0.51l0 2.46l0 2.43l0.09 -0.03c0.06 -0.03 0.63 -0.27 1.29 -0.51l1.17 -0.48l0 -2.46z", "accidentals.flat": "M-0.36 -14.07c0.33 -0.06 0.87 0 1.08 0.15c0.06 0.03 0.06 0.36 -0.03 5.25c-0.06 2.85 -0.09 5.19 -0.09 5.19c0 0.03 0.12 -0.03 0.24 -0.12c0.63 -0.42 1.41 -0.66 2.19 -0.72c0.81 -0.03 1.47 0.21 2.04 0.78c0.57 0.54 0.87 1.26 0.93 2.04c0.03 0.57 -0.09 1.08 -0.36 1.62c-0.42 0.81 -1.02 1.38 -2.82 2.61c-1.14 0.78 -1.44 1.02 -1.8 1.44c-0.18 0.18 -0.39 0.39 -0.45 0.42c-0.27 0.18 -0.57 0.15 -0.81 -0.06c-0.06 -0.09 -0.12 -0.18 -0.15 -0.27c-0.03 -0.06 -0.09 -3.27 -0.18 -8.34c-0.09 -4.53 -0.15 -8.58 -0.18 -9.03l0 -0.78l0.12 -0.06c0.06 -0.03 0.18 -0.09 0.27 -0.12zm3.18 11.01c-0.21 -0.12 -0.54 -0.15 -0.81 -0.06c-0.54 0.15 -0.99 0.63 -1.17 1.26c-0.06 0.3 -0.12 2.88 -0.06 3.87c0.03 0.42 0.03 0.81 0.06 0.9l0.03 0.12l0.45 -0.39c0.63 -0.54 1.26 -1.17 1.56 -1.59c0.3 -0.42 0.6 -0.99 0.72 -1.41c0.18 -0.69 0.09 -1.47 -0.18 -2.07c-0.15 -0.3 -0.33 -0.51 -0.6 -0.63z", "accidentals.dblsharp": "M-0.18 -3.96c0.06 -0.03 0.12 -0.06 0.15 -0.06c0.09 0 2.76 0.27 2.79 0.3c0.12 0.03 0.15 0.12 0.15 0.51c0.06 0.96 0.24 1.59 0.57 2.1c0.06 0.09 0.15 0.21 0.18 0.24l0.09 0.06l0.09 -0.06c0.03 -0.03 0.12 -0.15 0.18 -0.24c0.33 -0.51 0.51 -1.14 0.57 -2.1c0 -0.39 0.03 -0.45 0.12 -0.51c0.03 0 0.66 -0.09 1.44 -0.15c1.47 -0.15 1.5 -0.15 1.56 -0.03c0.03 0.06 0 0.42 -0.09 1.44c-0.09 0.72 -0.15 1.35 -0.15 1.38c0 0.03 -0.03 0.09 -0.06 0.12c-0.06 0.06 -0.12 0.09 -0.51 0.09c-1.08 0.06 -1.8 0.3 -2.28 0.75l-0.12 0.09l0.09 0.09c0.12 0.15 0.39 0.33 0.63 0.45c0.42 0.18 0.96 0.27 1.68 0.33c0.39 0 0.45 0.03 0.51 0.09c0.03 0.03 0.06 0.09 0.06 0.12c0 0.03 0.06 0.66 0.15 1.38c0.09 1.02 0.12 1.38 0.09 1.44c-0.06 0.12 -0.09 0.12 -1.56 -0.03c-0.78 -0.06 -1.41 -0.15 -1.44 -0.15c-0.09 -0.06 -0.12 -0.12 -0.12 -0.54c-0.06 -0.93 -0.24 -1.56 -0.57 -2.07c-0.06 -0.09 -0.15 -0.21 -0.18 -0.24l-0.09 -0.06l-0.09 0.06c-0.03 0.03 -0.12 0.15 -0.18 0.24c-0.33 0.51 -0.51 1.14 -0.57 2.07c0 0.42 -0.03 0.48 -0.12 0.54c-0.03 0 -0.66 0.09 -1.44 0.15c-1.47 0.15 -1.5 0.15 -1.56 0.03c-0.03 -0.06 0 -0.42 0.09 -1.44c0.09 -0.72 0.15 -1.35 0.15 -1.38c0 -0.03 0.03 -0.09 0.06 -0.12c0.06 -0.06 0.12 -0.09 0.51 -0.09c0.72 -0.06 1.26 -0.15 1.68 -0.33c0.24 -0.12 0.51 -0.3 0.63 -0.45l0.09 -0.09l-0.12 -0.09c-0.48 -0.45 -1.2 -0.69 -2.28 -0.75c-0.39 0 -0.45 -0.03 -0.51 -0.09c-0.03 -0.03 -0.06 -0.09 -0.06 -0.12c0 -0.03 -0.06 -0.63 -0.12 -1.38c-0.09 -0.72 -0.15 -1.35 -0.15 -1.38z", "accidentals.dblflat": "M-0.36 -14.07c0.33 -0.06 0.87 0 1.08 0.15c0.06 0.03 0.06 0.36 -0.03 5.25c-0.06 2.85 -0.09 5.19 -0.09 5.19c0 0.03 0.12 -0.03 0.24 -0.12c0.63 -0.42 1.41 -0.66 2.19 -0.72c0.81 -0.03 1.47 0.21 2.04 0.78c0.57 0.54 0.87 1.26 0.93 2.04c0.03 0.57 -0.09 1.08 -0.36 1.62c-0.42 0.81 -1.02 1.38 -2.82 2.61c-1.14 0.78 -1.44 1.02 -1.8 1.44c-0.18 0.18 -0.39 0.39 -0.45 0.42c-0.27 0.18 -0.57 0.15 -0.81 -0.06c-0.06 -0.09 -0.12 -0.18 -0.15 -0.27c-0.03 -0.06 -0.09 -3.27 -0.18 -8.34c-0.09 -4.53 -0.15 -8.58 -0.18 -9.03l0 -0.78l0.12 -0.06c0.06 -0.03 0.18 -0.09 0.27 -0.12zm3.18 11.01c-0.21 -0.12 -0.54 -0.15 -0.81 -0.06c-0.54 0.15 -0.99 0.63 -1.17 1.26c-0.06 0.3 -0.12 2.88 -0.06 3.87c0.03 0.42 0.03 0.81 0.06 0.9l0.03 0.12l0.45 -0.39c0.63 -0.54 1.26 -1.17 1.56 -1.59c0.3 -0.42 0.6 -0.99 0.72 -1.41c0.18 -0.69 0.09 -1.47 -0.18 -2.07c-0.15 -0.3 -0.33 -0.51 -0.6 -0.63zm3 -11c0.33 -0.06 0.87 0 1.08 0.15c0.06 0.03 0.06 0.36 -0.03 5.25c-0.06 2.85 -0.09 5.19 -0.09 5.19c0 0.03 0.12 -0.03 0.24 -0.12c0.63 -0.42 1.41 -0.66 2.19 -0.72c0.81 -0.03 1.47 0.21 2.04 0.78c0.57 0.54 0.87 1.26 0.93 2.04c0.03 0.57 -0.09 1.08 -0.36 1.62c-0.42 0.81 -1.02 1.38 -2.82 2.61c-1.14 0.78 -1.44 1.02 -1.8 1.44c-0.18 0.18 -0.39 0.39 -0.45 0.42c-0.27 0.18 -0.57 0.15 -0.81 -0.06c-0.06 -0.09 -0.12 -0.18 -0.15 -0.27c-0.03 -0.06 -0.09 -3.27 -0.18 -8.34c-0.09 -4.53 -0.15 -8.58 -0.18 -9.03l0 -0.78l0.12 -0.06c0.06 -0.03 0.18 -0.09 0.27 -0.12zm3.18 11.01c-0.21 -0.12 -0.54 -0.15 -0.81 -0.06c-0.54 0.15 -0.99 0.63 -1.17 1.26c-0.06 0.3 -0.12 2.88 -0.06 3.87c0.03 0.42 0.03 0.81 0.06 0.9l0.03 0.12l0.45 -0.39c0.63 -0.54 1.26 -1.17 1.56 -1.59c0.3 -0.42 0.6 -0.99 0.72 -1.41c0.18 -0.69 0.09 -1.47 -0.18 -2.07c-0.15 -0.3 -0.33 -0.51 -0.6 -0.63z", "accidentals.nat": "M0.21 -11.4c0.24 -0.06 0.78 0 0.99 0.15c0.03 0.03 0.03 0.48 0 2.61c-0.03 1.44 -0.03 2.61 -0.03 2.61c0 0.03 0.75 -0.09 1.68 -0.24c0.96 -0.18 1.71 -0.27 1.74 -0.27c0.15 0.03 0.27 0.15 0.36 0.3l0.06 0.12l0.09 8.67c0.09 6.96 0.12 8.67 0.09 8.67c-0.03 0.03 -0.12 0.06 -0.21 0.09c-0.24 0.09 -0.72 0.09 -0.96 0c-0.09 -0.03 -0.18 -0.06 -0.21 -0.09c-0.03 -0.03 -0.03 -0.48 0 -2.61c0.03 -1.44 0.03 -2.61 0.03 -2.61c0 -0.03 -0.75 0.09 -1.68 0.24c-0.96 0.18 -1.71 0.27 -1.74 0.27c-0.15 -0.03 -0.27 -0.15 -0.36 -0.3l-0.06 -0.15l-0.09 -7.53c-0.06 -4.14 -0.09 -8.04 -0.12 -8.67l0 -1.11l0.15 -0.06c0.09 -0.03 0.21 -0.06 0.27 -0.09zm3.75 8.4c0 -0.33 0 -0.42 -0.03 -0.42c-0.12 0 -2.79 0.45 -2.79 0.48c-0.03 0 -0.09 6.3 -0.09 6.33c0.03 0 2.79 -0.45 2.82 -0.48c0 0 0.09 -4.53 0.09 -5.91z", "clefs.G": "M9.69 -37.41c0.09 -0.09 0.24 -0.06 0.36 0c0.12 0.09 0.57 0.6 0.96 1.11c1.77 2.34 3.21 5.85 3.57 8.73c0.21 1.56 0.03 3.27 -0.45 4.86c-0.69 2.31 -1.92 4.47 -4.23 7.44c-0.3 0.39 -0.57 0.72 -0.6 0.75c-0.03 0.06 0 0.15 0.18 0.78c0.54 1.68 1.38 4.44 1.68 5.49l0.09 0.42l0.39 0c1.47 0.09 2.76 0.51 3.96 1.29c1.83 1.23 3.06 3.21 3.39 5.52c0.09 0.45 0.12 1.29 0.06 1.74c-0.09 1.02 -0.33 1.83 -0.75 2.73c-0.84 1.71 -2.28 3.06 -4.02 3.72l-0.33 0.12l0.03 1.26c0 1.74 -0.06 3.63 -0.21 4.62c-0.45 3.06 -2.19 5.49 -4.47 6.21c-0.57 0.18 -0.9 0.21 -1.59 0.21c-0.69 0 -1.02 -0.03 -1.65 -0.21c-1.14 -0.27 -2.13 -0.84 -2.94 -1.65c-0.99 -0.99 -1.56 -2.16 -1.71 -3.54c-0.09 -0.81 0.06 -1.53 0.45 -2.13c0.63 -0.99 1.83 -1.56 3 -1.53c1.5 0.09 2.64 1.32 2.73 2.94c0.06 1.47 -0.93 2.7 -2.37 2.97c-0.45 0.06 -0.84 0.03 -1.29 -0.09l-0.21 -0.09l0.09 0.12c0.39 0.54 0.78 0.93 1.32 1.26c1.35 0.87 3.06 1.02 4.35 0.36c1.44 -0.72 2.52 -2.28 2.97 -4.35c0.15 -0.66 0.24 -1.5 0.3 -3.03c0.03 -0.84 0.03 -2.94 0 -3c-0.03 0 -0.18 0 -0.36 0.03c-0.66 0.12 -0.99 0.12 -1.83 0.12c-1.05 0 -1.71 -0.06 -2.61 -0.3c-4.02 -0.99 -7.11 -4.35 -7.8 -8.46c-0.12 -0.66 -0.12 -0.99 -0.12 -1.83c0 -0.84 0 -1.14 0.15 -1.92c0.36 -2.28 1.41 -4.62 3.3 -7.29l2.79 -3.6c0.54 -0.66 0.96 -1.2 0.96 -1.23c0 -0.03 -0.09 -0.33 -0.18 -0.69c-0.96 -3.21 -1.41 -5.28 -1.59 -7.68c-0.12 -1.38 -0.15 -3.09 -0.06 -3.96c0.33 -2.67 1.38 -5.07 3.12 -7.08c0.36 -0.42 0.99 -1.05 1.17 -1.14zm2.01 4.71c-0.15 -0.3 -0.3 -0.54 -0.3 -0.54c-0.03 0 -0.18 0.09 -0.3 0.21c-2.4 1.74 -3.87 4.2 -4.26 7.11c-0.06 0.54 -0.06 1.41 -0.03 1.89c0.09 1.29 0.48 3.12 1.08 5.22c0.15 0.42 0.24 0.78 0.24 0.81c0 0.03 0.84 -1.11 1.23 -1.68c1.89 -2.73 2.88 -5.07 3.15 -7.53c0.09 -0.57 0.12 -1.74 0.06 -2.37c-0.09 -1.23 -0.27 -1.92 -0.87 -3.12zm-2.94 20.7c-0.21 -0.72 -0.39 -1.32 -0.42 -1.32c0 0 -1.2 1.47 -1.86 2.37c-2.79 3.63 -4.02 6.3 -4.35 9.3c-0.03 0.21 -0.03 0.69 -0.03 1.08c0 0.69 0 0.75 0.06 1.11c0.12 0.54 0.27 0.99 0.51 1.47c0.69 1.38 1.83 2.55 3.42 3.42c0.96 0.54 2.07 0.9 3.21 1.08c0.78 0.12 2.04 0.12 2.94 -0.03c0.51 -0.06 0.45 -0.03 0.42 -0.3c-0.24 -3.33 -0.72 -6.33 -1.62 -10.08c-0.09 -0.39 -0.18 -0.75 -0.18 -0.78c-0.03 -0.03 -0.42 0 -0.81 0.09c-0.9 0.18 -1.65 0.57 -2.22 1.14c-0.72 0.72 -1.08 1.65 -1.05 2.64c0.06 0.96 0.48 1.83 1.23 2.58c0.36 0.36 0.72 0.63 1.17 0.9c0.33 0.18 0.36 0.21 0.42 0.33c0.18 0.42 -0.18 0.9 -0.6 0.87c-0.18 -0.03 -0.84 -0.36 -1.26 -0.63c-0.78 -0.51 -1.38 -1.11 -1.86 -1.83c-1.77 -2.7 -0.99 -6.42 1.71 -8.19c0.3 -0.21 0.81 -0.48 1.17 -0.63c0.3 -0.09 1.02 -0.3 1.14 -0.3c0.06 0 0.09 0 0.09 -0.03c0.03 -0.03 -0.51 -1.92 -1.23 -4.26zm3.78 7.41c-0.18 -0.03 -0.36 -0.06 -0.39 -0.06c-0.03 0 0 0.21 0.18 1.02c0.75 3.18 1.26 6.3 1.5 9.09c0.06 0.72 0 0.69 0.51 0.42c0.78 -0.36 1.44 -0.96 1.98 -1.77c1.08 -1.62 1.2 -3.69 0.3 -5.55c-0.81 -1.62 -2.31 -2.79 -4.08 -3.15z", "scripts.staccato": "M-0.36 -1.47c0.93 -0.21 1.86 0.51 1.86 1.47c0 0.93 -0.87 1.65 -1.8 1.47c-0.54 -0.12 -1.02 -0.57 -1.14 -1.08c-0.21 -0.81 0.27 -1.65 1.08 -1.86z", "scripts.wedge": "M-3.66 -7.44c0.06 -0.09 0 -0.09 0.81 0.03c1.86 0.3 3.84 0.3 5.73 0c0.78 -0.12 0.72 -0.12 0.78 -0.03c0.15 0.15 0.12 0.24 -0.24 0.6c-0.93 0.93 -1.98 2.76 -2.67 4.62c-0.3 0.78 -0.51 1.71 -0.51 2.13c0 0.15 0 0.18 -0.06 0.27c-0.12 0.09 -0.24 0.09 -0.36 0c-0.06 -0.09 -0.06 -0.12 -0.06 -0.27c0 -0.42 -0.21 -1.35 -0.51 -2.13c-0.69 -1.86 -1.74 -3.69 -2.67 -4.62c-0.36 -0.36 -0.39 -0.45 -0.24 -0.6z", "scripts.tenuto": "M-4.2 -0.48l0.12 -0.06l4.08 0l4.08 0l0.12 0.06c0.39 0.21 0.39 0.75 0 0.96l-0.12 0.06l-4.08 0l-4.08 0l-0.12 -0.06c-0.39 -0.21 -0.39 -0.75 0 -0.96z", "scripts.sforzato": "M-6.45 -3.69c0.06 -0.03 0.15 -0.06 0.18 -0.06c0.06 0 2.85 0.72 6.24 1.59l6.33 1.65c0.33 0.06 0.45 0.21 0.45 0.51c0 0.3 -0.12 0.45 -0.45 0.51l-6.33 1.65c-3.39 0.87 -6.18 1.59 -6.21 1.59c-0.21 0 -0.48 -0.24 -0.51 -0.45c0 -0.15 0.06 -0.36 0.18 -0.45c0.09 -0.06 0.87 -0.27 3.84 -1.05c2.04 -0.54 3.84 -0.99 4.02 -1.02c0.15 -0.06 1.14 -0.24 2.22 -0.42c1.05 -0.18 1.92 -0.36 1.92 -0.36c0 0 -0.87 -0.18 -1.92 -0.36c-1.08 -0.18 -2.07 -0.36 -2.22 -0.42c-0.18 -0.03 -1.98 -0.48 -4.02 -1.02c-2.97 -0.78 -3.75 -0.99 -3.84 -1.05c-0.12 -0.09 -0.18 -0.3 -0.18 -0.45c0.03 -0.15 0.15 -0.3 0.3 -0.39z", "scripts.umarcato": "M-0.15 -8.19c0.15 -0.12 0.36 -0.03 0.45 0.15c0.21 0.42 3.45 7.65 3.45 7.71c0 0.12 -0.12 0.27 -0.21 0.3c-0.03 0.03 -0.51 0.03 -1.14 0.03c-1.05 0 -1.08 0 -1.17 -0.06c-0.09 -0.06 -0.24 -0.36 -1.17 -2.4c-0.57 -1.29 -1.05 -2.34 -1.08 -2.34c0 -0.03 -0.51 1.02 -1.08 2.34c-0.93 2.07 -1.08 2.34 -1.14 2.4c-0.06 0.03 -0.15 0.06 -0.18 0.06c-0.15 0 -0.33 -0.18 -0.33 -0.33c0 -0.06 3.24 -7.32 3.45 -7.71c0.03 -0.06 0.09 -0.15 0.15 -0.15z", "scripts.ufermata": "M-0.75 -10.77c0.12 0 0.45 -0.03 0.69 -0.03c2.91 -0.03 5.55 1.53 7.41 4.35c1.17 1.71 1.95 3.72 2.43 6.03c0.12 0.51 0.12 0.57 0.03 0.69c-0.12 0.21 -0.48 0.27 -0.69 0.12c-0.12 -0.09 -0.18 -0.24 -0.27 -0.69c-0.78 -3.63 -3.42 -6.54 -6.78 -7.38c-0.78 -0.21 -1.2 -0.24 -2.07 -0.24c-0.63 0 -0.84 0 -1.2 0.06c-1.83 0.27 -3.42 1.08 -4.8 2.37c-1.41 1.35 -2.4 3.21 -2.85 5.19c-0.09 0.45 -0.15 0.6 -0.27 0.69c-0.21 0.15 -0.57 0.09 -0.69 -0.12c-0.09 -0.12 -0.09 -0.18 0.03 -0.69c0.33 -1.62 0.78 -3 1.47 -4.38c1.77 -3.54 4.44 -5.67 7.56 -5.97zm0.33 7.47c1.38 -0.3 2.58 0.9 2.31 2.25c-0.15 0.72 -0.78 1.35 -1.47 1.5c-1.38 0.27 -2.58 -0.93 -2.31 -2.31c0.15 -0.69 0.78 -1.29 1.47 -1.44z", "scripts.downbow": "M-5.55 -9.93l0.09 -0.06l5.46 0l5.46 0l0.09 0.06l0.06 0.09l0 4.77c0 5.28 0 4.89 -0.18 5.01c-0.18 0.12 -0.42 0.06 -0.54 -0.12c-0.06 -0.09 -0.06 -0.18 -0.06 -2.97l0 -2.85l-4.83 0l-4.83 0l0 2.85c0 2.79 0 2.88 -0.06 2.97c-0.15 0.24 -0.51 0.24 -0.66 0c-0.06 -0.09 -0.06 -0.21 -0.06 -4.89l0 -4.77z", "scripts.upbow": "M-4.65 -15.54c0.12 -0.09 0.36 -0.06 0.48 0.03c0.03 0.03 0.09 0.09 0.12 0.15c0.03 0.06 0.66 2.13 1.41 4.62c1.35 4.41 1.38 4.56 2.01 6.96l0.63 2.46l0.63 -2.46c0.63 -2.4 0.66 -2.55 2.01 -6.96c0.75 -2.49 1.38 -4.56 1.41 -4.62c0.06 -0.15 0.18 -0.21 0.36 -0.24c0.15 0 0.3 0.06 0.39 0.18c0.15 0.21 0.24 -0.18 -2.1 7.56c-1.2 3.96 -2.22 7.32 -2.25 7.41c0 0.12 -0.06 0.27 -0.09 0.3c-0.12 0.21 -0.6 0.21 -0.72 0c-0.03 -0.03 -0.09 -0.18 -0.09 -0.3c-0.03 -0.09 -1.05 -3.45 -2.25 -7.41c-2.34 -7.74 -2.25 -7.35 -2.1 -7.56c0.03 -0.03 0.09 -0.09 0.15 -0.12z", "scripts.trill": "M-0.51 -16.02c0.12 -0.09 0.21 -0.18 0.21 -0.18l-0.81 4.02l-0.81 4.02c0.03 0 0.51 -0.27 1.08 -0.6c0.6 -0.3 1.14 -0.63 1.26 -0.66c1.14 -0.54 2.31 -0.6 3.09 -0.18c0.27 0.15 0.54 0.36 0.6 0.51l0.06 0.12l0.21 -0.21c0.9 -0.81 2.22 -0.99 3.12 -0.42c0.6 0.42 0.9 1.14 0.78 2.07c-0.15 1.29 -1.05 2.31 -1.95 2.25c-0.48 -0.03 -0.78 -0.3 -0.96 -0.81c-0.09 -0.27 -0.09 -0.9 -0.03 -1.2c0.21 -0.75 0.81 -1.23 1.59 -1.32l0.24 -0.03l-0.09 -0.12c-0.51 -0.66 -1.62 -0.63 -2.31 0.03c-0.39 0.42 -0.3 0.09 -1.23 4.77l-0.81 4.14c-0.03 0 -0.12 -0.03 -0.21 -0.09c-0.33 -0.15 -0.54 -0.18 -0.99 -0.18c-0.42 0 -0.66 0.03 -1.05 0.18c-0.12 0.06 -0.21 0.09 -0.21 0.09c0 -0.03 0.36 -1.86 0.81 -4.11c0.9 -4.47 0.87 -4.26 0.69 -4.53c-0.21 -0.36 -0.66 -0.51 -1.17 -0.36c-0.15 0.06 -2.22 1.14 -2.58 1.38c-0.12 0.09 -0.12 0.09 -0.21 0.6l-0.09 0.51l0.21 0.24c0.63 0.75 1.02 1.47 1.2 2.19c0.06 0.27 0.06 0.36 0.06 0.81c0 0.42 0 0.54 -0.06 0.78c-0.15 0.54 -0.33 0.93 -0.63 1.35c-0.18 0.24 -0.57 0.63 -0.81 0.78c-0.24 0.15 -0.63 0.36 -0.84 0.42c-0.27 0.06 -0.66 0.06 -0.87 0.03c-0.81 -0.18 -1.32 -1.05 -1.38 -2.46c-0.03 -0.6 0.03 -0.99 0.33 -2.46c0.21 -1.08 0.24 -1.32 0.21 -1.29c-1.2 0.48 -2.4 0.75 -3.21 0.72c-0.69 -0.06 -1.17 -0.3 -1.41 -0.72c-0.39 -0.75 -0.12 -1.8 0.66 -2.46c0.24 -0.18 0.69 -0.42 1.02 -0.51c0.69 -0.18 1.53 -0.15 2.31 0.09c0.3 0.09 0.75 0.3 0.99 0.45c0.12 0.09 0.15 0.09 0.15 0.03c0.03 -0.03 0.33 -1.59 0.72 -3.45c0.36 -1.86 0.66 -3.42 0.69 -3.45c0 -0.03 0.03 -0.03 0.21 0.03c0.21 0.06 0.27 0.06 0.48 0.06c0.42 -0.03 0.78 -0.18 1.26 -0.48c0.15 -0.12 0.36 -0.27 0.48 -0.39zm-5.73 7.68c-0.27 -0.03 -0.96 -0.06 -1.2 -0.03c-0.81 0.12 -1.35 0.57 -1.5 1.2c-0.18 0.66 0.12 1.14 0.75 1.29c0.66 0.12 1.92 -0.12 3.18 -0.66l0.33 -0.15l0.09 -0.39c0.06 -0.21 0.09 -0.42 0.09 -0.45c0 -0.03 -0.45 -0.3 -0.75 -0.45c-0.27 -0.15 -0.66 -0.27 -0.99 -0.36zm4.29 3.63c-0.24 -0.39 -0.51 -0.75 -0.51 -0.69c-0.06 0.12 -0.39 1.92 -0.45 2.28c-0.09 0.54 -0.12 1.14 -0.06 1.38c0.06 0.42 0.21 0.6 0.51 0.57c0.39 -0.06 0.75 -0.48 0.93 -1.14c0.09 -0.33 0.09 -1.05 0 -1.38c-0.09 -0.39 -0.24 -0.69 -0.42 -1.02z", "rests.whole": "M0.06 0.03l0.09 -0.06l5.46 0l5.49 0l0.09 0.06l0.06 0.09l0 2.19l0 2.19l-0.06 0.09l-0.09 0.06l-5.49 0l-5.46 0l-0.09 -0.06l-0.06 -0.09l0 -2.19l0 -2.19z", "rests.half": "M0.06 -4.62l0.09 -0.06l5.46 0l5.49 0l0.09 0.06l0.06 0.09l0 2.19l0 2.19l-0.06 0.09l-0.09 0.06l-5.49 0l-5.46 0l-0.09 -0.06l-0.06 -0.09l0 -2.19l0 -2.19z", "rests.quarter": "M1.89 -11.82c0.12 -0.06 0.24 -0.06 0.36 -0.03c0.09 0.06 4.74 5.58 4.86 5.82c0.21 0.39 0.15 0.78 -0.15 1.26c-0.24 0.33 -0.72 0.81 -1.62 1.56c-0.45 0.36 -0.87 0.75 -0.96 0.84c-0.93 0.99 -1.14 2.49 -0.6 3.63c0.18 0.39 0.27 0.48 1.32 1.68c1.92 2.25 1.83 2.16 1.83 2.34c0 0.18 -0.18 0.36 -0.36 0.39c-0.15 0 -0.27 -0.06 -0.48 -0.27c-0.75 -0.75 -2.46 -1.29 -3.39 -1.08c-0.45 0.09 -0.69 0.27 -0.9 0.69c-0.12 0.3 -0.21 0.66 -0.24 1.14c-0.03 0.66 0.09 1.35 0.3 2.01c0.15 0.42 0.24 0.66 0.45 0.96c0.18 0.24 0.18 0.33 0.03 0.42c-0.12 0.06 -0.18 0.03 -0.45 -0.3c-1.08 -1.38 -2.07 -3.36 -2.4 -4.83c-0.27 -1.05 -0.15 -1.77 0.27 -2.07c0.21 -0.12 0.42 -0.15 0.87 -0.15c0.87 0.06 2.1 0.39 3.3 0.9l0.39 0.18l-1.65 -1.95c-2.52 -2.97 -2.61 -3.09 -2.7 -3.27c-0.09 -0.24 -0.12 -0.48 -0.03 -0.75c0.15 -0.48 0.57 -0.96 1.83 -2.01c0.45 -0.36 0.84 -0.72 0.93 -0.78c0.69 -0.75 1.02 -1.8 0.9 -2.79c-0.06 -0.33 -0.21 -0.84 -0.39 -1.11c-0.09 -0.15 -0.45 -0.6 -0.81 -1.05c-0.36 -0.42 -0.69 -0.81 -0.72 -0.87c-0.09 -0.18 0 -0.42 0.21 -0.51z", "rests.8th": "M1.68 -6.12c0.66 -0.09 1.23 0.09 1.68 0.51c0.27 0.3 0.39 0.54 0.57 1.26c0.09 0.33 0.18 0.66 0.21 0.72c0.12 0.27 0.33 0.45 0.6 0.48c0.12 0 0.18 0 0.33 -0.09c0.39 -0.18 1.32 -1.29 1.68 -1.98c0.09 -0.21 0.24 -0.3 0.39 -0.3c0.12 0 0.27 0.09 0.33 0.18c0.03 0.06 -0.27 1.11 -1.86 6.42c-1.02 3.48 -1.89 6.39 -1.92 6.42c0 0.03 -0.12 0.12 -0.24 0.15c-0.18 0.09 -0.21 0.09 -0.45 0.09c-0.24 0 -0.3 0 -0.48 -0.06c-0.09 -0.06 -0.21 -0.12 -0.21 -0.15c-0.06 -0.03 0.15 -0.57 1.68 -4.92c0.96 -2.67 1.74 -4.89 1.71 -4.89l-0.51 0.15c-1.08 0.36 -1.74 0.48 -2.55 0.48c-0.66 0 -0.84 -0.03 -1.32 -0.27c-1.32 -0.63 -1.77 -2.16 -1.02 -3.3c0.33 -0.45 0.84 -0.81 1.38 -0.9z", "rests.16th": "M3.33 -6.12c0.66 -0.09 1.23 0.09 1.68 0.51c0.27 0.3 0.39 0.54 0.57 1.26c0.09 0.33 0.18 0.66 0.21 0.72c0.15 0.39 0.57 0.57 0.87 0.42c0.39 -0.18 1.2 -1.23 1.62 -2.07c0.06 -0.15 0.24 -0.24 0.36 -0.24c0.12 0 0.27 0.09 0.33 0.18c0.03 0.06 -0.45 1.86 -2.67 10.17c-1.5 5.55 -2.73 10.14 -2.76 10.17c-0.03 0.03 -0.12 0.12 -0.24 0.15c-0.18 0.09 -0.21 0.09 -0.45 0.09c-0.24 0 -0.3 0 -0.48 -0.06c-0.09 -0.06 -0.21 -0.12 -0.21 -0.15c-0.06 -0.03 0.12 -0.57 1.44 -4.92c0.81 -2.67 1.47 -4.86 1.47 -4.89c-0.03 0 -0.27 0.06 -0.54 0.15c-1.08 0.36 -1.77 0.48 -2.58 0.48c-0.66 0 -0.84 -0.03 -1.32 -0.27c-1.32 -0.63 -1.77 -2.16 -1.02 -3.3c0.72 -1.05 2.22 -1.23 3.06 -0.42c0.3 0.33 0.42 0.6 0.6 1.38c0.09 0.45 0.21 0.78 0.33 0.9c0.09 0.09 0.27 0.18 0.45 0.21c0.12 0 0.18 0 0.33 -0.09c0.33 -0.15 1.02 -0.93 1.41 -1.59c0.12 -0.21 0.18 -0.39 0.39 -1.08c0.66 -2.1 1.17 -3.84 1.17 -3.87c0 0 -0.21 0.06 -0.42 0.15c-0.51 0.15 -1.2 0.33 -1.68 0.42c-0.33 0.06 -0.51 0.06 -0.96 0.06c-0.66 0 -0.84 -0.03 -1.32 -0.27c-1.32 -0.63 -1.77 -2.16 -1.02 -3.3c0.33 -0.45 0.84 -0.81 1.38 -0.9z", "rests.32nd": "M4.23 -13.62c0.66 -0.09 1.23 0.09 1.68 0.51c0.27 0.3 0.39 0.54 0.57 1.26c0.09 0.33 0.18 0.66 0.21 0.72c0.12 0.27 0.33 0.45 0.6 0.48c0.12 0 0.18 0 0.27 -0.06c0.33 -0.21 0.99 -1.11 1.44 -1.98c0.09 -0.24 0.21 -0.33 0.39 -0.33c0.12 0 0.27 0.09 0.33 0.18c0.03 0.06 -0.57 2.67 -3.21 13.89c-1.8 7.62 -3.3 13.89 -3.3 13.92c-0.03 0.06 -0.12 0.12 -0.24 0.18c-0.21 0.09 -0.24 0.09 -0.48 0.09c-0.24 0 -0.3 0 -0.48 -0.06c-0.09 -0.06 -0.21 -0.12 -0.21 -0.15c-0.06 -0.03 0.09 -0.57 1.23 -4.92c0.69 -2.67 1.26 -4.86 1.29 -4.89c0 -0.03 -0.12 -0.03 -0.48 0.12c-1.17 0.39 -2.22 0.57 -3 0.54c-0.42 -0.03 -0.75 -0.12 -1.11 -0.3c-1.32 -0.63 -1.77 -2.16 -1.02 -3.3c0.72 -1.05 2.22 -1.23 3.06 -0.42c0.3 0.33 0.42 0.6 0.6 1.38c0.09 0.45 0.21 0.78 0.33 0.9c0.12 0.09 0.3 0.18 0.48 0.21c0.12 0 0.18 0 0.3 -0.09c0.42 -0.21 1.29 -1.29 1.56 -1.89c0.03 -0.12 1.23 -4.59 1.23 -4.65c0 -0.03 -0.18 0.03 -0.39 0.12c-0.63 0.18 -1.2 0.36 -1.74 0.45c-0.39 0.06 -0.54 0.06 -1.02 0.06c-0.66 0 -0.84 -0.03 -1.32 -0.27c-1.32 -0.63 -1.77 -2.16 -1.02 -3.3c0.72 -1.05 2.22 -1.23 3.06 -0.42c0.3 0.33 0.42 0.6 0.6 1.38c0.09 0.45 0.21 0.78 0.33 0.9c0.18 0.18 0.51 0.27 0.72 0.15c0.3 -0.12 0.69 -0.57 1.08 -1.17c0.42 -0.6 0.39 -0.51 1.05 -3.03c0.33 -1.26 0.6 -2.31 0.6 -2.34c0 0 -0.21 0.03 -0.45 0.12c-0.57 0.18 -1.14 0.33 -1.62 0.42c-0.33 0.06 -0.51 0.06 -0.96 0.06c-0.66 0 -0.84 -0.03 -1.32 -0.27c-1.32 -0.63 -1.77 -2.16 -1.02 -3.3c0.33 -0.45 0.84 -0.81 1.38 -0.9z", "rests.64th": "M5.13 -13.62c0.66 -0.09 1.23 0.09 1.68 0.51c0.27 0.3 0.39 0.54 0.57 1.26c0.15 0.63 0.21 0.81 0.33 0.96c0.18 0.21 0.54 0.3 0.75 0.18c0.24 -0.12 0.63 -0.66 1.08 -1.56c0.33 -0.66 0.39 -0.72 0.6 -0.72c0.12 0 0.27 0.09 0.33 0.18c0.03 0.06 -0.69 3.66 -3.54 17.64c-1.95 9.66 -3.57 17.61 -3.57 17.64c-0.03 0.06 -0.12 0.12 -0.24 0.18c-0.21 0.09 -0.24 0.09 -0.48 0.09c-0.24 0 -0.3 0 -0.48 -0.06c-0.09 -0.06 -0.21 -0.12 -0.21 -0.15c-0.06 -0.03 0.06 -0.57 1.05 -4.95c0.6 -2.7 1.08 -4.89 1.08 -4.92c0 0 -0.24 0.06 -0.51 0.15c-0.66 0.24 -1.2 0.36 -1.77 0.48c-0.42 0.06 -0.57 0.06 -1.05 0.06c-0.69 0 -0.87 -0.03 -1.35 -0.27c-1.32 -0.63 -1.77 -2.16 -1.02 -3.3c0.72 -1.05 2.22 -1.23 3.06 -0.42c0.3 0.33 0.42 0.6 0.6 1.38c0.09 0.45 0.21 0.78 0.33 0.9c0.09 0.09 0.27 0.18 0.45 0.21c0.21 0.03 0.39 -0.09 0.72 -0.42c0.45 -0.45 1.02 -1.26 1.17 -1.65c0.03 -0.09 0.27 -1.14 0.54 -2.34c0.27 -1.2 0.48 -2.19 0.51 -2.22c0 -0.03 -0.09 -0.03 -0.48 0.12c-1.17 0.39 -2.22 0.57 -3 0.54c-0.42 -0.03 -0.75 -0.12 -1.11 -0.3c-1.32 -0.63 -1.77 -2.16 -1.02 -3.3c0.36 -0.54 0.96 -0.87 1.65 -0.93c0.54 -0.03 1.02 0.15 1.41 0.54c0.27 0.3 0.39 0.54 0.57 1.26c0.09 0.33 0.18 0.66 0.21 0.72c0.15 0.39 0.57 0.57 0.9 0.42c0.36 -0.18 1.2 -1.26 1.47 -1.89c0.03 -0.09 0.3 -1.2 0.57 -2.43l0.51 -2.28l-0.54 0.18c-1.11 0.36 -1.8 0.48 -2.61 0.48c-0.66 0 -0.84 -0.03 -1.32 -0.27c-1.32 -0.63 -1.77 -2.16 -1.02 -3.3c0.36 -0.54 0.96 -0.87 1.65 -0.93c0.54 -0.03 1.02 0.15 1.41 0.54c0.27 0.3 0.39 0.54 0.57 1.26c0.15 0.63 0.21 0.81 0.33 0.96c0.21 0.21 0.54 0.3 0.75 0.18c0.36 -0.18 0.93 -0.93 1.29 -1.68c0.12 -0.24 0.18 -0.48 0.63 -2.55l0.51 -2.31c0 -0.03 -0.18 0.03 -0.39 0.12c-1.14 0.36 -2.1 0.54 -2.82 0.51c-0.42 -0.03 -0.75 -0.12 -1.11 -0.3c-1.32 -0.63 -1.77 -2.16 -1.02 -3.3c0.33 -0.45 0.84 -0.81 1.38 -0.9z", "noteheads.whole": "M6.51 -4.05c0.51 -0.03 2.01 0 2.52 0.03c1.41 0.18 2.64 0.51 3.72 1.08c1.2 0.63 1.95 1.41 2.19 2.31c0.09 0.33 0.09 0.9 0 1.23c-0.24 0.9 -0.99 1.68 -2.19 2.31c-1.08 0.57 -2.28 0.9 -3.75 1.08c-0.66 0.06 -2.31 0.06 -2.97 0c-1.47 -0.18 -2.67 -0.51 -3.75 -1.08c-1.2 -0.63 -1.95 -1.41 -2.19 -2.31c-0.09 -0.33 -0.09 -0.9 0 -1.23c0.24 -0.9 0.99 -1.68 2.19 -2.31c1.2 -0.63 2.61 -0.99 4.23 -1.11zm0.57 0.66c-0.87 -0.15 -1.53 0 -2.04 0.51c-0.15 0.15 -0.24 0.27 -0.33 0.48c-0.24 0.51 -0.36 1.08 -0.33 1.77c0.03 0.69 0.18 1.26 0.42 1.77c0.6 1.17 1.74 1.98 3.18 2.22c1.11 0.21 1.95 -0.15 2.34 -0.99c0.24 -0.51 0.36 -1.08 0.33 -1.8c-0.06 -1.11 -0.45 -2.04 -1.17 -2.76c-0.63 -0.63 -1.47 -1.05 -2.4 -1.2z", "noteheads.half": "M7.44 -4.05c0.06 -0.03 0.27 -0.03 0.48 -0.03c1.05 0 1.71 0.24 2.1 0.81c0.42 0.6 0.45 1.35 0.18 2.4c-0.42 1.59 -1.14 2.73 -2.16 3.39c-1.41 0.93 -3.18 1.44 -5.4 1.53c-1.17 0.03 -1.89 -0.21 -2.28 -0.81c-0.42 -0.6 -0.45 -1.35 -0.18 -2.4c0.42 -1.59 1.14 -2.73 2.16 -3.39c0.63 -0.42 1.23 -0.72 1.98 -0.96c0.9 -0.3 1.65 -0.42 3.12 -0.54zm1.29 0.87c-0.27 -0.09 -0.63 -0.12 -0.9 -0.03c-0.72 0.24 -1.53 0.69 -3.27 1.8c-2.34 1.5 -3.3 2.25 -3.57 2.79c-0.36 0.72 -0.06 1.5 0.66 1.77c0.24 0.12 0.69 0.09 0.99 0c0.84 -0.3 1.92 -0.93 4.14 -2.37c1.62 -1.08 2.37 -1.71 2.61 -2.19c0.36 -0.72 0.06 -1.5 -0.66 -1.77z", "noteheads.quarter": "M6.09 -4.05c0.36 -0.03 1.2 0 1.53 0.06c1.17 0.24 1.89 0.84 2.16 1.83c0.06 0.18 0.06 0.3 0.06 0.66c0 0.45 0 0.63 -0.15 1.08c-0.66 2.04 -3.06 3.93 -5.52 4.38c-0.54 0.09 -1.44 0.09 -1.83 0.03c-1.23 -0.27 -1.98 -0.87 -2.25 -1.86c-0.06 -0.18 -0.06 -0.3 -0.06 -0.66c0 -0.45 0 -0.63 0.15 -1.08c0.24 -0.78 0.75 -1.53 1.44 -2.22c1.2 -1.2 2.85 -2.01 4.47 -2.22z", "flags.u8th": "M-0.42 3.75l0 -3.75l0.21 0l0.21 0l0 0.18c0 0.3 0.06 0.84 0.12 1.23c0.24 1.53 0.9 3.12 2.13 5.16l0.99 1.59c0.87 1.44 1.38 2.34 1.77 3.09c0.81 1.68 1.2 3.06 1.26 4.53c0.03 1.53 -0.21 3.27 -0.75 5.01c-0.21 0.69 -0.51 1.5 -0.6 1.59c-0.09 0.12 -0.27 0.21 -0.42 0.21c-0.15 0 -0.42 -0.12 -0.51 -0.21c-0.15 -0.18 -0.18 -0.42 -0.09 -0.66c0.15 -0.33 0.45 -1.2 0.57 -1.62c0.42 -1.38 0.6 -2.58 0.6 -3.9c0 -0.66 0 -0.81 -0.06 -1.11c-0.39 -2.07 -1.8 -4.26 -4.59 -7.14l-0.42 -0.45l-0.21 0l-0.21 0l0 -3.75z", "flags.u16th": "M-0.42 7.5l0 -7.5l0.21 0l0.21 0l0 0.39c0.06 1.08 0.39 2.19 0.99 3.39c0.45 0.9 0.87 1.59 1.95 3.12c1.29 1.86 1.77 2.64 2.22 3.57c0.45 0.93 0.72 1.8 0.87 2.64c0.06 0.51 0.06 1.5 0 1.92c-0.12 0.6 -0.3 1.2 -0.54 1.71l-0.09 0.24l0.18 0.45c0.51 1.2 0.72 2.22 0.69 3.42c-0.06 1.53 -0.39 3.03 -0.99 4.53c-0.3 0.75 -0.36 0.81 -0.57 0.9c-0.15 0.09 -0.33 0.06 -0.48 0c-0.18 -0.09 -0.27 -0.18 -0.33 -0.33c-0.09 -0.18 -0.06 -0.3 0.12 -0.75c0.66 -1.41 1.02 -2.88 1.08 -4.32c0 -0.6 -0.03 -1.05 -0.18 -1.59c-0.3 -1.2 -0.99 -2.4 -2.25 -3.87c-0.42 -0.48 -1.53 -1.62 -2.19 -2.22l-0.45 -0.42l-0.03 1.11l0 1.11l-0.21 0l-0.21 0l0 -7.5zm1.65 0.09c-0.3 -0.3 -0.69 -0.72 -0.9 -0.87l-0.33 -0.33l0 0.15c0 0.3 0.06 0.81 0.15 1.26c0.27 1.29 0.87 2.61 2.04 4.29c0.15 0.24 0.6 0.87 0.96 1.38l1.08 1.53l0.42 0.63c0.03 0 0.12 -0.36 0.21 -0.72c0.06 -0.33 0.06 -1.2 0 -1.62c-0.33 -1.71 -1.44 -3.48 -3.63 -5.7z", "flags.u32nd": "M-0.42 11.25l0 -11.25l0.21 0l0.21 0l0 0.36c0.09 1.68 0.69 3.27 2.07 5.46l0.87 1.35c1.02 1.62 1.47 2.37 1.86 3.18c0.48 1.02 0.78 1.92 0.93 2.88c0.06 0.48 0.06 1.5 0 1.89c-0.09 0.42 -0.21 0.87 -0.36 1.26l-0.12 0.3l0.15 0.39c0.69 1.56 0.84 2.88 0.54 4.38c-0.09 0.45 -0.27 1.08 -0.45 1.47l-0.12 0.24l0.18 0.36c0.33 0.72 0.57 1.56 0.69 2.34c0.12 1.02 -0.06 2.52 -0.42 3.84c-0.27 0.93 -0.75 2.13 -0.93 2.31c-0.18 0.15 -0.45 0.18 -0.66 0.09c-0.18 -0.09 -0.27 -0.18 -0.33 -0.33c-0.09 -0.18 -0.06 -0.3 0.06 -0.6c0.21 -0.36 0.42 -0.9 0.57 -1.38c0.51 -1.41 0.69 -3.06 0.48 -4.08c-0.15 -0.81 -0.57 -1.68 -1.2 -2.55c-0.72 -0.99 -1.83 -2.13 -3.3 -3.33l-0.48 -0.42l-0.03 1.53l0 1.56l-0.21 0l-0.21 0l0 -11.25zm1.26 -3.96c-0.27 -0.3 -0.54 -0.6 -0.66 -0.72l-0.18 -0.21l0 0.42c0.06 0.87 0.24 1.74 0.66 2.67c0.36 0.87 0.96 1.86 1.92 3.18c0.21 0.33 0.63 0.87 0.87 1.23c0.27 0.39 0.6 0.84 0.75 1.08l0.27 0.39l0.03 -0.12c0.12 -0.45 0.15 -1.05 0.09 -1.59c-0.27 -1.86 -1.38 -3.78 -3.75 -6.33zm-0.27 6.09c-0.27 -0.21 -0.48 -0.42 -0.51 -0.45c-0.06 -0.03 -0.06 -0.03 -0.06 0.21c0 0.9 0.3 2.04 0.81 3.09c0.48 1.02 0.96 1.77 2.37 3.63c0.6 0.78 1.05 1.44 1.29 1.77c0.06 0.12 0.15 0.21 0.15 0.18c0.03 -0.03 0.18 -0.57 0.24 -0.87c0.06 -0.45 0.06 -1.32 -0.03 -1.74c-0.09 -0.48 -0.24 -0.9 -0.51 -1.44c-0.66 -1.35 -1.83 -2.7 -3.75 -4.38z", "flags.u64th": "M-0.42 15l0 -15l0.21 0l0.21 0l0 0.36c0.06 1.2 0.39 2.37 1.02 3.66c0.39 0.81 0.84 1.56 1.8 3.09c0.81 1.26 1.05 1.68 1.35 2.22c0.87 1.5 1.35 2.79 1.56 4.08c0.06 0.54 0.06 1.56 -0.03 2.04c-0.09 0.48 -0.21 0.99 -0.36 1.35l-0.12 0.27l0.12 0.27c0.09 0.15 0.21 0.45 0.27 0.66c0.69 1.89 0.63 3.66 -0.18 5.46l-0.18 0.39l0.15 0.33c0.3 0.66 0.51 1.44 0.63 2.1c0.06 0.48 0.06 1.35 0 1.71c-0.15 0.57 -0.42 1.2 -0.78 1.68l-0.21 0.27l0.18 0.33c0.57 1.05 0.93 2.13 1.02 3.18c0.06 0.72 0 1.83 -0.21 2.79c-0.18 1.02 -0.63 2.34 -1.02 3.09c-0.15 0.33 -0.48 0.45 -0.78 0.3c-0.18 -0.09 -0.27 -0.18 -0.33 -0.33c-0.09 -0.18 -0.06 -0.3 0.03 -0.54c0.75 -1.5 1.23 -3.45 1.17 -4.89c-0.06 -1.02 -0.42 -2.01 -1.17 -3.15c-0.48 -0.72 -1.02 -1.35 -1.89 -2.22c-0.57 -0.57 -1.56 -1.5 -1.92 -1.77l-0.12 -0.09l0 1.68l0 1.68l-0.21 0l-0.21 0l0 -15zm0.93 -8.07c-0.27 -0.3 -0.48 -0.54 -0.51 -0.54c0 0 0 0.69 0.03 1.02c0.15 1.47 0.75 2.94 2.04 4.83l1.08 1.53c0.39 0.57 0.84 1.2 0.99 1.44c0.15 0.24 0.3 0.45 0.3 0.45c0 0 0.03 -0.09 0.06 -0.21c0.36 -1.59 -0.15 -3.33 -1.47 -5.4c-0.63 -0.93 -1.35 -1.83 -2.52 -3.12zm0.06 6.72c-0.24 -0.21 -0.48 -0.42 -0.51 -0.45l-0.06 -0.06l0 0.33c0 1.2 0.3 2.34 0.93 3.6c0.45 0.9 0.96 1.68 2.25 3.51c0.39 0.54 0.84 1.17 1.02 1.44c0.21 0.33 0.33 0.51 0.33 0.48c0.06 -0.09 0.21 -0.63 0.3 -0.99c0.06 -0.33 0.06 -0.45 0.06 -0.96c0 -0.6 -0.03 -0.84 -0.18 -1.35c-0.3 -1.08 -1.02 -2.28 -2.13 -3.57c-0.39 -0.45 -1.44 -1.47 -2.01 -1.98zm0 6.72c-0.24 -0.21 -0.48 -0.39 -0.51 -0.42l-0.06 -0.06l0 0.33c0 1.41 0.45 2.82 1.38 4.35c0.42 0.72 0.72 1.14 1.86 2.73c0.36 0.45 0.75 0.99 0.87 1.2c0.15 0.21 0.3 0.36 0.3 0.36c0.06 0 0.3 -0.48 0.39 -0.75c0.09 -0.36 0.12 -0.63 0.12 -1.05c-0.06 -1.05 -0.45 -2.04 -1.2 -3.18c-0.57 -0.87 -1.11 -1.53 -2.07 -2.49c-0.36 -0.33 -0.84 -0.78 -1.08 -1.02z", "dots.dot": "M1.32 -1.68c0.09 -0.03 0.27 -0.06 0.39 -0.06c0.96 0 1.74 0.78 1.74 1.71c0 0.96 -0.78 1.74 -1.71 1.74c-0.96 0 -1.74 -0.78 -1.74 -1.71c0 -0.78 0.54 -1.5 1.32 -1.68z"};
+const GLYPH={"clefs.F":"M6.3 -7.8c0.36 -0.03 1.65 0 2.13 0.03c3.6 0.42 6.03 2.1 6.93 4.86c0.27 0.84 0.36 1.5 0.36 2.58c0 0.9 -0.03 1.35 -0.18 2.16c-0.78 3.78 -3.54 7.08 -8.37 9.96c-1.74 1.05 -3.87 2.13 -6.18 3.12c-0.39 0.18 -0.75 0.33 -0.81 0.36c-0.06 0.03 -0.15 0.06 -0.18 0.06c-0.15 0 -0.33 -0.18 -0.33 -0.33c0 -0.15 0.06 -0.21 0.51 -0.48c3 -1.77 5.13 -3.21 6.84 -4.74c0.51 -0.45 1.59 -1.5 1.95 -1.95c1.89 -2.19 2.88 -4.32 3.15 -6.78c0.06 -0.42 0.06 -1.77 0 -2.19c-0.24 -2.01 -0.93 -3.63 -2.04 -4.71c-0.63 -0.63 -1.29 -1.02 -2.07 -1.2c-1.62 -0.39 -3.36 0.15 -4.56 1.44c-0.54 0.6 -1.05 1.47 -1.32 2.22l-0.09 0.21l0.24 -0.12c0.39 -0.21 0.63 -0.24 1.11 -0.24c0.3 0 0.45 0 0.66 0.06c1.92 0.48 2.85 2.55 1.95 4.38c-0.45 0.99 -1.41 1.62 -2.46 1.71c-1.47 0.09 -2.91 -0.87 -3.39 -2.25c-0.18 -0.57 -0.21 -1.32 -0.03 -2.28c0.39 -2.25 1.83 -4.2 3.81 -5.19c0.69 -0.36 1.59 -0.6 2.37 -0.69zm11.58 2.52c0.84 -0.21 1.71 0.3 1.89 1.14c0.3 1.17 -0.72 2.19 -1.89 1.89c-0.99 -0.21 -1.5 -1.32 -1.02 -2.25c0.18 -0.39 0.6 -0.69 1.02 -0.78zm0 7.5c0.84 -0.21 1.71 0.3 1.89 1.14c0.21 0.87 -0.3 1.71 -1.14 1.89c-0.87 0.21 -1.71 -0.3 -1.89 -1.14c-0.21 -0.84 0.3 -1.71 1.14 -1.89z","clefs.C":"M0.06 -14.94l0.09 -0.06l1.92 0l1.92 0l0.09 0.06l0.06 0.09l0 14.85l0 14.82l-0.06 0.09l-0.09 0.06l-1.92 0l-1.92 0l-0.09 -0.06l-0.06 -0.09l0 -14.82l0 -14.85zm5.37 0c0.09 -0.06 0.09 -0.06 0.57 -0.06c0.45 0 0.45 0 0.54 0.06l0.06 0.09l0 7.14l0 7.11l0.09 -0.06c0.18 -0.18 0.72 -0.84 0.96 -1.2c0.3 -0.45 0.66 -1.17 0.84 -1.65c0.36 -0.9 0.57 -1.83 0.6 -2.79c0.03 -0.48 0.03 -0.54 0.09 -0.63c0.12 -0.18 0.36 -0.21 0.54 -0.12c0.18 0.09 0.21 0.15 0.24 0.66c0.06 0.87 0.21 1.56 0.57 2.22c0.51 1.02 1.26 1.68 2.22 1.92c0.21 0.06 0.33 0.06 0.78 0.06c0.45 0 0.57 0 0.84 -0.06c0.45 -0.12 0.81 -0.33 1.08 -0.6c0.57 -0.57 0.87 -1.41 0.99 -2.88c0.06 -0.54 0.06 -3 0 -3.57c-0.21 -2.58 -0.84 -3.87 -2.16 -4.5c-0.48 -0.21 -1.17 -0.36 -1.77 -0.36c-0.69 0 -1.29 0.27 -1.5 0.72c-0.06 0.15 -0.06 0.21 -0.06 0.42c0 0.24 0 0.3 0.06 0.45c0.12 0.24 0.24 0.39 0.63 0.66c0.42 0.3 0.57 0.48 0.69 0.72c0.06 0.15 0.06 0.21 0.06 0.48c0 0.39 -0.03 0.63 -0.21 0.96c-0.3 0.6 -0.87 1.08 -1.5 1.26c-0.27 0.06 -0.87 0.06 -1.14 0c-0.78 -0.24 -1.44 -0.87 -1.65 -1.68c-0.12 -0.42 -0.09 -1.17 0.09 -1.71c0.51 -1.65 1.98 -2.82 3.81 -3.09c0.84 -0.09 2.46 0.03 3.51 0.27c2.22 0.57 3.69 1.8 4.44 3.75c0.36 0.93 0.57 2.13 0.57 3.36c0 1.44 -0.48 2.73 -1.38 3.81c-1.26 1.5 -3.27 2.43 -5.28 2.43c-0.48 0 -0.51 0 -0.75 -0.09c-0.15 -0.03 -0.48 -0.21 -0.78 -0.36c-0.69 -0.36 -0.87 -0.42 -1.26 -0.42c-0.27 0 -0.3 0 -0.51 0.09c-0.57 0.3 -0.81 0.9 -0.81 2.1c0 1.23 0.24 1.83 0.81 2.13c0.21 0.09 0.24 0.09 0.51 0.09c0.39 0 0.57 -0.06 1.26 -0.42c0.3 -0.15 0.63 -0.33 0.78 -0.36c0.24 -0.09 0.27 -0.09 0.75 -0.09c2.01 0 4.02 0.93 5.28 2.4c0.9 1.11 1.38 2.4 1.38 3.84c0 1.5 -0.3 2.88 -0.84 3.96c-0.78 1.59 -2.19 2.64 -4.17 3.15c-1.05 0.24 -2.67 0.36 -3.51 0.27c-1.83 -0.27 -3.3 -1.44 -3.81 -3.09c-0.18 -0.54 -0.21 -1.29 -0.09 -1.74c0.15 -0.6 0.63 -1.2 1.23 -1.47c0.36 -0.18 0.57 -0.21 0.99 -0.21c0.42 0 0.63 0.03 1.02 0.21c0.42 0.21 0.84 0.63 1.05 1.05c0.18 0.36 0.21 0.6 0.21 0.96c0 0.3 0 0.36 -0.06 0.51c-0.12 0.24 -0.27 0.42 -0.69 0.72c-0.57 0.42 -0.69 0.63 -0.69 1.08c0 0.24 0 0.3 0.06 0.45c0.12 0.21 0.3 0.39 0.57 0.54c0.42 0.18 0.87 0.21 1.53 0.15c1.08 -0.15 1.8 -0.57 2.34 -1.32c0.54 -0.75 0.84 -1.83 0.99 -3.51c0.06 -0.57 0.06 -3.03 0 -3.57c-0.12 -1.47 -0.42 -2.31 -0.99 -2.88c-0.27 -0.27 -0.63 -0.48 -1.08 -0.6c-0.27 -0.06 -0.39 -0.06 -0.84 -0.06c-0.45 0 -0.57 0 -0.78 0.06c-1.14 0.27 -2.01 1.17 -2.46 2.49c-0.21 0.57 -0.3 0.99 -0.33 1.65c-0.03 0.51 -0.06 0.57 -0.24 0.66c-0.12 0.06 -0.27 0.06 -0.39 0c-0.21 -0.09 -0.21 -0.15 -0.24 -0.75c-0.09 -1.92 -0.78 -3.72 -2.01 -5.19c-0.18 -0.21 -0.36 -0.42 -0.39 -0.45l-0.09 -0.06l0 7.11l0 7.14l-0.06 0.09c-0.09 0.06 -0.09 0.06 -0.54 0.06c-0.48 0 -0.48 0 -0.57 -0.06l-0.06 -0.09l0 -14.82l0 -14.85z","accidentals.sharp": "M5.73 -11.19c0.21 -0.12 0.54 -0.03 0.66 0.24c0.06 0.12 0.06 0.21 0.06 2.31c0 1.23 0 2.22 0.03 2.22c0 0 0.27 -0.12 0.6 -0.24c0.69 -0.27 0.78 -0.3 0.96 -0.15c0.21 0.15 0.21 0.18 0.21 1.38c0 1.02 0 1.11 -0.06 1.2c-0.03 0.06 -0.09 0.12 -0.12 0.15c-0.06 0.03 -0.42 0.21 -0.84 0.36l-0.75 0.33l-0.03 2.43c0 1.32 0 2.43 0.03 2.43c0 0 0.27 -0.12 0.6 -0.24c0.69 -0.27 0.78 -0.3 0.96 -0.15c0.21 0.15 0.21 0.18 0.21 1.38c0 1.02 0 1.11 -0.06 1.2c-0.03 0.06 -0.09 0.12 -0.12 0.15c-0.06 0.03 -0.42 0.21 -0.84 0.36l-0.75 0.33l-0.03 2.52c0 2.28 -0.03 2.55 -0.06 2.64c-0.21 0.36 -0.72 0.36 -0.93 0c-0.03 -0.09 -0.06 -0.33 -0.06 -2.43l0 -2.31l-1.29 0.51l-1.26 0.51l0 2.43c0 2.58 0 2.52 -0.15 2.67c-0.06 0.09 -0.27 0.18 -0.36 0.18c-0.12 0 -0.33 -0.09 -0.39 -0.18c-0.15 -0.15 -0.15 -0.09 -0.15 -2.43c0 -1.23 0 -2.22 -0.03 -2.22c0 0 -0.27 0.12 -0.6 0.24c-0.69 0.27 -0.78 0.3 -0.96 0.15c-0.21 -0.15 -0.21 -0.18 -0.21 -1.38c0 -1.02 0 -1.11 0.06 -1.2c0.03 -0.06 0.09 -0.12 0.12 -0.15c0.06 -0.03 0.42 -0.21 0.84 -0.36l0.78 -0.33l0 -2.43c0 -1.32 0 -2.43 -0.03 -2.43c0 0 -0.27 0.12 -0.6 0.24c-0.69 0.27 -0.78 0.3 -0.96 0.15c-0.21 -0.15 -0.21 -0.18 -0.21 -1.38c0 -1.02 0 -1.11 0.06 -1.2c0.03 -0.06 0.09 -0.12 0.12 -0.15c0.06 -0.03 0.42 -0.21 0.84 -0.36l0.78 -0.33l0 -2.52c0 -2.28 0.03 -2.55 0.06 -2.64c0.21 -0.36 0.72 -0.36 0.93 0c0.03 0.09 0.06 0.33 0.06 2.43l0.03 2.31l1.26 -0.51l1.26 -0.51l0 -2.43c0 -2.28 0 -2.43 0.06 -2.55c0.06 -0.12 0.12 -0.18 0.27 -0.24zm-0.33 10.65l0 -2.43l-1.29 0.51l-1.26 0.51l0 2.46l0 2.43l0.09 -0.03c0.06 -0.03 0.63 -0.27 1.29 -0.51l1.17 -0.48l0 -2.46z", "accidentals.flat": "M-0.36 -14.07c0.33 -0.06 0.87 0 1.08 0.15c0.06 0.03 0.06 0.36 -0.03 5.25c-0.06 2.85 -0.09 5.19 -0.09 5.19c0 0.03 0.12 -0.03 0.24 -0.12c0.63 -0.42 1.41 -0.66 2.19 -0.72c0.81 -0.03 1.47 0.21 2.04 0.78c0.57 0.54 0.87 1.26 0.93 2.04c0.03 0.57 -0.09 1.08 -0.36 1.62c-0.42 0.81 -1.02 1.38 -2.82 2.61c-1.14 0.78 -1.44 1.02 -1.8 1.44c-0.18 0.18 -0.39 0.39 -0.45 0.42c-0.27 0.18 -0.57 0.15 -0.81 -0.06c-0.06 -0.09 -0.12 -0.18 -0.15 -0.27c-0.03 -0.06 -0.09 -3.27 -0.18 -8.34c-0.09 -4.53 -0.15 -8.58 -0.18 -9.03l0 -0.78l0.12 -0.06c0.06 -0.03 0.18 -0.09 0.27 -0.12zm3.18 11.01c-0.21 -0.12 -0.54 -0.15 -0.81 -0.06c-0.54 0.15 -0.99 0.63 -1.17 1.26c-0.06 0.3 -0.12 2.88 -0.06 3.87c0.03 0.42 0.03 0.81 0.06 0.9l0.03 0.12l0.45 -0.39c0.63 -0.54 1.26 -1.17 1.56 -1.59c0.3 -0.42 0.6 -0.99 0.72 -1.41c0.18 -0.69 0.09 -1.47 -0.18 -2.07c-0.15 -0.3 -0.33 -0.51 -0.6 -0.63z", "accidentals.dblsharp": "M-0.18 -3.96c0.06 -0.03 0.12 -0.06 0.15 -0.06c0.09 0 2.76 0.27 2.79 0.3c0.12 0.03 0.15 0.12 0.15 0.51c0.06 0.96 0.24 1.59 0.57 2.1c0.06 0.09 0.15 0.21 0.18 0.24l0.09 0.06l0.09 -0.06c0.03 -0.03 0.12 -0.15 0.18 -0.24c0.33 -0.51 0.51 -1.14 0.57 -2.1c0 -0.39 0.03 -0.45 0.12 -0.51c0.03 0 0.66 -0.09 1.44 -0.15c1.47 -0.15 1.5 -0.15 1.56 -0.03c0.03 0.06 0 0.42 -0.09 1.44c-0.09 0.72 -0.15 1.35 -0.15 1.38c0 0.03 -0.03 0.09 -0.06 0.12c-0.06 0.06 -0.12 0.09 -0.51 0.09c-1.08 0.06 -1.8 0.3 -2.28 0.75l-0.12 0.09l0.09 0.09c0.12 0.15 0.39 0.33 0.63 0.45c0.42 0.18 0.96 0.27 1.68 0.33c0.39 0 0.45 0.03 0.51 0.09c0.03 0.03 0.06 0.09 0.06 0.12c0 0.03 0.06 0.66 0.15 1.38c0.09 1.02 0.12 1.38 0.09 1.44c-0.06 0.12 -0.09 0.12 -1.56 -0.03c-0.78 -0.06 -1.41 -0.15 -1.44 -0.15c-0.09 -0.06 -0.12 -0.12 -0.12 -0.54c-0.06 -0.93 -0.24 -1.56 -0.57 -2.07c-0.06 -0.09 -0.15 -0.21 -0.18 -0.24l-0.09 -0.06l-0.09 0.06c-0.03 0.03 -0.12 0.15 -0.18 0.24c-0.33 0.51 -0.51 1.14 -0.57 2.07c0 0.42 -0.03 0.48 -0.12 0.54c-0.03 0 -0.66 0.09 -1.44 0.15c-1.47 0.15 -1.5 0.15 -1.56 0.03c-0.03 -0.06 0 -0.42 0.09 -1.44c0.09 -0.72 0.15 -1.35 0.15 -1.38c0 -0.03 0.03 -0.09 0.06 -0.12c0.06 -0.06 0.12 -0.09 0.51 -0.09c0.72 -0.06 1.26 -0.15 1.68 -0.33c0.24 -0.12 0.51 -0.3 0.63 -0.45l0.09 -0.09l-0.12 -0.09c-0.48 -0.45 -1.2 -0.69 -2.28 -0.75c-0.39 0 -0.45 -0.03 -0.51 -0.09c-0.03 -0.03 -0.06 -0.09 -0.06 -0.12c0 -0.03 -0.06 -0.63 -0.12 -1.38c-0.09 -0.72 -0.15 -1.35 -0.15 -1.38z", "accidentals.dblflat": "M-0.36 -14.07c0.33 -0.06 0.87 0 1.08 0.15c0.06 0.03 0.06 0.36 -0.03 5.25c-0.06 2.85 -0.09 5.19 -0.09 5.19c0 0.03 0.12 -0.03 0.24 -0.12c0.63 -0.42 1.41 -0.66 2.19 -0.72c0.81 -0.03 1.47 0.21 2.04 0.78c0.57 0.54 0.87 1.26 0.93 2.04c0.03 0.57 -0.09 1.08 -0.36 1.62c-0.42 0.81 -1.02 1.38 -2.82 2.61c-1.14 0.78 -1.44 1.02 -1.8 1.44c-0.18 0.18 -0.39 0.39 -0.45 0.42c-0.27 0.18 -0.57 0.15 -0.81 -0.06c-0.06 -0.09 -0.12 -0.18 -0.15 -0.27c-0.03 -0.06 -0.09 -3.27 -0.18 -8.34c-0.09 -4.53 -0.15 -8.58 -0.18 -9.03l0 -0.78l0.12 -0.06c0.06 -0.03 0.18 -0.09 0.27 -0.12zm3.18 11.01c-0.21 -0.12 -0.54 -0.15 -0.81 -0.06c-0.54 0.15 -0.99 0.63 -1.17 1.26c-0.06 0.3 -0.12 2.88 -0.06 3.87c0.03 0.42 0.03 0.81 0.06 0.9l0.03 0.12l0.45 -0.39c0.63 -0.54 1.26 -1.17 1.56 -1.59c0.3 -0.42 0.6 -0.99 0.72 -1.41c0.18 -0.69 0.09 -1.47 -0.18 -2.07c-0.15 -0.3 -0.33 -0.51 -0.6 -0.63zm3 -11c0.33 -0.06 0.87 0 1.08 0.15c0.06 0.03 0.06 0.36 -0.03 5.25c-0.06 2.85 -0.09 5.19 -0.09 5.19c0 0.03 0.12 -0.03 0.24 -0.12c0.63 -0.42 1.41 -0.66 2.19 -0.72c0.81 -0.03 1.47 0.21 2.04 0.78c0.57 0.54 0.87 1.26 0.93 2.04c0.03 0.57 -0.09 1.08 -0.36 1.62c-0.42 0.81 -1.02 1.38 -2.82 2.61c-1.14 0.78 -1.44 1.02 -1.8 1.44c-0.18 0.18 -0.39 0.39 -0.45 0.42c-0.27 0.18 -0.57 0.15 -0.81 -0.06c-0.06 -0.09 -0.12 -0.18 -0.15 -0.27c-0.03 -0.06 -0.09 -3.27 -0.18 -8.34c-0.09 -4.53 -0.15 -8.58 -0.18 -9.03l0 -0.78l0.12 -0.06c0.06 -0.03 0.18 -0.09 0.27 -0.12zm3.18 11.01c-0.21 -0.12 -0.54 -0.15 -0.81 -0.06c-0.54 0.15 -0.99 0.63 -1.17 1.26c-0.06 0.3 -0.12 2.88 -0.06 3.87c0.03 0.42 0.03 0.81 0.06 0.9l0.03 0.12l0.45 -0.39c0.63 -0.54 1.26 -1.17 1.56 -1.59c0.3 -0.42 0.6 -0.99 0.72 -1.41c0.18 -0.69 0.09 -1.47 -0.18 -2.07c-0.15 -0.3 -0.33 -0.51 -0.6 -0.63z", "accidentals.nat": "M0.21 -11.4c0.24 -0.06 0.78 0 0.99 0.15c0.03 0.03 0.03 0.48 0 2.61c-0.03 1.44 -0.03 2.61 -0.03 2.61c0 0.03 0.75 -0.09 1.68 -0.24c0.96 -0.18 1.71 -0.27 1.74 -0.27c0.15 0.03 0.27 0.15 0.36 0.3l0.06 0.12l0.09 8.67c0.09 6.96 0.12 8.67 0.09 8.67c-0.03 0.03 -0.12 0.06 -0.21 0.09c-0.24 0.09 -0.72 0.09 -0.96 0c-0.09 -0.03 -0.18 -0.06 -0.21 -0.09c-0.03 -0.03 -0.03 -0.48 0 -2.61c0.03 -1.44 0.03 -2.61 0.03 -2.61c0 -0.03 -0.75 0.09 -1.68 0.24c-0.96 0.18 -1.71 0.27 -1.74 0.27c-0.15 -0.03 -0.27 -0.15 -0.36 -0.3l-0.06 -0.15l-0.09 -7.53c-0.06 -4.14 -0.09 -8.04 -0.12 -8.67l0 -1.11l0.15 -0.06c0.09 -0.03 0.21 -0.06 0.27 -0.09zm3.75 8.4c0 -0.33 0 -0.42 -0.03 -0.42c-0.12 0 -2.79 0.45 -2.79 0.48c-0.03 0 -0.09 6.3 -0.09 6.33c0.03 0 2.79 -0.45 2.82 -0.48c0 0 0.09 -4.53 0.09 -5.91z", "clefs.G": "M9.69 -37.41c0.09 -0.09 0.24 -0.06 0.36 0c0.12 0.09 0.57 0.6 0.96 1.11c1.77 2.34 3.21 5.85 3.57 8.73c0.21 1.56 0.03 3.27 -0.45 4.86c-0.69 2.31 -1.92 4.47 -4.23 7.44c-0.3 0.39 -0.57 0.72 -0.6 0.75c-0.03 0.06 0 0.15 0.18 0.78c0.54 1.68 1.38 4.44 1.68 5.49l0.09 0.42l0.39 0c1.47 0.09 2.76 0.51 3.96 1.29c1.83 1.23 3.06 3.21 3.39 5.52c0.09 0.45 0.12 1.29 0.06 1.74c-0.09 1.02 -0.33 1.83 -0.75 2.73c-0.84 1.71 -2.28 3.06 -4.02 3.72l-0.33 0.12l0.03 1.26c0 1.74 -0.06 3.63 -0.21 4.62c-0.45 3.06 -2.19 5.49 -4.47 6.21c-0.57 0.18 -0.9 0.21 -1.59 0.21c-0.69 0 -1.02 -0.03 -1.65 -0.21c-1.14 -0.27 -2.13 -0.84 -2.94 -1.65c-0.99 -0.99 -1.56 -2.16 -1.71 -3.54c-0.09 -0.81 0.06 -1.53 0.45 -2.13c0.63 -0.99 1.83 -1.56 3 -1.53c1.5 0.09 2.64 1.32 2.73 2.94c0.06 1.47 -0.93 2.7 -2.37 2.97c-0.45 0.06 -0.84 0.03 -1.29 -0.09l-0.21 -0.09l0.09 0.12c0.39 0.54 0.78 0.93 1.32 1.26c1.35 0.87 3.06 1.02 4.35 0.36c1.44 -0.72 2.52 -2.28 2.97 -4.35c0.15 -0.66 0.24 -1.5 0.3 -3.03c0.03 -0.84 0.03 -2.94 0 -3c-0.03 0 -0.18 0 -0.36 0.03c-0.66 0.12 -0.99 0.12 -1.83 0.12c-1.05 0 -1.71 -0.06 -2.61 -0.3c-4.02 -0.99 -7.11 -4.35 -7.8 -8.46c-0.12 -0.66 -0.12 -0.99 -0.12 -1.83c0 -0.84 0 -1.14 0.15 -1.92c0.36 -2.28 1.41 -4.62 3.3 -7.29l2.79 -3.6c0.54 -0.66 0.96 -1.2 0.96 -1.23c0 -0.03 -0.09 -0.33 -0.18 -0.69c-0.96 -3.21 -1.41 -5.28 -1.59 -7.68c-0.12 -1.38 -0.15 -3.09 -0.06 -3.96c0.33 -2.67 1.38 -5.07 3.12 -7.08c0.36 -0.42 0.99 -1.05 1.17 -1.14zm2.01 4.71c-0.15 -0.3 -0.3 -0.54 -0.3 -0.54c-0.03 0 -0.18 0.09 -0.3 0.21c-2.4 1.74 -3.87 4.2 -4.26 7.11c-0.06 0.54 -0.06 1.41 -0.03 1.89c0.09 1.29 0.48 3.12 1.08 5.22c0.15 0.42 0.24 0.78 0.24 0.81c0 0.03 0.84 -1.11 1.23 -1.68c1.89 -2.73 2.88 -5.07 3.15 -7.53c0.09 -0.57 0.12 -1.74 0.06 -2.37c-0.09 -1.23 -0.27 -1.92 -0.87 -3.12zm-2.94 20.7c-0.21 -0.72 -0.39 -1.32 -0.42 -1.32c0 0 -1.2 1.47 -1.86 2.37c-2.79 3.63 -4.02 6.3 -4.35 9.3c-0.03 0.21 -0.03 0.69 -0.03 1.08c0 0.69 0 0.75 0.06 1.11c0.12 0.54 0.27 0.99 0.51 1.47c0.69 1.38 1.83 2.55 3.42 3.42c0.96 0.54 2.07 0.9 3.21 1.08c0.78 0.12 2.04 0.12 2.94 -0.03c0.51 -0.06 0.45 -0.03 0.42 -0.3c-0.24 -3.33 -0.72 -6.33 -1.62 -10.08c-0.09 -0.39 -0.18 -0.75 -0.18 -0.78c-0.03 -0.03 -0.42 0 -0.81 0.09c-0.9 0.18 -1.65 0.57 -2.22 1.14c-0.72 0.72 -1.08 1.65 -1.05 2.64c0.06 0.96 0.48 1.83 1.23 2.58c0.36 0.36 0.72 0.63 1.17 0.9c0.33 0.18 0.36 0.21 0.42 0.33c0.18 0.42 -0.18 0.9 -0.6 0.87c-0.18 -0.03 -0.84 -0.36 -1.26 -0.63c-0.78 -0.51 -1.38 -1.11 -1.86 -1.83c-1.77 -2.7 -0.99 -6.42 1.71 -8.19c0.3 -0.21 0.81 -0.48 1.17 -0.63c0.3 -0.09 1.02 -0.3 1.14 -0.3c0.06 0 0.09 0 0.09 -0.03c0.03 -0.03 -0.51 -1.92 -1.23 -4.26zm3.78 7.41c-0.18 -0.03 -0.36 -0.06 -0.39 -0.06c-0.03 0 0 0.21 0.18 1.02c0.75 3.18 1.26 6.3 1.5 9.09c0.06 0.72 0 0.69 0.51 0.42c0.78 -0.36 1.44 -0.96 1.98 -1.77c1.08 -1.62 1.2 -3.69 0.3 -5.55c-0.81 -1.62 -2.31 -2.79 -4.08 -3.15z", "scripts.staccato": "M-0.36 -1.47c0.93 -0.21 1.86 0.51 1.86 1.47c0 0.93 -0.87 1.65 -1.8 1.47c-0.54 -0.12 -1.02 -0.57 -1.14 -1.08c-0.21 -0.81 0.27 -1.65 1.08 -1.86z", "scripts.wedge": "M-3.66 -7.44c0.06 -0.09 0 -0.09 0.81 0.03c1.86 0.3 3.84 0.3 5.73 0c0.78 -0.12 0.72 -0.12 0.78 -0.03c0.15 0.15 0.12 0.24 -0.24 0.6c-0.93 0.93 -1.98 2.76 -2.67 4.62c-0.3 0.78 -0.51 1.71 -0.51 2.13c0 0.15 0 0.18 -0.06 0.27c-0.12 0.09 -0.24 0.09 -0.36 0c-0.06 -0.09 -0.06 -0.12 -0.06 -0.27c0 -0.42 -0.21 -1.35 -0.51 -2.13c-0.69 -1.86 -1.74 -3.69 -2.67 -4.62c-0.36 -0.36 -0.39 -0.45 -0.24 -0.6z", "scripts.tenuto": "M-4.2 -0.48l0.12 -0.06l4.08 0l4.08 0l0.12 0.06c0.39 0.21 0.39 0.75 0 0.96l-0.12 0.06l-4.08 0l-4.08 0l-0.12 -0.06c-0.39 -0.21 -0.39 -0.75 0 -0.96z", "scripts.sforzato": "M-6.45 -3.69c0.06 -0.03 0.15 -0.06 0.18 -0.06c0.06 0 2.85 0.72 6.24 1.59l6.33 1.65c0.33 0.06 0.45 0.21 0.45 0.51c0 0.3 -0.12 0.45 -0.45 0.51l-6.33 1.65c-3.39 0.87 -6.18 1.59 -6.21 1.59c-0.21 0 -0.48 -0.24 -0.51 -0.45c0 -0.15 0.06 -0.36 0.18 -0.45c0.09 -0.06 0.87 -0.27 3.84 -1.05c2.04 -0.54 3.84 -0.99 4.02 -1.02c0.15 -0.06 1.14 -0.24 2.22 -0.42c1.05 -0.18 1.92 -0.36 1.92 -0.36c0 0 -0.87 -0.18 -1.92 -0.36c-1.08 -0.18 -2.07 -0.36 -2.22 -0.42c-0.18 -0.03 -1.98 -0.48 -4.02 -1.02c-2.97 -0.78 -3.75 -0.99 -3.84 -1.05c-0.12 -0.09 -0.18 -0.3 -0.18 -0.45c0.03 -0.15 0.15 -0.3 0.3 -0.39z", "scripts.umarcato": "M-0.15 -8.19c0.15 -0.12 0.36 -0.03 0.45 0.15c0.21 0.42 3.45 7.65 3.45 7.71c0 0.12 -0.12 0.27 -0.21 0.3c-0.03 0.03 -0.51 0.03 -1.14 0.03c-1.05 0 -1.08 0 -1.17 -0.06c-0.09 -0.06 -0.24 -0.36 -1.17 -2.4c-0.57 -1.29 -1.05 -2.34 -1.08 -2.34c0 -0.03 -0.51 1.02 -1.08 2.34c-0.93 2.07 -1.08 2.34 -1.14 2.4c-0.06 0.03 -0.15 0.06 -0.18 0.06c-0.15 0 -0.33 -0.18 -0.33 -0.33c0 -0.06 3.24 -7.32 3.45 -7.71c0.03 -0.06 0.09 -0.15 0.15 -0.15z", "scripts.ufermata": "M-0.75 -10.77c0.12 0 0.45 -0.03 0.69 -0.03c2.91 -0.03 5.55 1.53 7.41 4.35c1.17 1.71 1.95 3.72 2.43 6.03c0.12 0.51 0.12 0.57 0.03 0.69c-0.12 0.21 -0.48 0.27 -0.69 0.12c-0.12 -0.09 -0.18 -0.24 -0.27 -0.69c-0.78 -3.63 -3.42 -6.54 -6.78 -7.38c-0.78 -0.21 -1.2 -0.24 -2.07 -0.24c-0.63 0 -0.84 0 -1.2 0.06c-1.83 0.27 -3.42 1.08 -4.8 2.37c-1.41 1.35 -2.4 3.21 -2.85 5.19c-0.09 0.45 -0.15 0.6 -0.27 0.69c-0.21 0.15 -0.57 0.09 -0.69 -0.12c-0.09 -0.12 -0.09 -0.18 0.03 -0.69c0.33 -1.62 0.78 -3 1.47 -4.38c1.77 -3.54 4.44 -5.67 7.56 -5.97zm0.33 7.47c1.38 -0.3 2.58 0.9 2.31 2.25c-0.15 0.72 -0.78 1.35 -1.47 1.5c-1.38 0.27 -2.58 -0.93 -2.31 -2.31c0.15 -0.69 0.78 -1.29 1.47 -1.44z", "scripts.downbow": "M-5.55 -9.93l0.09 -0.06l5.46 0l5.46 0l0.09 0.06l0.06 0.09l0 4.77c0 5.28 0 4.89 -0.18 5.01c-0.18 0.12 -0.42 0.06 -0.54 -0.12c-0.06 -0.09 -0.06 -0.18 -0.06 -2.97l0 -2.85l-4.83 0l-4.83 0l0 2.85c0 2.79 0 2.88 -0.06 2.97c-0.15 0.24 -0.51 0.24 -0.66 0c-0.06 -0.09 -0.06 -0.21 -0.06 -4.89l0 -4.77z", "scripts.upbow": "M-4.65 -15.54c0.12 -0.09 0.36 -0.06 0.48 0.03c0.03 0.03 0.09 0.09 0.12 0.15c0.03 0.06 0.66 2.13 1.41 4.62c1.35 4.41 1.38 4.56 2.01 6.96l0.63 2.46l0.63 -2.46c0.63 -2.4 0.66 -2.55 2.01 -6.96c0.75 -2.49 1.38 -4.56 1.41 -4.62c0.06 -0.15 0.18 -0.21 0.36 -0.24c0.15 0 0.3 0.06 0.39 0.18c0.15 0.21 0.24 -0.18 -2.1 7.56c-1.2 3.96 -2.22 7.32 -2.25 7.41c0 0.12 -0.06 0.27 -0.09 0.3c-0.12 0.21 -0.6 0.21 -0.72 0c-0.03 -0.03 -0.09 -0.18 -0.09 -0.3c-0.03 -0.09 -1.05 -3.45 -2.25 -7.41c-2.34 -7.74 -2.25 -7.35 -2.1 -7.56c0.03 -0.03 0.09 -0.09 0.15 -0.12z", "scripts.trill": "M-0.51 -16.02c0.12 -0.09 0.21 -0.18 0.21 -0.18l-0.81 4.02l-0.81 4.02c0.03 0 0.51 -0.27 1.08 -0.6c0.6 -0.3 1.14 -0.63 1.26 -0.66c1.14 -0.54 2.31 -0.6 3.09 -0.18c0.27 0.15 0.54 0.36 0.6 0.51l0.06 0.12l0.21 -0.21c0.9 -0.81 2.22 -0.99 3.12 -0.42c0.6 0.42 0.9 1.14 0.78 2.07c-0.15 1.29 -1.05 2.31 -1.95 2.25c-0.48 -0.03 -0.78 -0.3 -0.96 -0.81c-0.09 -0.27 -0.09 -0.9 -0.03 -1.2c0.21 -0.75 0.81 -1.23 1.59 -1.32l0.24 -0.03l-0.09 -0.12c-0.51 -0.66 -1.62 -0.63 -2.31 0.03c-0.39 0.42 -0.3 0.09 -1.23 4.77l-0.81 4.14c-0.03 0 -0.12 -0.03 -0.21 -0.09c-0.33 -0.15 -0.54 -0.18 -0.99 -0.18c-0.42 0 -0.66 0.03 -1.05 0.18c-0.12 0.06 -0.21 0.09 -0.21 0.09c0 -0.03 0.36 -1.86 0.81 -4.11c0.9 -4.47 0.87 -4.26 0.69 -4.53c-0.21 -0.36 -0.66 -0.51 -1.17 -0.36c-0.15 0.06 -2.22 1.14 -2.58 1.38c-0.12 0.09 -0.12 0.09 -0.21 0.6l-0.09 0.51l0.21 0.24c0.63 0.75 1.02 1.47 1.2 2.19c0.06 0.27 0.06 0.36 0.06 0.81c0 0.42 0 0.54 -0.06 0.78c-0.15 0.54 -0.33 0.93 -0.63 1.35c-0.18 0.24 -0.57 0.63 -0.81 0.78c-0.24 0.15 -0.63 0.36 -0.84 0.42c-0.27 0.06 -0.66 0.06 -0.87 0.03c-0.81 -0.18 -1.32 -1.05 -1.38 -2.46c-0.03 -0.6 0.03 -0.99 0.33 -2.46c0.21 -1.08 0.24 -1.32 0.21 -1.29c-1.2 0.48 -2.4 0.75 -3.21 0.72c-0.69 -0.06 -1.17 -0.3 -1.41 -0.72c-0.39 -0.75 -0.12 -1.8 0.66 -2.46c0.24 -0.18 0.69 -0.42 1.02 -0.51c0.69 -0.18 1.53 -0.15 2.31 0.09c0.3 0.09 0.75 0.3 0.99 0.45c0.12 0.09 0.15 0.09 0.15 0.03c0.03 -0.03 0.33 -1.59 0.72 -3.45c0.36 -1.86 0.66 -3.42 0.69 -3.45c0 -0.03 0.03 -0.03 0.21 0.03c0.21 0.06 0.27 0.06 0.48 0.06c0.42 -0.03 0.78 -0.18 1.26 -0.48c0.15 -0.12 0.36 -0.27 0.48 -0.39zm-5.73 7.68c-0.27 -0.03 -0.96 -0.06 -1.2 -0.03c-0.81 0.12 -1.35 0.57 -1.5 1.2c-0.18 0.66 0.12 1.14 0.75 1.29c0.66 0.12 1.92 -0.12 3.18 -0.66l0.33 -0.15l0.09 -0.39c0.06 -0.21 0.09 -0.42 0.09 -0.45c0 -0.03 -0.45 -0.3 -0.75 -0.45c-0.27 -0.15 -0.66 -0.27 -0.99 -0.36zm4.29 3.63c-0.24 -0.39 -0.51 -0.75 -0.51 -0.69c-0.06 0.12 -0.39 1.92 -0.45 2.28c-0.09 0.54 -0.12 1.14 -0.06 1.38c0.06 0.42 0.21 0.6 0.51 0.57c0.39 -0.06 0.75 -0.48 0.93 -1.14c0.09 -0.33 0.09 -1.05 0 -1.38c-0.09 -0.39 -0.24 -0.69 -0.42 -1.02z", "rests.whole": "M0.06 0.03l0.09 -0.06l5.46 0l5.49 0l0.09 0.06l0.06 0.09l0 2.19l0 2.19l-0.06 0.09l-0.09 0.06l-5.49 0l-5.46 0l-0.09 -0.06l-0.06 -0.09l0 -2.19l0 -2.19z", "rests.half": "M0.06 -4.62l0.09 -0.06l5.46 0l5.49 0l0.09 0.06l0.06 0.09l0 2.19l0 2.19l-0.06 0.09l-0.09 0.06l-5.49 0l-5.46 0l-0.09 -0.06l-0.06 -0.09l0 -2.19l0 -2.19z", "rests.quarter": "M1.89 -11.82c0.12 -0.06 0.24 -0.06 0.36 -0.03c0.09 0.06 4.74 5.58 4.86 5.82c0.21 0.39 0.15 0.78 -0.15 1.26c-0.24 0.33 -0.72 0.81 -1.62 1.56c-0.45 0.36 -0.87 0.75 -0.96 0.84c-0.93 0.99 -1.14 2.49 -0.6 3.63c0.18 0.39 0.27 0.48 1.32 1.68c1.92 2.25 1.83 2.16 1.83 2.34c0 0.18 -0.18 0.36 -0.36 0.39c-0.15 0 -0.27 -0.06 -0.48 -0.27c-0.75 -0.75 -2.46 -1.29 -3.39 -1.08c-0.45 0.09 -0.69 0.27 -0.9 0.69c-0.12 0.3 -0.21 0.66 -0.24 1.14c-0.03 0.66 0.09 1.35 0.3 2.01c0.15 0.42 0.24 0.66 0.45 0.96c0.18 0.24 0.18 0.33 0.03 0.42c-0.12 0.06 -0.18 0.03 -0.45 -0.3c-1.08 -1.38 -2.07 -3.36 -2.4 -4.83c-0.27 -1.05 -0.15 -1.77 0.27 -2.07c0.21 -0.12 0.42 -0.15 0.87 -0.15c0.87 0.06 2.1 0.39 3.3 0.9l0.39 0.18l-1.65 -1.95c-2.52 -2.97 -2.61 -3.09 -2.7 -3.27c-0.09 -0.24 -0.12 -0.48 -0.03 -0.75c0.15 -0.48 0.57 -0.96 1.83 -2.01c0.45 -0.36 0.84 -0.72 0.93 -0.78c0.69 -0.75 1.02 -1.8 0.9 -2.79c-0.06 -0.33 -0.21 -0.84 -0.39 -1.11c-0.09 -0.15 -0.45 -0.6 -0.81 -1.05c-0.36 -0.42 -0.69 -0.81 -0.72 -0.87c-0.09 -0.18 0 -0.42 0.21 -0.51z", "rests.8th": "M1.68 -6.12c0.66 -0.09 1.23 0.09 1.68 0.51c0.27 0.3 0.39 0.54 0.57 1.26c0.09 0.33 0.18 0.66 0.21 0.72c0.12 0.27 0.33 0.45 0.6 0.48c0.12 0 0.18 0 0.33 -0.09c0.39 -0.18 1.32 -1.29 1.68 -1.98c0.09 -0.21 0.24 -0.3 0.39 -0.3c0.12 0 0.27 0.09 0.33 0.18c0.03 0.06 -0.27 1.11 -1.86 6.42c-1.02 3.48 -1.89 6.39 -1.92 6.42c0 0.03 -0.12 0.12 -0.24 0.15c-0.18 0.09 -0.21 0.09 -0.45 0.09c-0.24 0 -0.3 0 -0.48 -0.06c-0.09 -0.06 -0.21 -0.12 -0.21 -0.15c-0.06 -0.03 0.15 -0.57 1.68 -4.92c0.96 -2.67 1.74 -4.89 1.71 -4.89l-0.51 0.15c-1.08 0.36 -1.74 0.48 -2.55 0.48c-0.66 0 -0.84 -0.03 -1.32 -0.27c-1.32 -0.63 -1.77 -2.16 -1.02 -3.3c0.33 -0.45 0.84 -0.81 1.38 -0.9z", "rests.16th": "M3.33 -6.12c0.66 -0.09 1.23 0.09 1.68 0.51c0.27 0.3 0.39 0.54 0.57 1.26c0.09 0.33 0.18 0.66 0.21 0.72c0.15 0.39 0.57 0.57 0.87 0.42c0.39 -0.18 1.2 -1.23 1.62 -2.07c0.06 -0.15 0.24 -0.24 0.36 -0.24c0.12 0 0.27 0.09 0.33 0.18c0.03 0.06 -0.45 1.86 -2.67 10.17c-1.5 5.55 -2.73 10.14 -2.76 10.17c-0.03 0.03 -0.12 0.12 -0.24 0.15c-0.18 0.09 -0.21 0.09 -0.45 0.09c-0.24 0 -0.3 0 -0.48 -0.06c-0.09 -0.06 -0.21 -0.12 -0.21 -0.15c-0.06 -0.03 0.12 -0.57 1.44 -4.92c0.81 -2.67 1.47 -4.86 1.47 -4.89c-0.03 0 -0.27 0.06 -0.54 0.15c-1.08 0.36 -1.77 0.48 -2.58 0.48c-0.66 0 -0.84 -0.03 -1.32 -0.27c-1.32 -0.63 -1.77 -2.16 -1.02 -3.3c0.72 -1.05 2.22 -1.23 3.06 -0.42c0.3 0.33 0.42 0.6 0.6 1.38c0.09 0.45 0.21 0.78 0.33 0.9c0.09 0.09 0.27 0.18 0.45 0.21c0.12 0 0.18 0 0.33 -0.09c0.33 -0.15 1.02 -0.93 1.41 -1.59c0.12 -0.21 0.18 -0.39 0.39 -1.08c0.66 -2.1 1.17 -3.84 1.17 -3.87c0 0 -0.21 0.06 -0.42 0.15c-0.51 0.15 -1.2 0.33 -1.68 0.42c-0.33 0.06 -0.51 0.06 -0.96 0.06c-0.66 0 -0.84 -0.03 -1.32 -0.27c-1.32 -0.63 -1.77 -2.16 -1.02 -3.3c0.33 -0.45 0.84 -0.81 1.38 -0.9z", "rests.32nd": "M4.23 -13.62c0.66 -0.09 1.23 0.09 1.68 0.51c0.27 0.3 0.39 0.54 0.57 1.26c0.09 0.33 0.18 0.66 0.21 0.72c0.12 0.27 0.33 0.45 0.6 0.48c0.12 0 0.18 0 0.27 -0.06c0.33 -0.21 0.99 -1.11 1.44 -1.98c0.09 -0.24 0.21 -0.33 0.39 -0.33c0.12 0 0.27 0.09 0.33 0.18c0.03 0.06 -0.57 2.67 -3.21 13.89c-1.8 7.62 -3.3 13.89 -3.3 13.92c-0.03 0.06 -0.12 0.12 -0.24 0.18c-0.21 0.09 -0.24 0.09 -0.48 0.09c-0.24 0 -0.3 0 -0.48 -0.06c-0.09 -0.06 -0.21 -0.12 -0.21 -0.15c-0.06 -0.03 0.09 -0.57 1.23 -4.92c0.69 -2.67 1.26 -4.86 1.29 -4.89c0 -0.03 -0.12 -0.03 -0.48 0.12c-1.17 0.39 -2.22 0.57 -3 0.54c-0.42 -0.03 -0.75 -0.12 -1.11 -0.3c-1.32 -0.63 -1.77 -2.16 -1.02 -3.3c0.72 -1.05 2.22 -1.23 3.06 -0.42c0.3 0.33 0.42 0.6 0.6 1.38c0.09 0.45 0.21 0.78 0.33 0.9c0.12 0.09 0.3 0.18 0.48 0.21c0.12 0 0.18 0 0.3 -0.09c0.42 -0.21 1.29 -1.29 1.56 -1.89c0.03 -0.12 1.23 -4.59 1.23 -4.65c0 -0.03 -0.18 0.03 -0.39 0.12c-0.63 0.18 -1.2 0.36 -1.74 0.45c-0.39 0.06 -0.54 0.06 -1.02 0.06c-0.66 0 -0.84 -0.03 -1.32 -0.27c-1.32 -0.63 -1.77 -2.16 -1.02 -3.3c0.72 -1.05 2.22 -1.23 3.06 -0.42c0.3 0.33 0.42 0.6 0.6 1.38c0.09 0.45 0.21 0.78 0.33 0.9c0.18 0.18 0.51 0.27 0.72 0.15c0.3 -0.12 0.69 -0.57 1.08 -1.17c0.42 -0.6 0.39 -0.51 1.05 -3.03c0.33 -1.26 0.6 -2.31 0.6 -2.34c0 0 -0.21 0.03 -0.45 0.12c-0.57 0.18 -1.14 0.33 -1.62 0.42c-0.33 0.06 -0.51 0.06 -0.96 0.06c-0.66 0 -0.84 -0.03 -1.32 -0.27c-1.32 -0.63 -1.77 -2.16 -1.02 -3.3c0.33 -0.45 0.84 -0.81 1.38 -0.9z", "rests.64th": "M5.13 -13.62c0.66 -0.09 1.23 0.09 1.68 0.51c0.27 0.3 0.39 0.54 0.57 1.26c0.15 0.63 0.21 0.81 0.33 0.96c0.18 0.21 0.54 0.3 0.75 0.18c0.24 -0.12 0.63 -0.66 1.08 -1.56c0.33 -0.66 0.39 -0.72 0.6 -0.72c0.12 0 0.27 0.09 0.33 0.18c0.03 0.06 -0.69 3.66 -3.54 17.64c-1.95 9.66 -3.57 17.61 -3.57 17.64c-0.03 0.06 -0.12 0.12 -0.24 0.18c-0.21 0.09 -0.24 0.09 -0.48 0.09c-0.24 0 -0.3 0 -0.48 -0.06c-0.09 -0.06 -0.21 -0.12 -0.21 -0.15c-0.06 -0.03 0.06 -0.57 1.05 -4.95c0.6 -2.7 1.08 -4.89 1.08 -4.92c0 0 -0.24 0.06 -0.51 0.15c-0.66 0.24 -1.2 0.36 -1.77 0.48c-0.42 0.06 -0.57 0.06 -1.05 0.06c-0.69 0 -0.87 -0.03 -1.35 -0.27c-1.32 -0.63 -1.77 -2.16 -1.02 -3.3c0.72 -1.05 2.22 -1.23 3.06 -0.42c0.3 0.33 0.42 0.6 0.6 1.38c0.09 0.45 0.21 0.78 0.33 0.9c0.09 0.09 0.27 0.18 0.45 0.21c0.21 0.03 0.39 -0.09 0.72 -0.42c0.45 -0.45 1.02 -1.26 1.17 -1.65c0.03 -0.09 0.27 -1.14 0.54 -2.34c0.27 -1.2 0.48 -2.19 0.51 -2.22c0 -0.03 -0.09 -0.03 -0.48 0.12c-1.17 0.39 -2.22 0.57 -3 0.54c-0.42 -0.03 -0.75 -0.12 -1.11 -0.3c-1.32 -0.63 -1.77 -2.16 -1.02 -3.3c0.36 -0.54 0.96 -0.87 1.65 -0.93c0.54 -0.03 1.02 0.15 1.41 0.54c0.27 0.3 0.39 0.54 0.57 1.26c0.09 0.33 0.18 0.66 0.21 0.72c0.15 0.39 0.57 0.57 0.9 0.42c0.36 -0.18 1.2 -1.26 1.47 -1.89c0.03 -0.09 0.3 -1.2 0.57 -2.43l0.51 -2.28l-0.54 0.18c-1.11 0.36 -1.8 0.48 -2.61 0.48c-0.66 0 -0.84 -0.03 -1.32 -0.27c-1.32 -0.63 -1.77 -2.16 -1.02 -3.3c0.36 -0.54 0.96 -0.87 1.65 -0.93c0.54 -0.03 1.02 0.15 1.41 0.54c0.27 0.3 0.39 0.54 0.57 1.26c0.15 0.63 0.21 0.81 0.33 0.96c0.21 0.21 0.54 0.3 0.75 0.18c0.36 -0.18 0.93 -0.93 1.29 -1.68c0.12 -0.24 0.18 -0.48 0.63 -2.55l0.51 -2.31c0 -0.03 -0.18 0.03 -0.39 0.12c-1.14 0.36 -2.1 0.54 -2.82 0.51c-0.42 -0.03 -0.75 -0.12 -1.11 -0.3c-1.32 -0.63 -1.77 -2.16 -1.02 -3.3c0.33 -0.45 0.84 -0.81 1.38 -0.9z", "noteheads.whole": "M6.51 -4.05c0.51 -0.03 2.01 0 2.52 0.03c1.41 0.18 2.64 0.51 3.72 1.08c1.2 0.63 1.95 1.41 2.19 2.31c0.09 0.33 0.09 0.9 0 1.23c-0.24 0.9 -0.99 1.68 -2.19 2.31c-1.08 0.57 -2.28 0.9 -3.75 1.08c-0.66 0.06 -2.31 0.06 -2.97 0c-1.47 -0.18 -2.67 -0.51 -3.75 -1.08c-1.2 -0.63 -1.95 -1.41 -2.19 -2.31c-0.09 -0.33 -0.09 -0.9 0 -1.23c0.24 -0.9 0.99 -1.68 2.19 -2.31c1.2 -0.63 2.61 -0.99 4.23 -1.11zm0.57 0.66c-0.87 -0.15 -1.53 0 -2.04 0.51c-0.15 0.15 -0.24 0.27 -0.33 0.48c-0.24 0.51 -0.36 1.08 -0.33 1.77c0.03 0.69 0.18 1.26 0.42 1.77c0.6 1.17 1.74 1.98 3.18 2.22c1.11 0.21 1.95 -0.15 2.34 -0.99c0.24 -0.51 0.36 -1.08 0.33 -1.8c-0.06 -1.11 -0.45 -2.04 -1.17 -2.76c-0.63 -0.63 -1.47 -1.05 -2.4 -1.2z", "noteheads.half": "M7.44 -4.05c0.06 -0.03 0.27 -0.03 0.48 -0.03c1.05 0 1.71 0.24 2.1 0.81c0.42 0.6 0.45 1.35 0.18 2.4c-0.42 1.59 -1.14 2.73 -2.16 3.39c-1.41 0.93 -3.18 1.44 -5.4 1.53c-1.17 0.03 -1.89 -0.21 -2.28 -0.81c-0.42 -0.6 -0.45 -1.35 -0.18 -2.4c0.42 -1.59 1.14 -2.73 2.16 -3.39c0.63 -0.42 1.23 -0.72 1.98 -0.96c0.9 -0.3 1.65 -0.42 3.12 -0.54zm1.29 0.87c-0.27 -0.09 -0.63 -0.12 -0.9 -0.03c-0.72 0.24 -1.53 0.69 -3.27 1.8c-2.34 1.5 -3.3 2.25 -3.57 2.79c-0.36 0.72 -0.06 1.5 0.66 1.77c0.24 0.12 0.69 0.09 0.99 0c0.84 -0.3 1.92 -0.93 4.14 -2.37c1.62 -1.08 2.37 -1.71 2.61 -2.19c0.36 -0.72 0.06 -1.5 -0.66 -1.77z", "noteheads.quarter": "M6.09 -4.05c0.36 -0.03 1.2 0 1.53 0.06c1.17 0.24 1.89 0.84 2.16 1.83c0.06 0.18 0.06 0.3 0.06 0.66c0 0.45 0 0.63 -0.15 1.08c-0.66 2.04 -3.06 3.93 -5.52 4.38c-0.54 0.09 -1.44 0.09 -1.83 0.03c-1.23 -0.27 -1.98 -0.87 -2.25 -1.86c-0.06 -0.18 -0.06 -0.3 -0.06 -0.66c0 -0.45 0 -0.63 0.15 -1.08c0.24 -0.78 0.75 -1.53 1.44 -2.22c1.2 -1.2 2.85 -2.01 4.47 -2.22z", "flags.u8th": "M-0.42 3.75l0 -3.75l0.21 0l0.21 0l0 0.18c0 0.3 0.06 0.84 0.12 1.23c0.24 1.53 0.9 3.12 2.13 5.16l0.99 1.59c0.87 1.44 1.38 2.34 1.77 3.09c0.81 1.68 1.2 3.06 1.26 4.53c0.03 1.53 -0.21 3.27 -0.75 5.01c-0.21 0.69 -0.51 1.5 -0.6 1.59c-0.09 0.12 -0.27 0.21 -0.42 0.21c-0.15 0 -0.42 -0.12 -0.51 -0.21c-0.15 -0.18 -0.18 -0.42 -0.09 -0.66c0.15 -0.33 0.45 -1.2 0.57 -1.62c0.42 -1.38 0.6 -2.58 0.6 -3.9c0 -0.66 0 -0.81 -0.06 -1.11c-0.39 -2.07 -1.8 -4.26 -4.59 -7.14l-0.42 -0.45l-0.21 0l-0.21 0l0 -3.75z", "flags.u16th": "M-0.42 7.5l0 -7.5l0.21 0l0.21 0l0 0.39c0.06 1.08 0.39 2.19 0.99 3.39c0.45 0.9 0.87 1.59 1.95 3.12c1.29 1.86 1.77 2.64 2.22 3.57c0.45 0.93 0.72 1.8 0.87 2.64c0.06 0.51 0.06 1.5 0 1.92c-0.12 0.6 -0.3 1.2 -0.54 1.71l-0.09 0.24l0.18 0.45c0.51 1.2 0.72 2.22 0.69 3.42c-0.06 1.53 -0.39 3.03 -0.99 4.53c-0.3 0.75 -0.36 0.81 -0.57 0.9c-0.15 0.09 -0.33 0.06 -0.48 0c-0.18 -0.09 -0.27 -0.18 -0.33 -0.33c-0.09 -0.18 -0.06 -0.3 0.12 -0.75c0.66 -1.41 1.02 -2.88 1.08 -4.32c0 -0.6 -0.03 -1.05 -0.18 -1.59c-0.3 -1.2 -0.99 -2.4 -2.25 -3.87c-0.42 -0.48 -1.53 -1.62 -2.19 -2.22l-0.45 -0.42l-0.03 1.11l0 1.11l-0.21 0l-0.21 0l0 -7.5zm1.65 0.09c-0.3 -0.3 -0.69 -0.72 -0.9 -0.87l-0.33 -0.33l0 0.15c0 0.3 0.06 0.81 0.15 1.26c0.27 1.29 0.87 2.61 2.04 4.29c0.15 0.24 0.6 0.87 0.96 1.38l1.08 1.53l0.42 0.63c0.03 0 0.12 -0.36 0.21 -0.72c0.06 -0.33 0.06 -1.2 0 -1.62c-0.33 -1.71 -1.44 -3.48 -3.63 -5.7z", "flags.u32nd": "M-0.42 11.25l0 -11.25l0.21 0l0.21 0l0 0.36c0.09 1.68 0.69 3.27 2.07 5.46l0.87 1.35c1.02 1.62 1.47 2.37 1.86 3.18c0.48 1.02 0.78 1.92 0.93 2.88c0.06 0.48 0.06 1.5 0 1.89c-0.09 0.42 -0.21 0.87 -0.36 1.26l-0.12 0.3l0.15 0.39c0.69 1.56 0.84 2.88 0.54 4.38c-0.09 0.45 -0.27 1.08 -0.45 1.47l-0.12 0.24l0.18 0.36c0.33 0.72 0.57 1.56 0.69 2.34c0.12 1.02 -0.06 2.52 -0.42 3.84c-0.27 0.93 -0.75 2.13 -0.93 2.31c-0.18 0.15 -0.45 0.18 -0.66 0.09c-0.18 -0.09 -0.27 -0.18 -0.33 -0.33c-0.09 -0.18 -0.06 -0.3 0.06 -0.6c0.21 -0.36 0.42 -0.9 0.57 -1.38c0.51 -1.41 0.69 -3.06 0.48 -4.08c-0.15 -0.81 -0.57 -1.68 -1.2 -2.55c-0.72 -0.99 -1.83 -2.13 -3.3 -3.33l-0.48 -0.42l-0.03 1.53l0 1.56l-0.21 0l-0.21 0l0 -11.25zm1.26 -3.96c-0.27 -0.3 -0.54 -0.6 -0.66 -0.72l-0.18 -0.21l0 0.42c0.06 0.87 0.24 1.74 0.66 2.67c0.36 0.87 0.96 1.86 1.92 3.18c0.21 0.33 0.63 0.87 0.87 1.23c0.27 0.39 0.6 0.84 0.75 1.08l0.27 0.39l0.03 -0.12c0.12 -0.45 0.15 -1.05 0.09 -1.59c-0.27 -1.86 -1.38 -3.78 -3.75 -6.33zm-0.27 6.09c-0.27 -0.21 -0.48 -0.42 -0.51 -0.45c-0.06 -0.03 -0.06 -0.03 -0.06 0.21c0 0.9 0.3 2.04 0.81 3.09c0.48 1.02 0.96 1.77 2.37 3.63c0.6 0.78 1.05 1.44 1.29 1.77c0.06 0.12 0.15 0.21 0.15 0.18c0.03 -0.03 0.18 -0.57 0.24 -0.87c0.06 -0.45 0.06 -1.32 -0.03 -1.74c-0.09 -0.48 -0.24 -0.9 -0.51 -1.44c-0.66 -1.35 -1.83 -2.7 -3.75 -4.38z", "flags.u64th": "M-0.42 15l0 -15l0.21 0l0.21 0l0 0.36c0.06 1.2 0.39 2.37 1.02 3.66c0.39 0.81 0.84 1.56 1.8 3.09c0.81 1.26 1.05 1.68 1.35 2.22c0.87 1.5 1.35 2.79 1.56 4.08c0.06 0.54 0.06 1.56 -0.03 2.04c-0.09 0.48 -0.21 0.99 -0.36 1.35l-0.12 0.27l0.12 0.27c0.09 0.15 0.21 0.45 0.27 0.66c0.69 1.89 0.63 3.66 -0.18 5.46l-0.18 0.39l0.15 0.33c0.3 0.66 0.51 1.44 0.63 2.1c0.06 0.48 0.06 1.35 0 1.71c-0.15 0.57 -0.42 1.2 -0.78 1.68l-0.21 0.27l0.18 0.33c0.57 1.05 0.93 2.13 1.02 3.18c0.06 0.72 0 1.83 -0.21 2.79c-0.18 1.02 -0.63 2.34 -1.02 3.09c-0.15 0.33 -0.48 0.45 -0.78 0.3c-0.18 -0.09 -0.27 -0.18 -0.33 -0.33c-0.09 -0.18 -0.06 -0.3 0.03 -0.54c0.75 -1.5 1.23 -3.45 1.17 -4.89c-0.06 -1.02 -0.42 -2.01 -1.17 -3.15c-0.48 -0.72 -1.02 -1.35 -1.89 -2.22c-0.57 -0.57 -1.56 -1.5 -1.92 -1.77l-0.12 -0.09l0 1.68l0 1.68l-0.21 0l-0.21 0l0 -15zm0.93 -8.07c-0.27 -0.3 -0.48 -0.54 -0.51 -0.54c0 0 0 0.69 0.03 1.02c0.15 1.47 0.75 2.94 2.04 4.83l1.08 1.53c0.39 0.57 0.84 1.2 0.99 1.44c0.15 0.24 0.3 0.45 0.3 0.45c0 0 0.03 -0.09 0.06 -0.21c0.36 -1.59 -0.15 -3.33 -1.47 -5.4c-0.63 -0.93 -1.35 -1.83 -2.52 -3.12zm0.06 6.72c-0.24 -0.21 -0.48 -0.42 -0.51 -0.45l-0.06 -0.06l0 0.33c0 1.2 0.3 2.34 0.93 3.6c0.45 0.9 0.96 1.68 2.25 3.51c0.39 0.54 0.84 1.17 1.02 1.44c0.21 0.33 0.33 0.51 0.33 0.48c0.06 -0.09 0.21 -0.63 0.3 -0.99c0.06 -0.33 0.06 -0.45 0.06 -0.96c0 -0.6 -0.03 -0.84 -0.18 -1.35c-0.3 -1.08 -1.02 -2.28 -2.13 -3.57c-0.39 -0.45 -1.44 -1.47 -2.01 -1.98zm0 6.72c-0.24 -0.21 -0.48 -0.39 -0.51 -0.42l-0.06 -0.06l0 0.33c0 1.41 0.45 2.82 1.38 4.35c0.42 0.72 0.72 1.14 1.86 2.73c0.36 0.45 0.75 0.99 0.87 1.2c0.15 0.21 0.3 0.36 0.3 0.36c0.06 0 0.3 -0.48 0.39 -0.75c0.09 -0.36 0.12 -0.63 0.12 -1.05c-0.06 -1.05 -0.45 -2.04 -1.2 -3.18c-0.57 -0.87 -1.11 -1.53 -2.07 -2.49c-0.36 -0.33 -0.84 -0.78 -1.08 -1.02z", "dots.dot": "M1.32 -1.68c0.09 -0.03 0.27 -0.06 0.39 -0.06c0.96 0 1.74 0.78 1.74 1.71c0 0.96 -0.78 1.74 -1.71 1.74c-0.96 0 -1.74 -0.78 -1.74 -1.71c0 -0.78 0.54 -1.5 1.32 -1.68z"};
 const NT={on:false,cur:0,map:[],tapEv:null,fresh:false};
 const LENS=[128,64,32,16,8,4,2];
 const LEN_NAMES={128:"semibreve",64:"minim",32:"crotchet",16:"quaver",8:"semiquaver",4:"demisemiquaver",2:"hemidemisemiquaver"};
@@ -5046,7 +5195,7 @@ const TUP_Q={2:3,3:2,4:3,5:4,6:4,7:4,8:3,9:8};
 const TUP_NAMES={2:"Duplet",3:"Triplet",4:"Quadruplet",5:"Quintuplet",6:"Sextuplet",7:"Septuplet"};
 /* ---- read the piece: its header, each voice's notes, rests, tuplets and grace notes, the time
    signature changes, and where everything is in the text ---- */
-function parsePiece(src){
+function parsePiece1(src){
   const lines=src.split("\n");let k=-1,off=0,bodyStart=0;
   for(let i=0;i<lines.length;i++){if(/^K:/.test(lines[i])){k=i;bodyStart=off+lines[i].length+1;break;}off+=lines[i].length+1;}
   if(k<0)return {err:"This piece has no K: line"};
@@ -5062,7 +5211,7 @@ function parsePiece(src){
   const ks=keySharps((head.match(/^K:\s*(.*)$/m)||[0,"C"])[1]),kacc=keyAccs(ks),kaccA=keyAccsAbcjs(ks);
   let pickup=0;{const pm=head.match(/^%%pickup\s+(\d+)\s*\/\s*(\d+)/m);if(pm){const t=128*(+pm[1])/(+pm[2]);if(t===Math.round(t)&&t>0&&t<bar)pickup=t;}}
   const measures=Math.max(1,Math.min(400,+((head.match(/^%%measures\s+(\d+)/m)||[0,4])[1])||4));
-  const voices={1:[],2:[],3:[]},mchg={},kchg={},bstyle={},bars={1:0,2:0,3:0};
+  const voices={1:[],2:[],3:[]},mchg={},kchg={},cchg={},bstyle={},bars={1:0,2:0,3:0};
   /* each voice reads its notes in the key it has reached */
   const vk={1:{kacc,kaccA},2:{kacc,kaccA},3:{kacc,kaccA}};
   const vTick=v=>voices[v].reduce((a,e)=>a+e.t,0);
@@ -5104,6 +5253,8 @@ function parsePiece(src){
     if(ovl&&(m=at(/!pv([123])!/y))){if(inMain)mainV=+m[1];segVoice(+m[1]);i+=m[0].length;continue;}
     if(ovl&&(m=at(/&/y))){inMain=false;segVoice(Math.min(3,vc+1));i+=m[0].length;continue;}
     if(m=at(/\[M:\s*(\d+)\s*\/\s*(\d+)\s*\]/y)){if(ovl?inMain:vc===1)mchg[ovl?meas:bars[1]]=[+m[1],+m[2]];i+=m[0].length;continue;}
+    /* [K:clef=bass]: a clef change, which leaves the key as it is */
+    if(m=at(/\[K:\s*clef=([\w+-]+)\s*\]/y)){if(ovl?inMain:vc===1){padTo(vc,measStart);cchg[vTick(vc)]=m[1].toLowerCase();}i+=m[0].length;continue;}
     if(m=at(/\[K:([^\]]*)\]/y)){const n=keySharps(m[1]);vk[vc]={kacc:keyAccs(n),kaccA:keyAccsAbcjs(n)};state={};
       if(ovl){if(inMain){padTo(vc,measStart);kchg[vTick(vc)]=n;curKey={...vk[vc]};}}else if(vc===1)kchg[vTick(1)]=n;
       i+=m[0].length;continue;}
@@ -5160,7 +5311,7 @@ function parsePiece(src){
   if(bars[1]>0&&bstyle[bars[1]]){if(!bstyle.end)bstyle.end=bstyle[bars[1]];delete bstyle[bars[1]];}
   if(bstyle.end==="final")delete bstyle.end;
   const vcur=VC.cur;
-  const P={head,body,tail,voices,vc:vcur,ev:voices[vcur],mchg,kchg,bstyle,unit,bar,beat,kacc,kaccA,bodyStart,pickup,measures,M:mn+"/"+md,mn,md,ks};
+  const P={head,body,tail,voices,vc:vcur,ev:voices[vcur],mchg,kchg,cchg,bstyle,unit,bar,beat,kacc,kaccA,bodyStart,pickup,measures,M:mn+"/"+md,mn,md,ks};
   return P;
 }
 /* the time signature of measure m (counting a pickup as measure 0), and how long that measure is */
@@ -5187,16 +5338,19 @@ function lineSizes(n){
   const lines=Math.max(1,Math.ceil(n/4)),base=Math.floor(n/lines),extra=n%lines;
   return Array.from({length:lines},(_,i)=>base+(i<extra?1:0));
 }
-function writeVoice(P,ev,vnum,mchg,kchg,N,ovl){
+function writeVoice(P,ev,vnum,mchg,kchg,N,ovl,cchg){
   const {unit}=P;let kacc=P.kacc,kaccA=P.kaccA||kacc;
   const done=[];let cur="",pos=0,state={},stateA={},prevShort=false,prevBeat=-1,grace="",prevJR=false,prevSR=false;
   /* key changes, in time order: each is written (and used for accidentals) when the music reaches it */
   const keys=Object.keys(kchg||{}).map(Number).sort((a,b)=>a-b).map(t=>({t,n:kchg[t]}));let ki=0;
   const now=()=>boundaryTick(P,done.length,mchg)+pos;
   /* in an overlay (&) abcjs keeps the piece's first key, so there accidentals are written against that */
-  const keyCheck=()=>{const T=now();while(ki<keys.length&&keys[ki].t<=T){const n=keys[ki].n;cur+=` [K:${keyField(n)}]`;kacc=keyAccs(n);if(!ovl)kaccA=keyAccsAbcjs(n);state={};stateA={};prevShort=false;ki++;}};
+  /* clef changes belong to the staff: written once, in the voice that carries every measure */
+  const clefs=vnum===1&&!ovl?Object.keys(cchg||{}).map(Number).sort((a,b)=>a-b).map(t=>({t,c:cchg[t]})):[];let ci=0;
+  const keyCheck=()=>{const T=now();while(ki<keys.length&&keys[ki].t<=T){const n=keys[ki].n;cur+=` [K:${keyField(n)}]`;kacc=keyAccs(n);if(!ovl)kaccA=keyAccsAbcjs(n);state={};stateA={};prevShort=false;ki++;}
+    while(ci<clefs.length&&clefs[ci].t<=T){cur+=` [K:clef=${clefs[ci].c}]`;prevShort=false;ci++;}};
   /* empty space up to the end of the bar, broken where a key changes */
-  const pad=()=>{while(pos<cap()){keyCheck();const T=now(),end=T+cap()-pos;const nx=ki<keys.length&&keys[ki].t<end?keys[ki].t:end;cur+=" x"+lenText(nx-T,unit);pos+=nx-T;}endBar();};
+  const pad=()=>{while(pos<cap()){keyCheck();const T=now(),end=T+cap()-pos;let nx=ki<keys.length&&keys[ki].t<end?keys[ki].t:end;if(ci<clefs.length&&clefs[ci].t<nx)nx=clefs[ci].t;cur+=" x"+lenText(nx-T,unit);pos+=nx-T;}endBar();};
   const cap=()=>capAt(P,done.length,mchg),beat=()=>beatAt(P,done.length,mchg);
   const lead=()=>done.length===0&&P.pickup?capAt(P,1,mchg)-P.pickup:0;
   const endBar=()=>{done.push(cur.trim());cur="";pos=0;state={};stateA={};prevShort=false;prevJR=false;prevSR=false;};
@@ -5262,11 +5416,11 @@ function writeBody(P,x,ex){
   ex=ex||{};
   const V0=Array.isArray(x)?{...P.voices,[P.vc]:x}:(x||P.voices),mchg=tidyMeters(P,ex.mchg||P.mchg),kchg=ex.kchg||P.kchg||{},bst=ex.bstyle||P.bstyle||{};
   const V={};for(const v in V0)V[v]=V0[v]?tidySpans(V0[v]):V0[v];
-  const vs=presentVoices(V),multi=vs.length>1;
-  let meas=vs.map(v=>writeVoice(P,V[v]||[],v,mchg,kchg,0));
-  const N=Math.max(P.measures||4,...meas.map(a=>a.length));
-  meas=vs.map(v=>writeVoice(P,V[v]||[],v,mchg,kchg,N));
-  const measOv=multi?vs.map(v=>writeVoice(P,V[v]||[],v,mchg,kchg,N,true)):meas;
+  const vs=presentVoices(V),multi=vs.length>1,cchg=ex.cchg||P.cchg||{};
+  let meas=vs.map(v=>writeVoice(P,V[v]||[],v,mchg,kchg,0,false,cchg));
+  const N=Math.max(P.measures||4,ex.minN||0,...meas.map(a=>a.length));
+  meas=vs.map(v=>writeVoice(P,V[v]||[],v,mchg,kchg,N,false,cchg));
+  const measOv=multi?vs.map(v=>writeVoice(P,V[v]||[],v,mchg,kchg,N,true,cchg)):meas;
   const tok=b=>b>=N?BAR_TOK[bst.end||"final"]||"|]":BAR_TOK[bst[b]||"single"]||"|";
   /* a new time signature opens its measure, in every voice */
   meas.forEach(a=>Object.keys(mchg).forEach(k=>{const i=+k;if(i<a.length)a[i]=`[M:${mchg[k][0]}/${mchg[k][1]}] `+a[i];}));
@@ -5298,20 +5452,116 @@ function writeBody(P,x,ex){
 /* every line runs the full width, the last one too */
 function stretchHead(head){return /^%%stretchlast\b/m.test(head)?head:setHeaderLine(head+"K:\n",/^%%stretchlast\b/,"%%stretchlast true").replace(/K:\n$/,"");}
 /* the whole piece: the header (with the voices it needs) and the music */
-function composePiece(P,x,ex){
+function composePiece1(P,x,ex){
   ex=ex||{};
   const V=Array.isArray(x)?{...P.voices,[P.vc]:x}:(x||P.voices),vs=presentVoices(V),bst=ex.bstyle||P.bstyle||{};
-  let head=stretchHead(P.head).split("\n").filter(l=>!/^%%score\b/.test(l)&&!/^V:\s*\d/.test(l)).join("\n");
+  let head=stretchHead(P.head).split("\n").filter(l=>!(!ex._gs&&/^%%score\b/.test(l))&&!/^V:\s*\d/.test(l)).join("\n");
   /* the bar line styles abcjs can't draw itself */
   {const extra=Object.keys(bst).filter(k=>/^(dotted|jstart|jend)$/.test(bst[k])).map(k=>`${k}:${bst[k]}`);
     head=setHeaderLine(head+"K:\n",/^%%barlines\b/,extra.length?"%%barlines "+extra.join(" "):null).replace(/K:\n$/,"");}
 
   return head+writeBody(P,V,ex)+(P.tail?"\n"+P.tail.replace(/^\n+/,""):"");
 }
+/* ============================== GRAND STAFF (piano scores) ==============================
+   A piano score is two staves joined by a brace: %%score {RH | LH} in the header and, after K:, a
+   V:RH line (upper staff, with its first clef) and its music, then a V:LH line and its music. Pickup
+   edits one staff at a time: parsePiece reads the staff being written (GS.cur) as if it were the whole
+   piece (its positions still point into the real text), and composePiece writes it back, then writes
+   the other staff again with the same measures, time and key signatures and bar lines, so the two
+   always line up. Clef changes ([K:clef=bass]) belong to each staff on its own. */
+const GS={cur:0};
+const GS_NAMES=["Upper staff","Lower staff"],GS_HANDS=["right hand","left hand"];
+function gsInfo(src){
+  if(!/^V:[ \t]*(RH|LH)\b/m.test(src))return null;
+  const lines=src.split("\n");let off=0,kEnd=-1;
+  for(let i=0;i<lines.length;i++){if(/^K:/.test(lines[i])){kEnd=Math.min(src.length,off+lines[i].length+1);break;}off+=lines[i].length+1;}
+  if(kEnd<0)return null;
+  let bodyEnd=src.length;{const m=src.slice(kEnd).search(/^X:/m);if(m>=0)bodyEnd=kEnd+m;}
+  const rx=/^V:[ \t]*(RH|LH)\b([^\n]*)(\n|$)/gm;rx.lastIndex=kEnd;const st=[];let m;
+  while((m=rx.exec(src))&&m.index<bodyEnd){st.push({id:m[1],line:m[0].replace(/\n$/,""),vStart:m.index,bStart:m.index+m[0].length,clef:((m[2].match(/\bclef=([\w+-]+)/)||[])[1]||(m[1]==="LH"?"bass":"treble")).toLowerCase()});if(!m[0].length)rx.lastIndex++;}
+  if(st.length!==2||st[0].id!=="RH"||st[1].id!=="LH")return null;
+  /* only blank lines and comments may come between K: and the first staff */
+  if(src.slice(kEnd,st[0].vStart).replace(/^%[^\n]*$/gm,"").trim())return null;
+  st[0].bEnd=st[1].vStart;st[1].bEnd=bodyEnd;
+  return {kEnd,bodyEnd,staves:st};
+}
+const gsSyn=(src,G,s)=>src.slice(0,G.kEnd)+src.slice(G.staves[s].bStart,G.staves[s].bEnd);
+function parsePiece(src){
+  const G=gsInfo(src);if(!G)return parsePiece1(src);
+  const s=GS.cur===1?1:0,st=G.staves[s];
+  const P=parsePiece1(gsSyn(src,G,s));if(P.err)return P;
+  /* positions in the staff's own text → positions in the real text */
+  const d=st.bStart-G.kEnd,sh=r=>(r||[]).map(([a,b])=>[a>=G.kEnd?a+d:a,b>=G.kEnd?b+d:b]);
+  for(const v in P.voices)P.voices[v].forEach(e=>{e.r=sh(e.r);if(e.items)e.items.forEach(x=>{x.r=sh(x.r);});});
+  P.bodyStart=st.bStart;P.gs={G,s,src};P.staff=s;P.clef0=st.clef;
+  /* the other staff's music counts too when saying how many measures the piece has */
+  const Po=parsePiece1(gsSyn(src,G,1-s));P.oBars=Po.err?0:musicBars(Po);
+  return P;
+}
+/* a structural change (measures added, removed or cut) done to the other staff and to clef changes as well */
+function shiftVoices(V,sh){
+  const out={};
+  for(const v of [1,2,3]){const ev0=V[v]||[];
+    if(sh.t==="ins"){const tot=ev0.reduce((a,e)=>a+e.t,0);if(tot<=sh.tick||(!ev0.length&&v!==1)){out[v]=ev0;continue;}
+      const sp=splitAt(ev0,sh.tick);const ev=sp.ev;if(sp.idx>=0)ev.splice(sp.idx,0,{k:"s",t:sh.dt,pre:"",r:[]});out[v]=ev;}
+    else if(sh.t==="cut")out[v]=cutRange(ev0,sh.a,sh.b);
+    else{let at=0;const ev=[];for(const e of ev0){if(at>=sh.at)break;const c={...e};if(at+c.t>sh.at&&c.k!=="t"){c.t=sh.at-at;c.tie=false;}ev.push(c);at+=e.t;}out[v]=ev;}
+  }
+  return out;
+}
+function shiftTicks(M,sh){
+  const out={};Object.keys(M||{}).forEach(k=>{const t=+k;
+    if(sh.t==="ins")out[t>=sh.tick?t+sh.dt:t]=M[k];
+    else if(sh.t==="cut"){if(t<sh.a)out[t]=M[k];else if(t>=sh.b)out[t-(sh.b-sh.a)]=M[k];}
+    else if(t<sh.at)out[t]=M[k];});
+  return out;
+}
+const barsOf=(P,V,mchg)=>Math.max(0,...[1,2,3].map(v=>barsFor(P,(V[v]||[]).reduce((a,e)=>a+e.t,0),mchg)));
+const gsVLine=(st,clef)=>/\bclef=[\w+-]+/.test(st.line)?st.line.replace(/\bclef=[\w+-]+/,"clef="+clef):st.line+" clef="+clef;
+function composePiece(P,x,ex){
+  if(!P.gs)return composePiece1(P,x,ex);
+  ex=ex||{};
+  const {G,s,src}=P.gs,os=1-s,ost=G.staves[os];
+  const V=Array.isArray(x)?{...P.voices,[P.vc]:x}:(x||P.voices);
+  const mchg=tidyMeters(P,ex.mchg||P.mchg),kchg=ex.kchg||P.kchg||{},bst=ex.bstyle||P.bstyle||{};
+  const cc=ex.cchgs||{};
+  const cA=cc[s]||(ex.shift?shiftTicks(P.cchg,ex.shift):P.cchg);
+  const Po=parsePiece1(gsSyn(src,G,os));
+  let oV=null,cO={};
+  if(!Po.err){oV=ex.shift?shiftVoices(Po.voices,ex.shift):Po.voices;cO=cc[os]||(ex.shift?shiftTicks(Po.cchg,ex.shift):Po.cchg);}
+  const N=Math.max(P.measures||4,barsOf(P,V,mchg),oV?barsOf(P,oV,mchg):0);
+  const a=composePiece1(P,V,{...ex,mchg,kchg,bstyle:bst,cchg:cA,minN:N,_gs:true});
+  /* the header is everything up to and including K: (it may have changed); the rest is this staff */
+  const lines=a.split("\n");let off=0,kEnd=a.length;
+  for(let i=0;i<lines.length;i++){if(/^K:/.test(lines[i])){kEnd=Math.min(a.length,off+lines[i].length+1);break;}off+=lines[i].length+1;}
+  const head=a.slice(0,kEnd);let bodyA=a.slice(kEnd);if(!bodyA.endsWith("\n"))bodyA+="\n";
+  let bodyO=oV?writeBody(Po,oV,{mchg,kchg,bstyle:bst,cchg:cO,minN:N}):src.slice(ost.bStart,ost.bEnd);
+  if(!bodyO.endsWith("\n"))bodyO+="\n";
+  const c0=ex.clef0s||{},vl=i=>gsVLine(G.staves[i],c0[i]||G.staves[i].clef)+"\n";
+  const body=s===0?vl(0)+bodyA+vl(1)+bodyO:vl(0)+bodyO+vl(1)+bodyA;
+  const tail=src.slice(G.bodyEnd);
+  return head+body+(tail?"\n"+tail.replace(/^\n+/,""):"");
+}
+/* ---- clefs ---- */
+const CLEFS=[["treble","Treble","clefs.G",2,30],["bass","Bass","clefs.F",6,18],["alto","Alto","clefs.C",4,24],["tenor","Tenor","clefs.C",6,22]];
+const clefDef=c=>CLEFS.find(x=>x[0]===String(c||"treble").replace(/[+-]8$/,""))||CLEFS[0];
+/* a small staff with the clef on it (the same drawing as the key signature pictures) */
+function clefSVG(c,h){
+  const d=clefDef(c),y=st=>4*2*KS_STEP-st*KS_STEP,w=30;
+  const lines=[0,1,2,3,4].map(i=>`<rect x="0" y="${i*2*KS_STEP-0.35}" width="${w}" height="0.7"/>`).join("");
+  return `<svg class="keyglyph clefglyph" viewBox="-2 -24 ${w+4} 68" ${h?`height="${h}"`:""} fill="currentColor">${lines}<path transform="translate(4 ${y(d[3])})" d="${GLYPH[d[2]]}"/></svg>`;
+}
+/* the clef a staff has at a moment: its first clef, then any change up to then */
+function clefAt(start,cchg,t){let c=start;Object.keys(cchg||{}).map(Number).sort((a,b)=>a-b).forEach(k=>{if(k<=t)c=cchg[k];});return c;}
+/* one staff's start clef and clef changes, whichever staff is being written */
+function staffClefs(src,s){
+  const G=gsInfo(src);if(!G)return null;
+  const P=parsePiece1(gsSyn(src,G,s));return {start:G.staves[s].clef,cchg:P.err?{}:P.cchg,err:P.err};
+}
 /* how many measures the music fills, and how many the piece shows */
 function barsFor(P,total,mchg){let m=0,acc=0;while(acc<total&&m<2000){acc+=capAt(P,m,mchg);m++;}return m;}
 function musicBars(P,ev){const V=ev?{...P.voices,[P.vc]:ev}:P.voices;return Math.max(0,...[1,2,3].map(v=>barsFor(P,(V[v]||[]).reduce((a,e)=>a+e.t,0))));}
-const shownBars=(P,ev)=>Math.max(musicBars(P,ev),P.measures||4);
+const shownBars=(P,ev)=>Math.max(musicBars(P,ev),P.measures||4,P.oBars||0);
 function notatePiece(){
   const n=activeNote();if(!n)return null;
   const P=parsePiece(n.content);
@@ -5505,7 +5755,8 @@ function scoreElements(P,only){
   const find=sc=>{for(const v of [1,2,3]){const EV=P.voices[v]||[];const i=EV.findIndex(x=>x.r.some(([a,b])=>sc>=a&&sc<b));if(i>=0)return [v,i];}
     /* abcjs can start an element a character or two early (at the space after a bar line) */
     let best=null,bd=16;for(const v of [1,2,3])(P.voices[v]||[]).forEach((x,i)=>x.r.forEach(([a])=>{if(a>=sc&&a-sc<bd){bd=a-sc;best=[v,i];}}));return best;};
-  vis.lines.forEach(l=>(l.staff||[]).slice(0,1).forEach(st=>(st.voices||[]).forEach((vo,vi)=>{vo.forEach(e=>{
+  const si=P.gs?P.staff:0;
+  vis.lines.forEach(l=>(l.staff||[]).slice(si,si+1).forEach(st=>(st.voices||[]).forEach((vo,vi)=>{vo.forEach(e=>{
     if(e.el_type!=="note"||!e.abselem||!e.abselem.elemset||!e.abselem.elemset.length)return;
     const sc=map(e.startChar);if(seen.has(sc))return;seen.add(sc);
     const hit=find(sc);if(!hit)return;const [vnum,evi]=hit;if(only&&vnum!==only)return;
@@ -5630,18 +5881,21 @@ function drawCaret(P){
   if(!svg){svg=[...scoreEl.querySelectorAll("svg")].find(s=>s.querySelector("path"))||null;if(!svg)return;
     /* nothing written yet: just after the clef and time signature */
     x=90;}
-  const [y1,y2]=staffSpan(svg);
+  let [y1,y2]=staffSpan(svg);
+  if(P.gs){const u=staffYs(svg,P.staff);if(u){y1=u[0];y2=u[4];}}
   const r=document.createElementNS("http://www.w3.org/2000/svg","rect");
   r.setAttribute("class","pk-caret");r.setAttribute("x",x-1);r.setAttribute("y",y1-6);r.setAttribute("width",2.2);r.setAttribute("height",y2-y1+12);r.setAttribute("rx",1);
   svg.appendChild(r);
   /* the keyboard's reach: a line at its lowest note (C of the octave) and its highest (the next C), joined by a light bar */
   if(prefs.inputMode!=="frets"){
-    let ys=null;svg.querySelectorAll("g.abcjs-staff").forEach(gr=>{if(ys)return;const L=[];
+    let ys=P.gs?staffYs(svg,P.staff):null;svg.querySelectorAll("g.abcjs-staff").forEach(gr=>{if(ys)return;const L=[];
       gr.querySelectorAll(":scope > path").forEach(pa=>{const n=(pa.getAttribute("d")||"").match(/-?[\d.]+/g);if(!n||n.length<4)return;
         if(Math.abs(+n[1]-+n[3])<.6&&Math.abs(+n[2]-+n[0])>40)L.push(+n[1]);});
       const u=[...new Set(L.map(y=>Math.round(y*10)/10))].sort((a,b)=>a-b);if(u.length===5)ys=u;});
     if(ys){
-      const gap=(ys[4]-ys[0])/4,dE4=4*7+2,yOf=(st)=>ys[4]-(st-dE4)*gap/2;
+      /* the bottom line's note: E4 in the treble clef, G2 in the bass, F3 alto, D3 tenor */
+      const cl=clefDef(P.gs||Object.keys(P.cchg||{}).length?clefAt(P.clef0||"treble",P.cchg,tickAt(P.ev,clamp(NT.cur,0,P.ev.length))):"treble");
+      const gap=(ys[4]-ys[0])/4,dE4=cl[4],yOf=(st)=>ys[4]-(st-dE4)*gap/2;
       const lo=yOf(prefs.pianoOct*7),hi=yOf((prefs.pianoOct+1)*7),x0=x+3.5,wd=9;
       const NS="http://www.w3.org/2000/svg",g=document.createElementNS(NS,"g");g.setAttribute("class","pk-range");
       const rc=(cls,X,Y,W,H)=>{const e=document.createElementNS(NS,"rect");e.setAttribute("class",cls);e.setAttribute("x",X.toFixed(2));e.setAttribute("y",Y.toFixed(2));e.setAttribute("width",W.toFixed(2));e.setAttribute("height",H.toFixed(2));e.setAttribute("rx",.8);g.appendChild(e);};
@@ -5659,6 +5913,8 @@ function drawCaret(P){
 function onScoreTap(e){
   if(IM.on)return;
   if(SP.on){spanPickTap(e);return;}
+  if(!STY.on&&clefTap(e))return;
+  gsTapStaff(e);
   if(!NT.on){selectTap(e);return;}
   const n=activeNote();if(!n)return;const P=parsePiece(n.content);if(P.err)return;
   const svgs=[...scoreEl.querySelectorAll("svg")].filter(x=>x.querySelector("g.abcjs-staff"));
@@ -5823,6 +6079,7 @@ function bindNotation(){
     if(e.pointerType==="mouse"||NT.on||STY.on||SP.on||IM.on)return;
     clearTimeout(HOLD.t);HOLD.x=e.clientX;HOLD.y=e.clientY;HOLD.target=e.target;
     HOLD.t=setTimeout(()=>{HOLD.t=null;HOLD.swallow=true;
+      gsTapStaff({target:HOLD.target,clientY:HOLD.y});
       selectTap({target:HOLD.target,clientX:HOLD.x,clientY:HOLD.y,shiftKey:SEL.ev>=0});},450);
   });
   scoreEl.addEventListener("pointermove",e=>{if(HOLD.t&&Math.hypot(e.clientX-HOLD.x,e.clientY-HOLD.y)>10){clearTimeout(HOLD.t);HOLD.t=null;}});
@@ -5871,7 +6128,8 @@ function editPiece(changeHead,changeEv,cur){
     /* changeEv returns the active voice's notes, or {voices, mchg} for the whole piece */
     const res=changeEv?changeEv(P,P0.ev.slice(),P0):null;if(changeEv&&!res)return false;
     const V=Array.isArray(res)?{...P0.voices,[P0.vc]:res}:(res&&res.voices)||P0.voices;
-    text=composePiece(P,V,{mchg:(res&&res.mchg)||P0.mchg,kchg:(res&&res.kchg)||P0.kchg,bstyle:(res&&res.bstyle)||P0.bstyle});
+    text=composePiece(P,V,{mchg:(res&&res.mchg)||P0.mchg,kchg:(res&&res.kchg)||P0.kchg,bstyle:(res&&res.bstyle)||P0.bstyle,
+      shift:res&&res.shift,cchgs:res&&res.cchgs,clef0s:res&&res.clef0s});
     if(cur!=null)NT.cur=cur;NT.cur=clamp(NT.cur,0,(V[P0.vc]||[]).length);
   }else if(changeEv||(!P0.err&&P.err)){if(P.err&&!changeEv)return false;toast(`Pickup can’t edit this piece’s music yet (${P.err})`,{kind:"danger",icon:IC.warn,dur:3200});return false;}
   if(text!==n.content){ta.value=text;emit();}
@@ -5925,7 +6183,7 @@ function removeMeasure(){
   const mchg={};Object.keys(P.mchg).forEach(k=>{if(+k<bars-1)mchg[k]=P.mchg[k];});
   const kchg={};Object.keys(P.kchg).forEach(k=>{if(+k<lastStart)kchg[k]=P.kchg[k];});
   const bstyle={};Object.keys(P.bstyle).forEach(k=>{const n=k[0]==="e"?+k.slice(1):+k;if(k==="end"||n<bars-1)bstyle[k]=P.bstyle[k];});
-  editPiece(t=>setHeaderLine(t,/^%%measures\b/,"%%measures "+(bars-1)),()=>({voices,mchg,kchg,bstyle}),Math.min(NT.cur,voices[P.vc].length));sfx("remove");
+  editPiece(t=>setHeaderLine(t,/^%%measures\b/,"%%measures "+(bars-1)),()=>({voices,mchg,kchg,bstyle,shift:{t:"trunc",at:lastStart}}),Math.min(NT.cur,voices[P.vc].length));sfx("remove");
   toast(`${bars-1} measure${bars-1===1?"":"s"}`,{icon:IC.minus,dur:1100});
 }
 /* ---- a drop-down menu of our own (also used by the tuning editor's look) ---- */
@@ -6099,7 +6357,7 @@ function internalMeasures(m){
     const nl=list.slice(0,m).concat(Array(k).fill(mt),list.slice(m)),dt=k*bt;
     const kchg={};Object.keys(P.kchg).forEach(t=>{kchg[+t>=tick?+t+dt:t]=P.kchg[t];});
     const bstyle={};Object.keys(P.bstyle).forEach(b=>{const e=b[0]==="e",n=e?+b.slice(1):+b;bstyle[b!=="end"&&n>m?(e?"e":"")+(n+k):b]=P.bstyle[b];});
-    editPiece(t=>setHeaderLine(t,/^%%measures\b/,"%%measures "+(shown+k)),()=>({voices,mchg:changesFrom(P,nl),kchg,bstyle}));
+    editPiece(t=>setHeaderLine(t,/^%%measures\b/,"%%measures "+(shown+k)),()=>({voices,mchg:changesFrom(P,nl),kchg,bstyle,shift:{t:"ins",tick,dt}}));
     toast(`Added ${k} measure${k===1?"":"s"} after measure ${m}`,{kind:"ok",icon:IC.plus,dur:1800});sfx("add");
   }else{
     let first,last;
@@ -6111,7 +6369,7 @@ function internalMeasures(m){
     const nl=list.slice(0,first-1).concat(list.slice(last));
     const kchg={};Object.keys(P.kchg).forEach(t=>{t=+t;if(t<a)kchg[t]=P.kchg[t];else if(t>=b)kchg[t-(b-a)]=P.kchg[t];});
     const bstyle={};Object.keys(P.bstyle).forEach(x=>{if(x==="end"){bstyle.end=P.bstyle.end;return;}const e=x[0]==="e",n=e?+x.slice(1):+x,pf=e?"e":"";if(n<first)bstyle[pf+n]=P.bstyle[x];else if(n>last)bstyle[pf+(n-cnt)]=P.bstyle[x];});
-    editPiece(t=>setHeaderLine(t,/^%%measures\b/,"%%measures "+(shown-cnt)),()=>({voices,mchg:changesFrom(P,nl),kchg,bstyle}),Math.min(NT.cur,voices[P.vc].length));
+    editPiece(t=>setHeaderLine(t,/^%%measures\b/,"%%measures "+(shown-cnt)),()=>({voices,mchg:changesFrom(P,nl),kchg,bstyle,shift:{t:"cut",a,b}}),Math.min(NT.cur,voices[P.vc].length));
     toast(`Removed measure${cnt===1?"":"s"} ${first}${cnt>1?"–"+last:""}`,{kind:"ok",icon:IC.minus,dur:1800});sfx("remove");
   }
 }
@@ -6194,22 +6452,26 @@ const ARTICS=[
   {id:"acc",name:"Accent",tok:"!accent!",g:"scripts.sforzato",grp:"accent",k:">",code:"Period",shift:true},
   {id:"marc",name:"Marcato",tok:"!marcato!",g:"scripts.umarcato",grp:"accent",k:"M",code:"KeyM"},
   {id:"ferm",name:"Fermata",tok:"!fermata!",g:"scripts.ufermata",rest:true,k:"U",code:"KeyU"},
-  {id:"down",name:"Downstroke",tok:"!downbow!",g:"scripts.downbow",grp:"stroke",k:"[",code:"BracketLeft"},
-  {id:"up",name:"Upstroke",tok:"!upbow!",g:"scripts.upbow",grp:"stroke",k:"]",code:"BracketRight"},
-  {id:"ham",name:"Hammer-on",tok:'"^H"',t:"H",grp:"legato",k:"H",code:"KeyH"},
-  {id:"pull",name:"Pull-off",tok:'"^P"',t:"P",grp:"legato",k:"P",code:"KeyP"},
-  {id:"slide",name:"Slide",tok:"!slide!",t:"sl.",k:"J",code:"KeyJ"},
-  {id:"bend",name:"Bend",tok:'"^full"',t:"full",k:"N",code:"KeyN"},
-  {id:"vib",name:"Vibrato",tok:'"^vib."',t:"vib.",k:"V",code:"KeyV"},
-  {id:"harm",name:"Harmonic",tok:'"^harm."',t:"harm.",k:"O",code:"KeyO"},
-  {id:"pm",name:"Palm mute",tok:'"^P.M."',t:"P.M.",k:"X",code:"KeyX-tap"},
-  {id:"ring",name:"Let ring",tok:'"^let ring"',t:"let ring",k:"L",code:"KeyL"},
-  {id:"trill",name:"Trill",tok:"!trill!",t:"tr",k:"I",code:"KeyI"}
+  {id:"down",only:"guitar",name:"Downstroke",tok:"!downbow!",g:"scripts.downbow",grp:"stroke",k:"[",code:"BracketLeft"},
+  {id:"up",only:"guitar",name:"Upstroke",tok:"!upbow!",g:"scripts.upbow",grp:"stroke",k:"]",code:"BracketRight"},
+  {id:"ham",only:"guitar",name:"Hammer-on",tok:'"^H"',t:"H",grp:"legato",k:"H",code:"KeyH"},
+  {id:"pull",only:"guitar",name:"Pull-off",tok:'"^P"',t:"P",grp:"legato",k:"P",code:"KeyP"},
+  {id:"slide",only:"guitar",name:"Slide",tok:"!slide!",t:"sl.",k:"J",code:"KeyJ"},
+  {id:"bend",only:"guitar",name:"Bend",tok:'"^full"',t:"full",k:"N",code:"KeyN"},
+  {id:"vib",only:"guitar",name:"Vibrato",tok:'"^vib."',t:"vib.",k:"V",code:"KeyV"},
+  {id:"harm",only:"guitar",name:"Harmonic",tok:'"^harm."',t:"harm.",k:"O",code:"KeyO"},
+  {id:"pm",only:"guitar",name:"Palm mute",tok:'"^P.M."',t:"P.M.",k:"X",code:"KeyX-tap"},
+  {id:"ring",only:"guitar",name:"Let ring",tok:'"^let ring"',t:"let ring",k:"L",code:"KeyL"},
+  {id:"trill",name:"Trill",tok:"!trill!",t:"tr",k:"I",code:"KeyI"},
+  /* the sustain pedal, on piano scores: Ped. presses it at a note, ✱ lifts it */
+  {id:"ped",only:"piano",name:"Pedal down",lab:"Pedal",tok:"!ped!",t:"Ped.",grp:"pedal",rest:true,k:"Y",code:"KeyY"},
+  {id:"pedup",only:"piano",name:"Pedal up",lab:"Release",tok:"!ped-up!",t:"✱",grp:"pedal",rest:true,k:"⇧Y",code:"KeyY",shift:true}
 ];
+const artShown=a=>!a.only||a.only===curKind;
 /* the articulation (or grace note, Q) for a key press */
 function artForKey(e){
   if(e.code==="KeyQ"&&!e.shiftKey)return "grace";
-  return ARTICS.find(a=>a.code===e.code&&!!a.shift===!!e.shiftKey)||null;
+  return ARTICS.find(a=>a.code===e.code&&!!a.shift===!!e.shiftKey&&artShown(a))||null;
 }
 const ART={down:new Set()};const SEL={ev:-1,set:[],anchor:-1};
 const HOLD={t:null,x:0,y:0,target:null,swallow:false};
@@ -6240,7 +6502,7 @@ function buildArtBar(){
   $("artbar").innerHTML=`<button type="button" class="art art-grace" data-grace aria-pressed="false" title="Grace note (Q)" aria-label="Grace note"><span class="art-g">${lenSVG("note",16,false).replace('class="lenglyph"','class="lenglyph grace"')}</span><span class="art-n">Grace note</span></button>`+
     `<button type="button" class="art art-dyn" data-dyn aria-pressed="false" title="Dynamics: ppp to fff, crescendo and diminuendo" aria-label="Dynamics"><span class="art-g"><span class="art-t" id="dynT">mf</span></span><span class="art-n">Dynamics</span></button>`+
     `<button type="button" class="art" data-slur aria-pressed="false" title="Slur (S): tap the note it starts on, then the one it ends on" aria-label="Slur"><span class="art-g">${SLUR_SVG}</span><span class="art-n">Slur</span></button>`+
-    `<button type="button" class="art" data-tie aria-pressed="false" title="Tie: joins a note to the next note of the same pitch" aria-label="Tie"><span class="art-g">${TIE_SVG}</span><span class="art-n">Tie</span></button><span class="art-sep"></span>`+ARTICS.map(a=>`<button type="button" class="art" data-art="${a.id}" aria-pressed="false" title="${a.name} (${a.k})" aria-label="${a.name}"><span class="art-g">${artGlyph(a)}</span><span class="art-n">${a.name}</span></button>`).join("");
+    `<button type="button" class="art" data-tie aria-pressed="false" title="Tie: joins a note to the next note of the same pitch" aria-label="Tie"><span class="art-g">${TIE_SVG}</span><span class="art-n">Tie</span></button><span class="art-sep"></span>`+ARTICS.map(a=>`<button type="button" class="art${a.only?" only-"+a.only:""}" data-art="${a.id}" aria-pressed="false" title="${a.name} (${a.k})" aria-label="${a.name}"><span class="art-g">${artGlyph(a)}</span><span class="art-n">${a.lab||a.name}</span></button>`).join("");
   $("artbar").addEventListener("click",e=>{if(e.target.closest("[data-grace]")){pressGrace();return;}
     {const d=e.target.closest("[data-dyn]");if(d){openDynPop(d);return;}}
     if(e.target.closest("[data-slur]")){startSpanPick("slur");return;}
@@ -6298,7 +6560,10 @@ function pressArt(a){
 /* the articulations pressed while notating, for a new note or rest */
 function downPre(isRest){
   let d="";if(DYN.pend){d="!"+DYN.pend+"!";if(!DYN.clr){DYN.clr=true;queueMicrotask(()=>{DYN.pend=null;DYN.clr=false;syncArtBar();});}}
-  return d+ARTICS.filter(a=>ART.down.has(a.id)&&(!isRest||a.rest)).map(a=>a.tok).join("");}
+  const on=ARTICS.filter(a=>ART.down.has(a.id)&&artShown(a)&&(!isRest||a.rest));
+  /* the pedal is a moment, not a style: Ped. (or ✱) goes on the next note only, then lets go */
+  if(on.some(a=>a.grp==="pedal"))queueMicrotask(()=>{ARTICS.forEach(a=>{if(a.grp==="pedal")ART.down.delete(a.id);});syncArtBar();});
+  return d+on.map(a=>a.tok).join("");}
 /* outside Notate: the note under (or right beside) a tap is selected; a tap elsewhere clears it */
 function selectTap(e){
   const n=activeNote();if(!n)return;const P=parsePiece(n.content);if(P.err)return;
@@ -6621,6 +6886,92 @@ function setVoice(v,silent){
   SEL.ev=-1;
   if(n)renderScore(true);
   if(!silent)sfx("toggle");
+}
+/* ---- the staff being written, on a piano score: upper (right hand) or lower (left hand) ---- */
+function setStaff(s,{silent=false,render=true}={}){
+  const n=activeNote();s=s===1?1:0;
+  if(!n||!gsInfo(n.content)){GS.cur=0;syncStaffUI();return;}
+  if(s===GS.cur){syncStaffUI();return;}
+  /* the cursor keeps its moment in the music, on the other staff */
+  let tick=null;
+  if(NT.on){const P0=parsePiece(n.content);if(!P0.err)tick=NT.padTo!=null?NT.padTo:tickAt(P0.ev,clamp(NT.cur,0,P0.ev.length));}
+  GS.cur=s;
+  if(NT.on){const P=parsePiece(n.content);NT.padTo=null;NT.hint=null;
+    /* a staff with nothing written on it yet: start at its beginning */
+    if(!P.err&&![1,2,3].some(v=>(P.voices[v]||[]).some(e=>e.k!=="s")))tick=0;
+    if(P.err)NT.cur=0;else if(tick==null)NT.cur=P.ev.length;else{const c=cursorForTick(P,tick);NT.cur=c.cur;if(c.pad>0||c.mid)NT.padTo=tick;}
+    NT.picked=false;TUP.on=false;syncTupBtn();}
+  SEL.ev=-1;
+  /* the keyboard moves to where that hand usually plays */
+  const want=s===1?3:4;if((s===1&&prefs.pianoOct>3)||(s===0&&prefs.pianoOct<4)){prefs.pianoOct=want;buildPiano();syncOctDial(true);markDirty();}
+  syncStaffUI();
+  if(render)renderScore(true);
+  if(!silent)sfx("select");
+}
+function syncStaffUI(){
+  const n=activeNote(),G=n&&gsInfo(n.content);
+  app.classList.toggle("grand",!!G);
+  if(!G)GS.cur=0;
+  document.querySelectorAll("#nbStaff [data-staff]").forEach(b=>{const i=+b.dataset.staff,on=i===GS.cur;b.classList.toggle("on",on);b.setAttribute("aria-checked",on);
+    const c=G?G.staves[i].clef:"treble";const ic=b.querySelector(".st-clef");if(ic&&ic.dataset.c!==c){ic.dataset.c=c;ic.innerHTML=clefSVG(c);}});
+}
+/* which staff of a grand staff a point on the score is nearest to */
+function staffAtY(svg,clientY){
+  const st=[...svg.querySelectorAll("g.abcjs-staff")].map(staffLinesOf).filter(u=>u.length===5);if(st.length<2)return 0;
+  const ctm=svg.getScreenCTM();if(!ctm)return 0;const pt=svg.createSVGPoint();pt.x=0;pt.y=clientY;const y=pt.matrixTransform(ctm.inverse()).y;
+  let best=0,bd=Infinity;st.slice(0,2).forEach((u,i)=>{const d=y<u[0]?u[0]-y:y>u[4]?y-u[4]:0;if(d<bd){bd=d;best=i;}});
+  return best;
+}
+/* the five line positions of a staff of the grand staff (the first five-line staff on a guitar score) */
+function staffYs(svg,si){const st=[...svg.querySelectorAll("g.abcjs-staff")].map(staffLinesOf).filter(u=>u.length===5);return st[si]||st[0]||null;}
+/* a tap on a piano score: on the other staff, that staff becomes the one being written */
+function gsTapStaff(e){
+  const n=activeNote();if(!n||curKind!=="piano"||!gsInfo(n.content))return;
+  const svg=e.target&&e.target.closest&&e.target.closest("svg");if(!svg||!scoreEl.contains(svg)||!svg.querySelector("g.abcjs-staff"))return;
+  const s=staffAtY(svg,e.clientY);if(s!==GS.cur)setStaff(s,{silent:true,render:false});
+}
+/* ---- choosing a clef: tap a clef on a piano score, or from a bar line's menu ---- */
+const CP={s:0,m:0};
+function clefTap(e){
+  const n=activeNote();if(!n||curKind!=="piano"||!gsInfo(n.content))return false;
+  /* on the clef, or inside its outline (a bass clef is mostly empty space) */
+  let g=e.target&&e.target.closest&&e.target.closest(".abcjs-clef");
+  if(!g)g=[...scoreEl.querySelectorAll(".abcjs-clef")].find(c=>{const r=c.getBoundingClientRect();return e.clientX>=r.left-4&&e.clientX<=r.right+4&&e.clientY>=r.top-4&&e.clientY<=r.bottom+4;});
+  if(!g)return false;
+  const svg=g.ownerSVGElement;if(!svg)return false;
+  const r=g.getBoundingClientRect(),s=staffAtY(svg,(r.top+r.bottom)/2);
+  const mm=(g.getAttribute("class")||"").match(/abcjs-mm(\d+)/);
+  openClefPop(s,mm?+mm[1]:0,r);return true;
+}
+function openClefPop(s,m,anchor){
+  CP.s=s;CP.m=m;closePop();renderClefPop();openPop($("popClef"),anchor,"left");refitPop($("popClef"));sfx("pop");
+}
+function renderClefPop(){
+  const n=activeNote();if(!n)return;const sc=staffClefs(n.content,CP.s);if(!sc||sc.err)return;
+  const P=parsePiece(n.content);if(P.err)return;
+  const s=CP.s,m=CP.m,T=m>0?boundaryTick(P,m):0;
+  const now=clefAt(sc.start,sc.cchg,T),has=m>0&&sc.cchg[T]!=null;
+  const pop=$("popClef");
+  pop.innerHTML=`<div class="pop-title">${GS_NAMES[s].toUpperCase()} · ${m>0?`FROM MEASURE ${m+1}`:"FIRST CLEF"}</div>
+    <div class="so-keys cp-clefs">${CLEFS.map(c=>`<button type="button" class="so-keypick${c[0]===now?" on":""}" data-clef="${c[0]}" aria-label="${c[1]} clef"><span>${clefSVG(c[0])}</span><b>${c[1]}</b></button>`).join("")}</div>
+    ${has?`<button class="menu-row danger" type="button" data-cclear>${IC.x}<span class="mlab">Remove this clef change</span></button>`:""}
+    <div class="pop-foot">${m>0?`The ${GS_HANDS[s]}'s staff changes clef here until the next change. The notes stay the same pitches.`:`The clef the ${GS_HANDS[s]}'s staff starts with. Tap a clef later in the piece, or a bar line, to change it partway through.`}</div>`;
+  pop.querySelectorAll("[data-clef]").forEach(b=>b.addEventListener("click",()=>{applyClef(s,m,b.dataset.clef);closePop();}));
+  const cl=pop.querySelector("[data-cclear]");if(cl)cl.addEventListener("click",()=>{applyClef(s,m,null);closePop();});
+}
+function applyClef(s,m,clef){
+  const n=activeNote();if(!n)return;const sc=staffClefs(n.content,s);if(!sc||sc.err)return;
+  const P=parsePiece(n.content);if(P.err)return;
+  const nc={...sc.cchg},c0={};
+  if(m<=0){c0[s]=clef||sc.start;delete nc[0];}
+  else{const T=boundaryTick(P,m);delete nc[T];
+    /* a change to the clef it already has is no change */
+    if(clef&&clefAt(sc.start,nc,T-1)!==clef)nc[T]=clef;}
+  /* a later change back to the clef that is already there goes too */
+  {let cur=c0[s]||sc.start;Object.keys(nc).map(Number).sort((a,b)=>a-b).forEach(t=>{if(nc[t]===cur)delete nc[t];else cur=nc[t];});}
+  if(!editPiece(null,(P1,ev,P0)=>({voices:P0.voices,cchgs:{[s]:nc},clef0s:c0})))return;
+  syncStaffUI();
+  toast(clef?`${clefDef(clef)[1]} clef ${m>0?`from measure ${m+1}`:""} · ${GS_NAMES[s].toLowerCase()}`:"Clef change removed",{kind:"ok",icon:IC.check,dur:1600});sfx(clef?"tick":"remove");
 }
 /* A voice button (or X + 1–3): with notes selected in one voice, tapping another voice moves them
    there, at the same moment in the music; otherwise it just chooses the voice you're writing in. */
@@ -7080,7 +7431,10 @@ function renderBarPop(){
   if(BP.view==="main"){
     pop.innerHTML=`<div class="pop-title">${BP.last?"END OF THE PIECE":b===0?"START OF THE PIECE":`BAR LINE ${b}`}</div>`+
       (BP.last||b===0?"":`<button class="menu-row" type="button" data-bv="time"><span class="bp-ic">${meterAt(P,m).join("/")}</span><span class="mlab">Change time signature</span><span class="mkbd">›</span></button>
-      <button class="menu-row" type="button" data-bv="key"><span class="bp-ic">${keySVG(keyAtTick(P,T0),22)}</span><span class="mlab">Change key signature</span><span class="mkbd">${kHere.length?"changed ":""}›</span></button>`)+
+      <button class="menu-row" type="button" data-bv="key"><span class="bp-ic">${keySVG(keyAtTick(P,T0),22)}</span><span class="mlab">Change key signature</span><span class="mkbd">${kHere.length?"changed ":""}›</span></button>`+
+      /* piano scores: each staff's clef from this measure */
+      (P.gs&&curKind==="piano"?[0,1].map(si=>{const sc=staffClefs(n.content,si);if(!sc||sc.err)return"";const c=clefAt(sc.start,sc.cchg,T0);
+        return `<button class="menu-row" type="button" data-bclef="${si}"><span class="bp-ic">${clefSVG(c,22)}</span><span class="mlab">${GS_NAMES[si]} clef</span><span class="mkbd">${sc.cchg[T0]!=null?"changed ":""}${clefDef(c)[1]} ›</span></button>`;}).join(""):""))+
       `<button class="menu-row" type="button" data-bv="style"><span class="bp-ic">${barIcon(cur)}</span><span class="mlab">Bar line style</span><span class="mkbd">${BAR_NAMES[cur]} ›</span></button>`+
       (BP.last?"":`<div class="pop-title">ENDING FROM MEASURE ${m+1}</div><div class="bp-ends" role="radiogroup">`+
         [[0,"None"],[1,"1st ending"],[2,"2nd ending"]].map(([v,t])=>`<button type="button" class="bp-end${(P.bstyle["e"+b]||0)===v?" on":""}" data-bend="${v}" role="radio" aria-checked="${(P.bstyle["e"+b]||0)===v}">${v?`<span class="bp-endmk">${v}.</span>`:""}${t}</button>`).join("")+`</div>`);
@@ -7133,6 +7487,7 @@ function renderBarPop(){
       editPiece(null,(P1,ev,P0)=>({voices:P0.voices,bstyle:bs}));closePop();toast(`${BAR_NAMES[st]} bar line`,{kind:"ok",icon:IC.check,dur:1400});sfx("select");}));
   }
   pop.querySelectorAll("[data-bv]").forEach(x=>x.addEventListener("click",()=>{BP.view=x.dataset.bv;renderBarPop();pop.scrollTop=0;sfx("flick");}));
+  pop.querySelectorAll("[data-bclef]").forEach(x=>x.addEventListener("click",()=>{const r=x.getBoundingClientRect();openClefPop(+x.dataset.bclef,m,BP.node?BP.node.getBoundingClientRect():r);}));
   refitPop(pop);
 }
 /* small pictures of the bar line styles */
@@ -7202,6 +7557,7 @@ function bindExtras(){
     syncMuteUI();mixChanged();sfx("toggle");
     toast(mu.has(v)?`Voice ${v} muted`:`Voice ${v} back on`,{icon:IC.spkOff,dur:1200});}));
   document.querySelectorAll("#nbVoices [data-voice]").forEach(b=>b.addEventListener("click",()=>voicePress(+b.dataset.voice)));
+  document.querySelectorAll("#nbStaff [data-staff]").forEach(b=>b.addEventListener("click",()=>setStaff(+b.dataset.staff)));
   $("nbTup").addEventListener("click",()=>{
     const pop=$("popTup");if(curPop&&curPop.el===pop){closePop();return;}
     if(TUP.on){TUP.on=false;syncTupBtn();sfx("off");return;}   /* pressed while filling: stop */
@@ -7353,7 +7709,7 @@ function syncTuningUI(){
   const midi=currentTuning(),name=tuningName(midi),el=$("tuningName");
   if(el)el.textContent=name==="Standard"?tuningLetters(midi):name;
   const b=$("btnTuning");if(b)b.title=`Tuning: ${name} — ${tuningLetters(midi)} (⌘⇧T)`;
-  const st=$("stPos");if(st&&!NT.on)st.textContent=`${name} · ${tuningLetters(midi)}`;
+  const st=$("stPos");if(st&&!NT.on)st.textContent=curKind==="piano"?curInst().name:`${name} · ${tuningLetters(midi)}`;
 }
 function isFav(midi){return (prefs.tuningFavs||[]).some(f=>sameTuning(f.midi,midi));}
 function addFav(midi,name){
@@ -8752,7 +9108,7 @@ function flushSave(){if(saveT){clearTimeout(saveT);saveT=null;persist();}}
 function updateStats(){
   const kb=(new Blob([JSON.stringify(notes)]).size/1024).toFixed(1);
   $("storeStats").textContent=`${notes.length} tunes · ${folders.length} folders · ${kb} KB`;
-  $("setStats").textContent=`Pickup v4.0 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
+  $("setStats").textContent=`Pickup v5.0 · ${notes.length} tunes · ${folders.length} folders · ${kb} KB · stored in GitHub`;
 }
 function updateCounts(){
   const n=activeNote();
@@ -8826,8 +9182,10 @@ function renderList(animate=false){
     const sel=ui.selectMode?`<span class="selbox">${IC.check}</span>`:"";
     const pin=n.pinned?`<span class="ni-pin">${IC.pin}</span>`:"";
     const path=flat?`<span class="ni-path">${esc(pathOf(n))}</span><span>·</span>`:"";
-    const cls=["note-item",n.id===activeId?"active":"",ui.selection.has(n.id)?"selected":"",animate?"enter":""].join(" ");
-    return`<div class="${cls}" data-id="${n.id}" role="listitem" tabindex="0" style="--d:${(frows.length+idx)*24}ms">${grip}${sel}<div class="ni-main"><div class="ni-top"><span class="ni-title">${hi(t)}</span>${pin}</div><div class="ni-snip">${hi(sn)||"&nbsp;"}</div><div class="ni-meta">${path}<span>${rel(n.updated)}</span><span>·</span><span>${info.bars} bar${info.bars===1?"":"s"}</span></div></div></div>`;
+    const kind=kindOf(n.content);
+    const cls=["note-item","k-"+kind,n.id===activeId?"active":"",ui.selection.has(n.id)?"selected":"",animate?"enter":""].join(" ");
+    const kb=`<span class="ni-kind k-${kind}" title="${KIND_NAME[kind]} score">${kind==="piano"?IC.keys:IC.guitar}${KIND_NAME[kind]}</span>`;
+    return`<div class="${cls}" data-id="${n.id}" role="listitem" tabindex="0" style="--d:${(frows.length+idx)*24}ms">${grip}${sel}<div class="ni-main"><div class="ni-top"><span class="ni-title">${hi(t)}</span>${pin}${kb}</div><div class="ni-snip">${hi(sn)||"&nbsp;"}</div><div class="ni-meta">${path}<span>${rel(n.updated)}</span><span>·</span><span>${info.bars} bar${info.bars===1?"":"s"}</span></div></div></div>`;
   }).join("");
   if(!vis.length&&frows.length)html+=`<div class="list-empty" style="padding:14px">// no tunes here yet<br><button class="mini" id="emptyFolderNew" type="button">+ New tune</button></div>`;
   noteList.innerHTML=html;
@@ -8910,11 +9268,12 @@ function openNote(id,{silent=false,focus=false}={}){
   flushSave();
   const old=activeNote();
   if(old&&shownId===old.id)capturePos(old);   /* only a tune that is actually on screen has a place to remember */
-  if(id!==activeId){invalidatePerf();if(PB.playing)pause();}
+  if(id!==activeId){invalidatePerf();if(PB.playing)pause();GS.cur=0;}
   const n=byId(id);
   shownId=n?n.id:null;
   activeId=n?n.id:null;
   app.classList.toggle("no-note",!n);
+  syncKind();syncStaffUI();
   if(!n&&NT.on)setNotate(false);
   SEL.ev=-1;ART.down.clear();NT.picked=false;if(typeof syncArtBar==="function"&&$("artbar").children.length)syncArtBar();
   if(n&&NT.on){const P=parsePiece(n.content);NT.cur=P.err?0:P.ev.length;}
@@ -8936,17 +9295,19 @@ function openNote(id,{silent=false,focus=false}={}){
   if(!mqWide.matches)setSidebar(false);
 }
 /* a new piece: the header, the tuning chosen last, and four empty bars on staff and tab */
-const NEW_TUNE=(title)=>`X:1\nT:${String(title||"Untitled").replace(/\n/g," ")}\nM:4/4\nL:1/8\nQ:1/4=100\n%%stretchlast true\n%%tuning ${tuningSci(defaultTuning())}\nK:C\nx8 | x8 | x8 | x8 |]\n`;
+const NEW_TUNE=(title,kind)=>kind==="piano"
+  ?`X:1\nT:${String(title||"Untitled").replace(/\n/g," ")}\nM:4/4\nL:1/8\nQ:1/4=100\n%%writing-for piano\n%%stretchlast true\n%%score {RH | LH}\nK:C\nV:RH clef=treble\nx8 | x8 | x8 | x8 |]\nV:LH clef=bass\nx8 | x8 | x8 | x8 |]\n`
+  :`X:1\nT:${String(title||"Untitled").replace(/\n/g," ")}\nM:4/4\nL:1/8\nQ:1/4=100\n%%writing-for guitar\n%%stretchlast true\n%%tuning ${tuningSci(defaultTuning())}\nK:C\nx8 | x8 | x8 | x8 |]\n`;
 function newNote(){
   flushSave();
   if(!GH.linked){toast("Link a GitHub repository first",{kind:"danger",icon:IC.warn});return;}
   const fid=prefs.filter==="folder"?ui.folderId:null;
   const where=fid?folderDir(fid):"";
-  openDlg({title:"New tune",placeholder:"File name",okLabel:"Create",icon:IC.pen,max:120,
+  openDlg({title:"New tune",placeholder:"File name",okLabel:"Create",icon:IC.pen,max:120,kind:true,
     hint:`Saved as <b>${esc((ghRootDir()?ghRootDir()+"/":"")+(where?where+"/":""))}…</b><i>.abc</i> in ${esc(ghCfg.repo)}`,
-    onSubmit:name=>{
+    onSubmit:(name,kind)=>{
       const file=uniqueFile(fid,fileNameFor(name));
-      const n={id:uid(),file,content:NEW_TUNE(fileStem(file)),created:now(),updated:now(),pinned:false,order:minOrder()-1,folderId:fid};
+      const n={id:uid(),file,content:NEW_TUNE(fileStem(file),kind),created:now(),updated:now(),pinned:false,order:minOrder()-1,folderId:fid};
       notes.unshift(n);
       ui.query="";searchEl.value="";
       if(VC.cur!==1)setVoice(1,true);
@@ -9071,8 +9432,11 @@ async function importFiles(files){
 }
 
 /* ============================== FOLDERS ============================== */
-function openDlg({title,value="",okLabel="Create",onSubmit,placeholder="Folder name",icon,max=48,hint=""}){
+let dlgKind=null;
+function openDlg({title,value="",okLabel="Create",onSubmit,placeholder="Folder name",icon,max=48,hint="",kind=false}){
   closePop();
+  /* a new tune asks, every time, whether it is a piano or a guitar score: nothing is picked for you */
+  dlgKind=kind?"":null;$("dlgKind").hidden=!kind;syncDlgKind();
   $("dlgTitle").textContent=title;
   $("dlgIco").innerHTML=icon||IC.folder;
   $("dlgOk").textContent=okLabel;
@@ -9083,11 +9447,17 @@ function openDlg({title,value="",okLabel="Create",onSubmit,placeholder="Folder n
   dlgWrap.hidden=false;
   setTimeout(()=>{dlgInput.focus();dlgInput.select();},60);
 }
-function closeDlg(){dlgWrap.hidden=true;dlgSubmit=null;}
+function closeDlg(){dlgWrap.hidden=true;dlgSubmit=null;dlgKind=null;}
+function syncDlgKind(){
+  $("dlgKind").querySelectorAll("[data-kind]").forEach(b=>{const on=b.dataset.kind===dlgKind;b.classList.toggle("on",on);b.setAttribute("aria-checked",on);});
+  $("dlgKind").classList.toggle("picked",!!dlgKind);
+}
+function pickDlgKind(k){dlgKind=k;syncDlgKind();sfx("select");}
 function submitDlg(){
   const v=dlgInput.value.trim();
   if(!v){dlgInput.classList.remove("shake");void dlgInput.offsetWidth;dlgInput.classList.add("shake");dlgInput.focus();return;}
-  const fn=dlgSubmit;closeDlg();fn&&fn(v);
+  if(dlgKind===""){const k=$("dlgKind");k.classList.remove("shake");void k.offsetWidth;k.classList.add("shake");sfx("nope");return;}
+  const fn=dlgSubmit,kind=dlgKind;closeDlg();fn&&fn(v,kind);
 }
 function createFolderDialog(parentId){
   openDlg({title:parentId?"New subfolder":"New folder",okLabel:"Create",onSubmit:name=>{
@@ -9270,8 +9640,8 @@ function exportRows(id){
 }
 function buildInstPop(){
   const cur=curInst().id;
-  popInst.innerHTML=`<div class="pop-title">INSTRUMENT</div>`+INSTR.filter(i=>!i.hidden).map((it,i)=>[it,i]).sort((x,y)=>INST_GRPS.indexOf(x[0].grp)-INST_GRPS.indexOf(y[0].grp)||x[1]-y[1]).map(x=>x[0]).map((it,i,arr)=>(i===0||arr[i-1].grp!==it.grp?`<div class="inst-grp">${esc(it.grp)}</div>`:"")+`<button class="menu-row inst-row${it.id===cur?" here":""}" type="button" data-inst="${it.id}">${IC.music}<span class="mtxt"><span class="mlab">${esc(it.name)}</span><span class="mdesc">${esc(it.desc)}</span></span><span class="tcheck">${IC.check}</span></button>`).join("")+
-    `<div class="pop-foot">Every voice in the tune plays on this instrument. ⌘⇧O moves to the next one.</div>`;
+  popInst.innerHTML=`<div class="pop-title">${curKind==="piano"?"PIANO SOUNDS":"GUITAR SOUNDS"}</div>`+instsFor(curKind).map((it,i)=>[it,i]).sort((x,y)=>INST_GRPS.indexOf(x[0].grp)-INST_GRPS.indexOf(y[0].grp)||x[1]-y[1]).map(x=>x[0]).map((it,i,arr)=>(i===0||arr[i-1].grp!==it.grp?`<div class="inst-grp">${esc(it.grp)}</div>`:"")+`<button class="menu-row inst-row${it.id===cur?" here":""}" type="button" data-inst="${it.id}">${IC.music}<span class="mtxt"><span class="mlab">${esc(it.name)}</span><span class="mdesc">${esc(it.desc)}</span></span><span class="tcheck">${IC.check}</span></button>`).join("")+
+    `<div class="pop-foot">This is a ${curKind} score, so only the ${curKind==="piano"?"keyboards":"guitars"} are offered. Every voice plays on the sound picked here; ⌘⇧O moves to the next one.</div>`;
   popInst.querySelectorAll("[data-inst]").forEach(b=>b.addEventListener("click",()=>{closePop();setInstrument(b.dataset.inst);sfx("select");}));
 }
 function buildExportPop(){
@@ -9716,7 +10086,7 @@ function wire(){
   bindStyling();bindMenus();
   $("btnInst").addEventListener("click",()=>{ensureAudio();buildInstPop();openPop(popInst,$("btnInst"));});
   $("btnMix").addEventListener("click",()=>{ensureAudio();if(curPop&&curPop.el===popMix){closePop();return;}buildMixPop();openPop(popMix,$("btnMix"));});
-  $("setInst").innerHTML=INSTR.filter(i=>!i.hidden).map(i=>`<option value="${i.id}">${esc(i.name)}</option>`).join("");
+  buildSetInst();
   $("setInst").addEventListener("change",e=>{setInstrument(e.target.value);});
   $("btnPdf").addEventListener("click",()=>{if(!activeId)return;buildExportPop();openPop(popExport,$("btnPdf"));sfx("pop");});
   $("btnSettings").addEventListener("click",()=>{ensureAudio();popSettings.classList.remove("over-gate");openPop(popSettings,$("btnSettings"));});
@@ -9786,6 +10156,8 @@ function wire(){
     closePop();
   });
   $("dlgOk").addEventListener("click",submitDlg);
+  $("dkPianoIco").innerHTML=IC.keys;$("dkGuitarIco").innerHTML=IC.guitar;
+  $("dlgKind").addEventListener("click",e=>{const b=e.target.closest("[data-kind]");if(b)pickDlgKind(b.dataset.kind);});
   $("dlgCancel").addEventListener("click",closeDlg);
   dlgWrap.addEventListener("click",e=>{if(e.target===dlgWrap)closeDlg();});
   dlgInput.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();submitDlg();}});
@@ -9962,7 +10334,7 @@ function wire(){
       /* only a text field you can see keeps its own undo */
       if(!field||(a===ta&&ta.offsetParent===null)){e.preventDefault();if(a===ta)ta.blur();if(!e.repeat)undo(e.shiftKey);return;}}
     if(k==="k"&&!e.shiftKey){e.preventDefault();closeInfo();setSidebar(true);searchEl.focus();searchEl.select();return;}
-    if(k==="t"&&e.shiftKey){e.preventDefault();openTuningPop();return;}
+    if(k==="t"&&e.shiftKey){e.preventDefault();if(curKind!=="piano")openTuningPop();return;}
     if(k==="e"&&!e.shiftKey){e.preventDefault();if(activeNote())setNotate(!NT.on);return;}
     if(k==="s"&&!e.shiftKey){e.preventDefault();flushSave();if(GH.linked){ghSync("manual");toast("Saving to GitHub…",{icon:IC.check,dur:1400});}sfx("tick");return;}
     if(k==="i"&&!e.shiftKey&&!e.altKey){e.preventDefault();if(infoWrap.hidden)openInfo();else closeInfo();return;}
@@ -9975,8 +10347,8 @@ function wire(){
     if(e.shiftKey&&k==="x"){e.preventDefault();exportMusicXML();return;}
     if(e.shiftKey&&k==="a"){e.preventDefault();exportAbc(activeId);return;}
     if(e.shiftKey&&k==="u"){e.preventDefault();exportWav();return;}
-    if(e.shiftKey&&k==="g"){e.preventDefault();if(curInst().tab)setTab(!prefs.tab);else toast("Tablature is for the guitars — pick one with ♫",{icon:IC.tab,dur:2200});return;}
-    if(e.shiftKey&&k==="o"){e.preventDefault();const vis=INSTR.filter(x=>!x.hidden);const i=vis.findIndex(x=>x.id===prefs.instrument);setInstrument(vis[(i+1)%vis.length].id);return;}
+    if(e.shiftKey&&k==="g"){e.preventDefault();if(curInst().tab)setTab(!prefs.tab);else toast(curKind==="piano"?"Piano scores have no tablature":"Tablature is for the guitars — pick one with ♫",{icon:IC.tab,dur:2200});return;}
+    if(e.shiftKey&&k==="o"){e.preventDefault();const vis=instsFor(curKind);const i=vis.findIndex(x=>x.id===prefs.instrument);setInstrument(vis[(i+1)%vis.length].id);return;}
     if(e.shiftKey&&k==="l"){e.preventDefault();prefs.loop=!prefs.loop;syncPlayUI();markDirty();toast(prefs.loop?"Loop on":"Loop off",{icon:IC.loop,dur:1200});return;}
     if(e.shiftKey&&(k==="arrowup"||k==="arrowdown"||code==="Digit0")){
       e.preventDefault();

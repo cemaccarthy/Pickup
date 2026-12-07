@@ -1,7 +1,7 @@
 /* Pickup service worker — keeps the app, the score engine and the guitar sounds available offline.
    The page itself is fetched network-first so updates arrive as soon as you are online;
    everything else is served from the cache first. */
-const SHELL = "pickup-shell-v3";   /* a new name: every installed copy fetches the app afresh */
+const SHELL = "pickup-shell-v4";   /* a new name: every installed copy fetches the app afresh */
 const PIANO = "pickup-sounds";
 const FONTS = "pickup-fonts";
 const CORE = [
