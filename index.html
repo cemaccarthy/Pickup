@@ -1788,11 +1788,14 @@ input.so-num:focus{border-color:var(--accent);}
 .kind-badge{color:var(--kc);background:color-mix(in srgb,var(--kc) 14%,transparent);}
 .ni-top{display:flex;align-items:center;gap:6px;min-width:0;}
 .ni-top .ni-title{flex:1 1 auto;min-width:0;}
-.ni-kind{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;
-  color:var(--kc);background:color-mix(in srgb,var(--kc) 15%,transparent);border:1px solid color-mix(in srgb,var(--kc) 55%,transparent);border-radius:99px;padding:1px 7px 1px 5px;line-height:1.35;}
-.ni-kind svg{width:11px;height:11px;}
-.note-item{position:relative;}
-.note-item::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:0 3px 3px 0;background:var(--kc);opacity:.85;}
+/* the tabs at the top of the tunes list */
+.kind-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:0 12px 10px;padding:3px;border:1px solid var(--border);border-radius:12px;background:var(--panel);}
+.kt{display:flex;align-items:center;justify-content:center;gap:6px;height:34px;border-radius:9px;color:var(--muted);font-size:12.5px;font-weight:600;transition:background .15s,color .15s;}
+.kt .kt-ico{display:inline-flex;}.kt .kt-ico svg{width:15px;height:15px;}
+.kt .kt-n{font-size:10px;font-weight:700;min-width:18px;padding:1px 5px;border-radius:99px;background:color-mix(in srgb,var(--muted) 18%,transparent);}
+.kt:hover{color:var(--text);}
+.kt.on{color:var(--kc);background:color-mix(in srgb,var(--kc) 15%,var(--raised));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--kc) 55%,transparent);}
+.kt.on .kt-n{background:color-mix(in srgb,var(--kc) 25%,transparent);}
 /* the new-tune dialog: piano or guitar */
 #dlgKind{margin-top:12px;}
 #dlgKind[hidden]{display:none;}
@@ -1850,6 +1853,10 @@ input.so-num:focus{border-color:var(--accent);}
     <div class="sb-top">
       <div class="brand"><span class="pr">❯</span>Pickup<span class="cursor">▍</span><span class="ver" title="Pickup v5.0">v5.0</span></div>
       <button id="sbClose" class="ib" aria-label="Close sidebar"></button>
+    </div>
+    <div id="kindTabs" class="kind-tabs" role="tablist" aria-label="Show piano or guitar scores">
+      <button type="button" role="tab" class="kt k-piano" data-kt="piano" aria-selected="false"><span class="kt-ico" id="ktPianoIco"></span><span class="kt-l">Piano</span><span class="kt-n" id="ktPianoN">0</span></button>
+      <button type="button" role="tab" class="kt k-guitar" data-kt="guitar" aria-selected="false"><span class="kt-ico" id="ktGuitarIco"></span><span class="kt-l">Guitar</span><span class="kt-n" id="ktGuitarN">0</span></button>
     </div>
     <div class="sb-tools">
       <div class="searchwrap"><span id="searchIco"></span><input id="search" type="search" placeholder="grep all tunes…" autocorrect="off" autocapitalize="off" autocomplete="off" spellcheck="false" aria-label="Search tunes"><kbd>⌘K</kbd></div>
@@ -2436,7 +2443,7 @@ function ensureWebFonts(){
 
 /* ============================== STATE ============================== */
 const KEY="pickup.v1";
-const DEF_PREFS={theme:"midnight",mode:"write",fontSize:15,lineNumbers:true,autoPair:true,followLine:true,crt:true,sound:true,type:false,mixAudio:true,sort:"edited",filter:"folder",font:"sf",lastFolder:null,
+const DEF_PREFS={kindTab:"guitar",theme:"midnight",mode:"write",fontSize:15,lineNumbers:true,autoPair:true,followLine:true,crt:true,sound:true,type:false,mixAudio:true,sort:"edited",filter:"folder",font:"sf",lastFolder:null,
   scoreScale:100,readMargin:6,scoreColors:"theme",autoScroll:true,showSound:false,sysGap:100,tabGap:100,
   instrument:"guitar",tab:true,tuning:[40,45,50,55,59,64],tuningFavs:[{name:"Standard",midi:[40,45,50,55,59,64]}],inputMode:"keys",noteLen:32,noteDot:false,restLen:32,restDot:false,pianoOct:4,volume:80,reverb:28,chords:true,countIn:false,tempo:100,loop:false,
   pdfSize:"letter",pdfMargin:"normal",pdfPaper:"white",pdfScale:100,pdfGap:8,pdfNewPage:false,pdfFooter:true,pdfNums:true};
@@ -2517,7 +2524,7 @@ function folderChildren(pid){return folders.filter(f=>(f.parentId||null)===(pid|
 function folderCount(fid){
   const ids=new Set([fid]);let grew=true,guard=0;
   while(grew&&guard++<64){grew=false;for(const f of folders)if(f.parentId&&ids.has(f.parentId)&&!ids.has(f.id)){ids.add(f.id);grew=true;}}
-  return notes.filter(n=>ids.has(n.folderId)).length;
+  return notes.filter(n=>ids.has(n.folderId)&&kindOf(n.content)===prefs.kindTab).length;
 }
 function folderChain(fid){const chain=[];let cur=folderById(fid),guard=0;while(cur&&guard++<32){chain.unshift(cur);cur=folderById(cur.parentId);}return chain;}
 function pathOf(n){const c=folderChain(n.folderId);return c.length?c.map(f=>f.name).join(" / "):"tunes";}
@@ -2581,6 +2588,8 @@ function scopeNotes(){
   else if(prefs.filter==="all")arr=notes.slice();
   else if(prefs.filter==="pinned")arr=notes.filter(n=>n.pinned);
   else arr=notes.filter(n=>(n.folderId||null)===(ui.folderId||null));
+  /* the tabs at the top: piano scores or guitar scores */
+  arr=arr.filter(n=>kindOf(n.content)===prefs.kindTab);
   const pin=(a,b)=>(b.pinned?1:0)-(a.pinned?1:0);
   if(prefs.sort==="manual")arr.sort((a,b)=>(a.order||0)-(b.order||0));
   else if(prefs.sort==="created")arr.sort((a,b)=>pin(a,b)||b.created-a.created);
@@ -9152,8 +9161,22 @@ function hi(text){
   try{return e.replace(new RegExp(escRx(esc(ui.query)),"ig"),m=>`<mark>${m}</mark>`);}catch(_){return e;}
 }
 const canDrag=()=>prefs.sort==="manual"&&prefs.filter==="folder"&&!ui.query&&!ui.selectMode;
+function syncKindTabs(){
+  document.querySelectorAll("#kindTabs [data-kt]").forEach(b=>{const on=b.dataset.kt===prefs.kindTab;b.classList.toggle("on",on);b.setAttribute("aria-selected",on);});
+  let np=0;notes.forEach(n=>{if(kindOf(n.content)==="piano")np++;});
+  $("ktPianoN").textContent=np;$("ktGuitarN").textContent=notes.length-np;
+}
+function setKindTab(k){
+  if(k===prefs.kindTab)return;
+  prefs.kindTab=k;markDirty();ui.selection.clear();
+  renderList(true);sfx("select");
+  /* beside the list (iPad), the score follows the tab: the newest tune of that kind opens */
+  const a=activeNote();
+  if(mqWide.matches&&(!a||kindOf(a.content)!==k)){const f=scopeNotes()[0]||notes.find(n=>kindOf(n.content)===k);if(f)openNote(f.id,{silent:true});}
+}
 function renderList(animate=false){
   if(dragging)return;
+  syncKindTabs();
   const vis=scopeNotes();
   const showFolders=prefs.filter==="folder"&&!ui.query&&!ui.selectMode;
   const frows=showFolders?folderChildren(ui.folderId):[];
@@ -9168,7 +9191,7 @@ function renderList(animate=false){
     }else if(prefs.filter==="pinned"){
       noteList.innerHTML=`<div class="list-empty"><span class="big">⚲</span>no pinned tunes yet<br>pin one from its ⋯ menu</div>`;
     }else{
-      noteList.innerHTML=`<div class="list-empty"><span class="big">❯</span>// empty ${prefs.filter==="folder"?"folder":"library"}<br><button class="mini" id="emptyListNew" type="button">+ New tune</button><button class="mini" id="emptyListFolder" type="button">+ New folder</button></div>`;
+      noteList.innerHTML=`<div class="list-empty"><span class="big">❯</span>// no ${prefs.kindTab} scores ${prefs.filter==="folder"&&ui.folderId?"in this folder ":""}yet<br><button class="mini" id="emptyListNew" type="button">+ New tune</button><button class="mini" id="emptyListFolder" type="button">+ New folder</button></div>`;
       $("emptyListNew").addEventListener("click",newNote);
       $("emptyListFolder").addEventListener("click",()=>createFolderDialog(ui.folderId));
     }
@@ -9182,12 +9205,10 @@ function renderList(animate=false){
     const sel=ui.selectMode?`<span class="selbox">${IC.check}</span>`:"";
     const pin=n.pinned?`<span class="ni-pin">${IC.pin}</span>`:"";
     const path=flat?`<span class="ni-path">${esc(pathOf(n))}</span><span>·</span>`:"";
-    const kind=kindOf(n.content);
-    const cls=["note-item","k-"+kind,n.id===activeId?"active":"",ui.selection.has(n.id)?"selected":"",animate?"enter":""].join(" ");
-    const kb=`<span class="ni-kind k-${kind}" title="${KIND_NAME[kind]} score">${kind==="piano"?IC.keys:IC.guitar}${KIND_NAME[kind]}</span>`;
-    return`<div class="${cls}" data-id="${n.id}" role="listitem" tabindex="0" style="--d:${(frows.length+idx)*24}ms">${grip}${sel}<div class="ni-main"><div class="ni-top"><span class="ni-title">${hi(t)}</span>${pin}${kb}</div><div class="ni-snip">${hi(sn)||"&nbsp;"}</div><div class="ni-meta">${path}<span>${rel(n.updated)}</span><span>·</span><span>${info.bars} bar${info.bars===1?"":"s"}</span></div></div></div>`;
+    const cls=["note-item",n.id===activeId?"active":"",ui.selection.has(n.id)?"selected":"",animate?"enter":""].join(" ");
+    return`<div class="${cls}" data-id="${n.id}" role="listitem" tabindex="0" style="--d:${(frows.length+idx)*24}ms">${grip}${sel}<div class="ni-main"><div class="ni-top"><span class="ni-title">${hi(t)}</span>${pin}</div><div class="ni-snip">${hi(sn)||"&nbsp;"}</div><div class="ni-meta">${path}<span>${rel(n.updated)}</span><span>·</span><span>${info.bars} bar${info.bars===1?"":"s"}</span></div></div></div>`;
   }).join("");
-  if(!vis.length&&frows.length)html+=`<div class="list-empty" style="padding:14px">// no tunes here yet<br><button class="mini" id="emptyFolderNew" type="button">+ New tune</button></div>`;
+  if(!vis.length&&frows.length)html+=`<div class="list-empty" style="padding:14px">// no ${prefs.kindTab} scores here yet<br><button class="mini" id="emptyFolderNew" type="button">+ New tune</button></div>`;
   noteList.innerHTML=html;
   const efn=$("emptyFolderNew");if(efn)efn.addEventListener("click",newNote);
   if(ui.selectMode)$("selCount").textContent=ui.selection.size+" selected";
@@ -9273,6 +9294,7 @@ function openNote(id,{silent=false,focus=false}={}){
   shownId=n?n.id:null;
   activeId=n?n.id:null;
   app.classList.toggle("no-note",!n);
+  if(n&&kindOf(n.content)!==prefs.kindTab){prefs.kindTab=kindOf(n.content);markDirty();}
   syncKind();syncStaffUI();
   if(!n&&NT.on)setNotate(false);
   SEL.ev=-1;ART.down.clear();NT.picked=false;if(typeof syncArtBar==="function"&&$("artbar").children.length)syncArtBar();
@@ -9658,6 +9680,7 @@ function syncSoundUI(){
 }
 function sanitizePrefs(){
   const D=DEF_PREFS,ok=(k,list)=>{if(!list.includes(prefs[k]))prefs[k]=D[k];};
+  ok("kindTab",["piano","guitar"]);
   ok("pdfSize",Object.keys(PDF_PAGES));ok("pdfMargin",Object.keys(PDF_MARGINS));ok("pdfPaper",Object.keys(PDF_PAPERS));
   ok("scoreColors",["theme","paper"]);
   if(typeof INSTR!=="undefined")ok("instrument",INSTR.filter(i=>!i.hidden).map(i=>i.id));
@@ -10157,6 +10180,8 @@ function wire(){
   });
   $("dlgOk").addEventListener("click",submitDlg);
   $("dkPianoIco").innerHTML=IC.keys;$("dkGuitarIco").innerHTML=IC.guitar;
+  $("ktPianoIco").innerHTML=IC.keys;$("ktGuitarIco").innerHTML=IC.guitar;
+  $("kindTabs").addEventListener("click",e=>{const b=e.target.closest("[data-kt]");if(b)setKindTab(b.dataset.kt);});
   $("dlgKind").addEventListener("click",e=>{const b=e.target.closest("[data-kind]");if(b)pickDlgKind(b.dataset.kind);});
   $("dlgCancel").addEventListener("click",closeDlg);
   dlgWrap.addEventListener("click",e=>{if(e.target===dlgWrap)closeDlg();});
