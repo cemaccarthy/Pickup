@@ -10,7 +10,7 @@ This is a testing version. You can link repositories, make and organise pieces, 
 ## New in v5.0
 **Piano scores as well as guitar scores.**
 - **Every new tune asks what it's for**: *Piano* or *Guitar*. Nothing is picked for you; tap one, then Create. The choice is saved in the tune's header as `%%writing-for piano` (or `guitar`). Tunes without the line are guitar scores, as every tune was before.
-- **Piano and Guitar tabs** at the top of the tunes list: each shows only that kind of score, with how many there are. Opening or creating a tune of the other kind switches the tab. The open tune has a PIANO or GUITAR label beside its title, and in the status bar.
+- **Piano and Guitar tabs** at the top of the tunes list: each shows only that kind of score, with how many there are. Pickup opens on the Guitar tab. Opening or creating a tune of the other kind switches the tab. The open tune has a PIANO or GUITAR label beside its title, and in the status bar.
 - **Piano scores play on the grand piano from codeABC** (Salamander Grand, three velocity layers, in `piano/`), and the ♫ menu offers **only the keyboards**. Guitar scores offer only the guitars. Each kind remembers the sound you picked last.
 - **Ten more keyboard sounds**: felt piano, honky-tonk piano, electric piano, suitcase e.piano (tremolo), FM electric piano, harpsichord, clavichord, drawbar organ, celesta and music box.
 - **Pedal notation on piano scores**: **Pedal** (Ped.) and **Release** (✱) in the articulation bar, or Y and ⇧Y while notating. Each one marks only the next note. Playback holds notes while the pedal is down, on the instruments that have one.

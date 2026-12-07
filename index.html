@@ -479,13 +479,18 @@ mark{background:var(--sel);color:inherit;border-radius:3px;padding:0 2px;}
 .crumb:hover{color:var(--text);background:var(--raised);}
 .crumb.here{color:var(--accent);font-weight:700;pointer-events:none;}
 .crumb-sep{color:var(--border);flex:none;}
-.sb-filters{display:flex;align-items:center;gap:5px;padding:0 12px 8px;}
+.sb-filters{display:flex;align-items:center;gap:4px;padding:0 12px 8px;min-width:0;}
+.sb-filters .chip{flex:none;padding:4px 7px;}
+.sb-filters #sortSel{padding-left:7px;padding-right:17px;}
+.sb-filters .selwrap::after{right:6px;}
+.sb-filters .spacer{min-width:0;}
+.sb-filters .selwrap{flex:0 1 auto;min-width:0;}
 .chip{font-size:10.5px;color:var(--muted);border:1px solid var(--border);border-radius:99px;padding:4px 9px;transition:all .15s;}
 .chip:hover{color:var(--text);border-color:var(--muted);}
 .chip.active{color:var(--accent);border-color:var(--accent);background:var(--sel);}
 .selwrap{position:relative;display:inline-flex;align-items:center;}
 .selwrap::after{content:"▾";position:absolute;right:7px;font-size:10px;color:var(--muted);pointer-events:none;}
-#sortSel{appearance:none;-webkit-appearance:none;background:var(--raised);border:1px solid var(--border);border-radius:8px;font-size:10.5px;color:var(--muted);padding:5px 20px 5px 8px;max-width:104px;}
+#sortSel{appearance:none;-webkit-appearance:none;background:var(--raised);border:1px solid var(--border);border-radius:8px;font-size:10.5px;color:var(--muted);padding:5px 20px 5px 8px;max-width:104px;min-width:0;width:100%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;}
 .sb-selbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:0 12px 8px;font-size:11px;color:var(--accent);}
 @media (max-width:639.98px){.sb-selbar{gap:4px;padding:0 8px 8px;}.sb-selbar .mini{padding:4px 6px;gap:3px;}.sb-selbar .sel-lab{display:none;}.sb-selbar #selDup,.sb-selbar #selDel{padding:4px 7px;}}
 .mini{font-size:10.5px;border:1px solid var(--border);border-radius:7px;padding:4px 8px;color:var(--text);display:inline-flex;align-items:center;gap:5px;}
@@ -1873,10 +1878,10 @@ input.so-num:focus{border-color:var(--accent);}
       <button class="chip" id="chipPinned">Pinned</button>
       <span class="spacer"></span>
       <span class="selwrap"><select id="sortSel" aria-label="Sort tunes">
-        <option value="edited">Edited ↓</option>
-        <option value="created">Created ↓</option>
+        <option value="edited">Edited</option>
+        <option value="created">Created</option>
         <option value="title">Title A–Z</option>
-        <option value="manual">Manual ⋮⋮</option>
+        <option value="manual">Manual</option>
       </select></span>
     </div>
     <div class="sb-selbar" id="selBar" hidden>
@@ -2976,7 +2981,7 @@ function ghNoteChanged(){
   if(ghCfg.auto&&ghPending())ghScheduleSync(Math.max(1,+ghCfg.delay||4)*1000);
 }
 function ghRefreshUI(){
-  if(!activeNote()){const s=scopeNotes()[0]||notes[0]||null;openNote(s?s.id:null,{silent:true});}
+  if(!activeNote()){const s=scopeNotes()[0]||notes.find(n=>kindOf(n.content)===prefs.kindTab)||null;openNote(s?s.id:null,{silent:true});}
   else if(ui.mode==="score")renderScore(true);
   renderList();updateTopbar();updateStats();
 }
@@ -3097,7 +3102,9 @@ async function ghConnect(){
   ui.folderId=folders.some(f=>f.id===prefs.lastFolder)?prefs.lastFolder:null;
   VIEWS=loadViews();
   $("gate").hidden=true;
-  const start=byId(activeId)||scopeNotes()[0]||notes[0]||null;
+  prefs.kindTab="guitar";   /* the Guitar tab is the default view at launch */
+  const last=byId(activeId);
+  const start=(last&&kindOf(last.content)==="guitar"?last:null)||scopeNotes()[0]||notes.find(n=>kindOf(n.content)==="guitar")||null;
   openNote(start?start.id:null,{silent:true});
   syncChips();renderList(true);updateStats();ghStatus();syncGhSettings();updateCrumb();
   dedupeConflicts();
