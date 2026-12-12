@@ -5278,7 +5278,7 @@ function parsePiece1(src){
     if(m=at(/\{([^}]*)\}/y)){
       const ns=[...m[1].matchAll(/(\^{1,2}|_{1,2}|=)?([A-Ga-g])([,']*)/g)].map(x=>noteOf(x[1],x[2],x[3],null));
       padTo(vc,measStart);
-      if(ns.length)voices[vc].push({k:"g",notes:ns,t:0,pre:"",r:[[i,i+m[0].length]]});
+      if(ns.length)voices[vc].push({k:"g",notes:ns,t:0,pre:"",acc:/^\s*\//.test(m[1]),r:[[i,i+m[0].length]]});
       i+=m[0].length;continue;}
     if(m=at(/"[^"]*"|![^!\n]*!|\.|\((?!\d)/y)){if(preS<0)preS=i;pre+=m[0].replace(TXT_ARTS,'"^$2"');i+=m[0].length;continue;}
     /* a slur's end written apart from its note: it belongs to the note before */
@@ -5378,7 +5378,7 @@ function writeVoice(P,ev,vnum,mchg,kchg,N,ovl,cchg){
   const item=(x,t)=>{const L=lenText(t,unit);
     if(x.k==="n")return accText(x)+pitchText(x)+L;if(x.k==="c")return "["+x.notes.map(q=>accText(q)+pitchText(q)).join("")+"]"+L;if(x.k==="s")return "x"+L;return "z"+L;};
   ev.forEach((e,ei)=>{
-    if(e.k==="g"){grace+="{"+e.notes.map(g=>graceAcc(g)+pitchText(g)).join("")+"}";return;}
+    if(e.k==="g"){grace+="{"+(e.acc?"/":"")+e.notes.map(g=>graceAcc(g)+pitchText(g)).join("")+"}";return;}
     if(e.k==="t"){
       /* a tuplet stays in one bar: if it doesn't fit, the rest of the bar is left empty */
       if(pos>0&&pos+e.t>cap())pad();
@@ -6486,7 +6486,7 @@ const ARTICS=[
 const artShown=a=>!a.only||a.only===curKind;
 /* the articulation (or grace note, Q) for a key press */
 function artForKey(e){
-  if(e.code==="KeyQ"&&!e.shiftKey)return "grace";
+  if(e.code==="KeyQ")return e.shiftKey?"acc":"grace";
   return ARTICS.find(a=>a.code===e.code&&!!a.shift===!!e.shiftKey&&artShown(a))||null;
 }
 const ART={down:new Set()};const SEL={ev:-1,set:[],anchor:-1};
@@ -6516,10 +6516,11 @@ function artGlyph(a){
 }
 function buildArtBar(){
   $("artbar").innerHTML=`<button type="button" class="art art-grace" data-grace aria-pressed="false" title="Grace note (Q)" aria-label="Grace note"><span class="art-g">${lenSVG("note",16,false).replace('class="lenglyph"','class="lenglyph grace"')}</span><span class="art-n">Grace note</span></button>`+
+    `<button type="button" class="art art-grace" data-grace="acc" aria-pressed="false" title="Slashed grace note, acciaccatura (⇧Q)" aria-label="Slashed grace note"><span class="art-g">${lenSVG("note",16,false).replace('class="lenglyph"','class="lenglyph grace"').replace("</svg>",'<path d="M2.5 -9 L17 -22" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" fill="none"/></svg>')}</span><span class="art-n">Slashed grace</span></button>`+
     `<button type="button" class="art art-dyn" data-dyn aria-pressed="false" title="Dynamics: ppp to fff, crescendo and diminuendo" aria-label="Dynamics"><span class="art-g"><span class="art-t" id="dynT">mf</span></span><span class="art-n">Dynamics</span></button>`+
     `<button type="button" class="art" data-slur aria-pressed="false" title="Slur (S): tap the note it starts on, then the one it ends on" aria-label="Slur"><span class="art-g">${SLUR_SVG}</span><span class="art-n">Slur</span></button>`+
     `<button type="button" class="art" data-tie aria-pressed="false" title="Tie: joins a note to the next note of the same pitch" aria-label="Tie"><span class="art-g">${TIE_SVG}</span><span class="art-n">Tie</span></button><span class="art-sep"></span>`+ARTICS.map(a=>`<button type="button" class="art${a.only?" only-"+a.only:""}" data-art="${a.id}" aria-pressed="false" title="${a.name} (${a.k})" aria-label="${a.name}"><span class="art-g">${artGlyph(a)}</span><span class="art-n">${a.lab||a.name}</span></button>`).join("");
-  $("artbar").addEventListener("click",e=>{if(e.target.closest("[data-grace]")){pressGrace();return;}
+  $("artbar").addEventListener("click",e=>{{const g=e.target.closest("[data-grace]");if(g){pressGrace(g.dataset.grace==="acc");return;}}
     {const d=e.target.closest("[data-dyn]");if(d){openDynPop(d);return;}}
     if(e.target.closest("[data-slur]")){startSpanPick("slur");return;}
     if(e.target.closest("[data-tie]")){pressTie();return;}const b=e.target.closest("[data-art]");if(b)pressArt(ARTICS.find(a=>a.id===b.dataset.art));});
@@ -6532,9 +6533,9 @@ function syncArtBar(){
       on=new Set(artsOf(xs[0]||uGet(P.ev,SEL.ev)));xs.slice(1).forEach(x=>{const h=new Set(artsOf(x));on.forEach(id=>{if(!h.has(id))on.delete(id);});});}}
   $("artbar").querySelectorAll("[data-art]").forEach(b=>{const v=on.has(b.dataset.art);b.classList.toggle("on",v);b.setAttribute("aria-pressed",v);});
   $("artbar").classList.toggle("sticky",NT.on);
-  {const g=$("artbar").querySelector("[data-grace]");if(g){let on=NT.on?GR.on:false;
-    if(!NT.on&&SEL.ev>=0){const n=activeNote();const P=n&&parsePiece(n.content);on=!!(P&&!P.err&&P.ev[SEL.ev]&&P.ev[SEL.ev].k==="g");}
-    g.classList.toggle("on",on);g.setAttribute("aria-pressed",on);}}
+  {let on=NT.on&&GR.on,acc=!!GR.acc;
+    if(!NT.on&&SEL.ev>=0){const n=activeNote();const P=n&&parsePiece(n.content);const x=P&&!P.err&&P.ev[SEL.ev];on=!!(x&&x.k==="g");acc=!!(x&&x.acc);}
+    $("artbar").querySelectorAll("[data-grace]").forEach(g=>{const v=on&&(g.dataset.grace==="acc")===acc;g.classList.toggle("on",v);g.setAttribute("aria-pressed",v);});}
   {const b=$("artbar").querySelector("[data-dyn]");if(b){let d=NT.on?DYN.pend:null,tie=false;
     if(!NT.on&&SEL.ev>=0){const n=activeNote();const P=n&&parsePiece(n.content);const x=P&&!P.err&&uGet(P.ev,SEL.ev);if(x){d=dynOf(x);tie=!!x.tie;}}
     b.classList.toggle("on",!!d);b.setAttribute("aria-pressed",!!d);$("dynT").textContent=d||"mf";
@@ -7122,23 +7123,26 @@ function tupletFill(P,x){
   syncTupBtn();commitMusic(P,ev,TUP.idx+1);return true;
 }
 /* ---- grace notes ---- */
-const GR={on:false};
+/* GR.acc: the slashed kind (acciaccatura), written {/g} */
+const GR={on:false,acc:false};
 function graceInsert(P,note){
   const ev=P.ev.slice();let cur=clamp(NT.cur,0,P.ev.length);cur=padVoice(P,ev,cur);const prev=ev[cur-1];
-  if(prev&&prev.k==="g"){ev[cur-1]={...prev,notes:[...prev.notes,note]};commitMusic(P,ev,cur);}
-  else{ev.splice(cur,0,{k:"g",notes:[note],t:0,pre:"",r:[]});commitMusic(P,ev,cur+1);}
+  if(prev&&prev.k==="g"){ev[cur-1]={...prev,acc:!!GR.acc,notes:[...prev.notes,note]};commitMusic(P,ev,cur);}
+  else{ev.splice(cur,0,{k:"g",notes:[note],t:0,pre:"",acc:!!GR.acc,r:[]});commitMusic(P,ev,cur+1);}
 }
-function pressGrace(){
+function pressGrace(acc=false){
   if(!activeNote())return;
-  if(NT.on){GR.on=!GR.on;syncArtBar();sfx(GR.on?"on":"off");return;}
+  if(NT.on){GR.on=!(GR.on&&GR.acc===acc);GR.acc=acc;syncArtBar();sfx(GR.on?"on":"off");return;}
   if(SEL.ev<0){toast("Tap a note on the score first, or turn on Notate",{icon:IC.info,dur:2200});sfx("nope");return;}
   const P=parsePiece(activeNote().content);if(P.err)return;const e=P.ev[SEL.ev];if(!e)return;
   const ev=P.ev.slice();
-  if(e.k==="n")ev[SEL.ev]={k:"g",notes:[{letter:e.letter,oct:e.oct,alt:e.alt}],t:0,pre:"",r:[]};
+  if(e.k==="n")ev[SEL.ev]={k:"g",notes:[{letter:e.letter,oct:e.oct,alt:e.alt}],t:0,pre:"",acc,r:[]};
+  /* the other kind of grace note: swap the slash on or off */
+  else if(e.k==="g"&&!!e.acc!==acc)ev[SEL.ev]={...e,acc};
   else if(e.k==="g"){
     /* back to a full note (the last grace note of the group), in the chosen note length */
     const last=e.notes[e.notes.length-1],repl=[];
-    if(e.notes.length>1)repl.push({k:"g",notes:e.notes.slice(0,-1),t:0,pre:"",r:[]});
+    if(e.notes.length>1)repl.push({k:"g",notes:e.notes.slice(0,-1),t:0,pre:"",acc:e.acc,r:[]});
     repl.push({k:"n",...last,t:lenTicks(prefs.noteLen,prefs.noteDot),pre:"",tie:false,r:[]});
     ev.splice(SEL.ev,1,...repl);}
   else{toast("Only a single note can become a grace note",{icon:IC.warn,dur:2000});sfx("nope");return;}
@@ -9999,7 +10003,7 @@ ${row(K("Z")+K("1"),"Rest length: hold Z and press a number (Z ⇧ for dotted)")
 ${row(K("R"),"Insert a rest")}
 </div><h3>Articulations (notating, or with a note selected)</h3><div class="kgrid">
 ${ARTICS.map(a=>row(K(a.k),a.name)).join("\n")}
-${row(K("Q"),"Grace note")}
+${row(K("Q"),"Grace note")}${row(K("⇧Q"),"Slashed grace note")}
 </div><p class="muted">These work with a hardware keyboard on iPad. Ctrl works in place of ⌘ on other keyboards.</p>`;}}
 ];
 function openInfo(tab){
@@ -10345,7 +10349,7 @@ function wire(){
           if(e.key==="Tab"){tabDown(e);return;}
           {const cm=(e.code||"").match(/^Key([A-G])$/);if(cm&&!e.repeat){e.preventDefault();const fl=tabHeld();enterLetter(cm[1],e.shiftKey?"sharp":fl?"flat":null);KB.used=true;return;}}
           if(e.code==="KeyR"&&!e.repeat){e.preventDefault();insertRest();return;}
-          {const a=!e.repeat&&artForKey(e);if(a){e.preventDefault();if(a==="grace")pressGrace();else pressArt(a);return;}}
+          {const a=!e.repeat&&artForKey(e);if(a){e.preventDefault();if(a==="grace"||a==="acc")pressGrace(a==="acc");else pressArt(a);return;}}
           if(e.key==="Backspace"){e.preventDefault();deleteBefore();return;}
         }
       }
@@ -10356,7 +10360,7 @@ function wire(){
         if(e.code==="KeyX"){e.preventDefault();if(!e.repeat){KB.x=true;KB.xUsed=false;}return;}
         /* X held + 1–3: move the selected notes to that voice */
         {const dg=(e.code||"").match(/^Digit([1-3])$/);if(dg&&KB.x){e.preventDefault();KB.xUsed=true;if(!e.repeat)voicePress(+dg[1],true);return;}}
-        const a=!e.repeat&&artForKey(e);if(a){e.preventDefault();if(a==="grace")pressGrace();else pressArt(a);return;}}
+        const a=!e.repeat&&artForKey(e);if(a){e.preventDefault();if(a==="grace"||a==="acc")pressGrace(a==="acc");else pressArt(a);return;}}
     }
     if(!mod)return;
     const inTa=document.activeElement===ta;

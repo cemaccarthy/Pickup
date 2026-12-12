@@ -115,6 +115,7 @@ Pickup has no separate Write and Score pages. Each piece opens as its score, wit
   | **X** (tapped on its own) | Palm mute |
   | **L** | Let ring |
   | **Q** | Grace note |
+  | **⇧Q** | Slashed grace note (acciaccatura) |
 - **⌫** deletes the note or rest before the cursor. Inside a tuplet, or just after one, it deletes one note at a time: a rest takes the deleted note's place and the cursor stays in the tuplet, ready for a new note. Only an empty tuplet is removed.
 - **Undo** (bottom right; **⌘Z**) takes back the last change to the piece, one step at a time. **⌘⇧Z** redoes it. Each piece keeps its own history while Pickup is open.
 - **Voice 1, 2, 3** sit at the bottom of the screen, next to Notate, whenever a piece is open. The voice you're in is the one lit up. They choose which voice you're writing, all on the one staff. Switching voice keeps your place in the music. While notating, tapping another voice's note starts the voice you're writing there, so a second voice can come in anywhere. Tap the left half of that note (or before it) to start on its beat, or its right half to start just after it. Where voice 1 shares a measure with another voice, voice 1's stems always point up and the other voices' always point down. A measure with only voice 1 has normal stems, chosen by where the notes sit on the staff. Voices 2 and 3 always keep their stems down, even on their own. Slurs and ties in any voice can run from measure to measure and across line breaks. While notating, each voice's notes are drawn in its own colour from the theme. Outside Notate they're all the usual colour. Outside Notate, tapping a note in any voice selects it.
@@ -257,6 +258,8 @@ The tablature is six-string guitar tab for every sound. `%%instrument chorus-gui
 
 ## Articulations
 **Grace note** is at the start of the bar. While notating, press it and the notes you play become grace notes before the next note. Outside Notate, tap a note and then Grace note to turn it into one. Tap a grace note and press it again to turn it back.
+
+**Slashed grace** (⇧Q), next to it, works the same way but writes the quick kind with a slash through the stem, or through the beam when there are several (written `{/g}` in the music). Tap a grace note and press the other button to add or remove the slash.
 
 The bar under the player has staccato, staccatissimo, tenuto, accent, marcato, fermata and trill (**I** on a keyboard). It also has these guitar ones: downstroke, upstroke, hammer-on, pull-off, slide, bend, vibrato, harmonic, palm mute and let ring.
 
