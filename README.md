@@ -1,4 +1,4 @@
-# Pickup · v5.0
+# Pickup · v5.1
 
 Write **guitar and piano sheet music**, with **tablature** under the staff in any tuning. Pickup is a sibling of codeABC, built on its skeleton: the same layout and 36 themes (Neuro-Chroma Light and Dark among them), 24 typefaces (monospaced, sans serif, rounded and serif, Comfortaa among them), the same settings, **PDF export**, and the same **GitHub sync with up to three repositories**. It's made to be added to the Home Screen on iPhone and iPad.
 
@@ -6,6 +6,9 @@ This is a testing version. You can link repositories, make and organise pieces, 
 
 ---
 
+
+## New in v5.1
+- **Slashed grace notes** (acciaccaturas): a **Slashed grace** button next to Grace note, or **⇧Q**. See *Articulations* below.
 
 ## New in v5.0
 **Piano scores as well as guitar scores.**
